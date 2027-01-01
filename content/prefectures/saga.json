@@ -15,63 +15,54 @@
       "id": "yoshinogari",
       "name": "吉野ヶ里遺跡[よしのがりいせき]",
       "kind": "history",
-      "imageKey": "motif.saga.yoshinogari",
       "blurb": "弥生時代[やよいじだい]の 大[おお]きな むらの あと。まわりを ほりと さくで かこんでいた。"
     },
     {
       "id": "karatsu-kunchi",
       "name": "唐津[からつ]くんち",
       "kind": "festival",
-      "imageKey": "motif.saga.karatsu-kunchi",
       "blurb": "唐津市[からつし]の 秋[あき]の お祭[まつ]り。大[おお]きな「曳山[ひきやま]」を 引[ひ]いて 町[まち]を まわる。"
     },
     {
       "id": "mutsugoro",
       "name": "有明海[ありあけかい]の ムツゴロウ",
       "kind": "nature",
-      "imageKey": "motif.saga.mutsugoro",
       "blurb": "有明海[ありあけかい]の ひがたに すむ 魚[さかな]。どろの 上[うえ]を ぴょんぴょん はねる。"
     },
     {
       "id": "okawachiyama",
       "name": "伊万里焼[いまりやき]の 里[さと]",
       "kind": "landmark",
-      "imageKey": "motif.saga.okawachiyama",
       "blurb": "伊万里市[いまりし]の 大川内山[おおかわちやま]には、やきものの 窯[かま]が あつまる 里[さと]が ある。"
     },
     {
       "id": "takeo-onsen",
       "name": "武雄温泉[たけおおんせん]",
       "kind": "landmark",
-      "imageKey": "motif.saga.takeo-onsen",
       "blurb": "竜宮城[りゅうぐうじょう]のような 朱[しゅ]ぬりの 門[もん]が ある 温泉[おんせん]。"
     },
     {
       "id": "aritayaki",
       "name": "有田焼[ありたやき]",
       "kind": "craft",
-      "imageKey": "motif.saga.aritayaki",
       "blurb": "有田町[ありたちょう]で 作[つく]られる、白[しろ]い 地[じ]に あざやかな 絵[え]の やきもの。日本[にほん]で はじめて 磁器[じき]が 作[つく]られた ところ。"
     },
     {
       "id": "yobuko-ika",
       "name": "呼子[よぶこ]の いか",
       "kind": "food",
-      "imageKey": "motif.saga.yobuko-ika",
       "blurb": "呼子[よぶこ]の 港[みなと]では、すきとおった いかを とれたての まま さしみに する。"
     },
     {
       "id": "saga-nori",
       "name": "有明海[ありあけかい]の のり",
       "kind": "food",
-      "imageKey": "motif.saga.saga-nori",
       "blurb": "有明海[ありあけかい]で 育[そだ]てられる のり。佐賀県[さがけん]は のりの 生産量[せいさんりょう]が 日本[にほん]で いちばん。"
     },
     {
       "id": "ureshinocha",
       "name": "嬉野茶[うれしのちゃ]",
       "kind": "food",
-      "imageKey": "motif.saga.ureshinocha",
       "blurb": "嬉野市[うれしのし]で 作[つく]られる、丸[まる]く ころんとした 形[かたち]の お茶[ちゃ]。"
     }
   ],
@@ -369,7 +360,6 @@
       {
         "id": "npc-saga-shop",
         "name": "のり屋[や]の おばちゃん",
-        "spriteKey": "char.npc-saga-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -380,7 +370,6 @@
       {
         "id": "npc-saga-smith",
         "name": "有田焼[ありたやき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-saga-smith",
         "role": "smith",
         "dialogue": [
           {

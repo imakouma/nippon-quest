@@ -1,5 +1,5 @@
-import { afterEach, expect, it } from 'vitest';
-import { build, resolveConfig } from 'vite';
+import { afterEach, expect, it, vi } from 'vitest';
+import { build, loadConfigFromFile, resolveConfig } from 'vite';
 import { readFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,23 @@ import { assertIntegrationRoot, integrationBranch, integrationRoot } from '../..
 
 const folders: string[] = [];
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const path of folders.splice(0)) rmSync(path, { recursive: true, force: true });
+});
+
+it('includes the 3D walk in production and all previews', { timeout: 30000 }, async () => {
+  const check = async (tools: boolean, preview: boolean) => {
+    vi.stubEnv('VITE_NQ_DEV_TOOLS', tools ? '1' : undefined);
+    vi.stubEnv('NQ_PREVIEW_BUILD_DIR', preview ? '.cache/integrated-preview/test' : undefined);
+    const result = await loadConfigFromFile({ command: 'build', mode: 'production' }, 'vite.config.ts');
+    const config = result!.config;
+    const inputs = Object.values(config.build!.rollupOptions!.input!);
+    expect(inputs.some((file) => file.endsWith('experiments/aomori-3d/index.html'))).toBe(true);
+  };
+  await check(false, false);
+  await check(true, false);
+  await check(false, true);
+  await check(true, true);
 });
 
 it('routes a task worktree to the integrated checkout and rejects serving the task on 4174', () => {
@@ -141,10 +157,17 @@ it('serves the verified commit and refuses requests after switching away from th
     release = resolve;
   });
   let builds = 0;
+  const walk = 'experiments/aomori-3d/index.html';
+  const writeWalk = (dir: string) => {
+    mkdirSync(join(dir, 'experiments/aomori-3d'), { recursive: true });
+    writeFileSync(join(dir, walk), '<canvas id="field"></canvas>');
+  };
+  let includeWalk = true;
   const plugin = integratedPreview(async (_root, target) => {
     builds++;
     mkdirSync(target);
     writeFileSync(join(target, 'index.html'), 'replacement');
+    if (includeWalk) writeWalk(target);
     await unfinishedBuild;
   });
   const config = await resolveConfig(
@@ -154,12 +177,11 @@ it('serves the verified commit and refuses requests after switching away from th
     'production',
     true,
   );
-  const client = config.environments.client;
-  if (!client) throw new Error('Vite did not resolve the client environment');
-  const dist = join(root, client.build.outDir);
+  const dist = join(root, config.build.outDir);
   mkdirSync(dist, { recursive: true });
   const index = join(dist, 'index.html');
   writeFileSync(index, 'test');
+  writeWalk(dist);
   writeFileSync(
     join(dist, '.integrated-preview.json'),
     JSON.stringify({ root: realpathSync(root), head, modified: statSync(index).mtimeMs }),
@@ -199,7 +221,7 @@ it('serves the verified commit and refuses requests after switching away from th
   expect((await request('/assets/phaser.js')).headers['Cache-Control']).toBe('no-cache');
   expect((await request('/api/session')).headers['Cache-Control']).toBe('no-store');
   expect(first.headers['X-NQ-Commit']).toBe(head);
-  expect(JSON.parse(first.body)).toEqual({ root: realpathSync(root), head });
+  expect(JSON.parse(first.body)).toEqual({ root: realpathSync(root), head, targetHead: head });
   git(
     '-c',
     'user.name=Test',
@@ -211,22 +233,48 @@ it('serves the verified commit and refuses requests after switching away from th
     'next',
   );
   const nextHead = git('rev-parse', 'HEAD');
-  const waitingForBuild = request();
+  const metadataDuringBuild = await request();
+  expect(metadataDuringBuild.status).toBe(200);
+  expect(metadataDuringBuild.headers['X-NQ-Rebuilding']).toBe('1');
+  expect(JSON.parse(metadataDuringBuild.body)).toMatchObject({ head, targetHead: nextHead });
   const duringBuild = await request('/');
   expect(duringBuild.headers['X-NQ-Commit']).toBe(head);
   expect(duringBuild.headers['X-NQ-Rebuilding']).toBe('1');
   expect(readFileSync(index, 'utf8')).toBe('test');
   expect(builds).toBe(1);
   release();
-  expect(JSON.parse((await waitingForBuild).body)).toEqual({ root: realpathSync(root), head: nextHead });
+  await vi.waitFor(async () => {
+    expect(JSON.parse((await request()).body).head).toBe(nextHead);
+  });
   expect((await request('/')).headers['X-NQ-Commit']).toBe(nextHead);
   expect(readFileSync(index, 'utf8')).toBe('replacement');
 
   // First launch with only a regular dist present builds a fresh verified copy.
   rmSync(dist, { recursive: true });
-  expect(JSON.parse((await request()).body).head).toBe(nextHead);
+  const cold = await request();
+  expect(cold.status).toBe(202);
+  expect(cold.headers['X-NQ-Commit']).toBeUndefined();
+  expect(cold.headers['X-NQ-Rebuilding']).toBe('1');
+  expect(JSON.parse(cold.body)).toEqual({ root: realpathSync(root), head: null, targetHead: nextHead });
+  expect((await request('/')).headers['X-NQ-Commit']).toBe(nextHead);
   expect(builds).toBe(2);
   expect(readFileSync(join(standardOutput, 'index.html'), 'utf8')).toBe('ordinary build');
+
+  // A matching commit stamp can belong to a build that silently omitted the walk.
+  rmSync(join(dist, walk));
+  const hokkaido = '/' + walk + '?region=hokkaido';
+  expect((await request(hokkaido)).body).toBe('next');
+  expect(builds).toBe(3);
+  expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
+  rmSync(join(dist, walk));
+  includeWalk = false;
+  expect((await request()).status).toBe(202);
+  expect((await request(hokkaido)).status).toBe(503);
+  expect(readFileSync(index, 'utf8')).toBe('replacement');
+  includeWalk = true;
+  expect((await request(hokkaido)).status).toBe(200);
+  expect((await request()).status).toBe(200);
+  expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
 
   git('switch', '--detach');
   expect((await request()).status).toBe(503);

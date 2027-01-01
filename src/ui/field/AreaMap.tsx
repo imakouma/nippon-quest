@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -573,8 +573,8 @@ export function AreaMapOverlay({
                       }}
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
-                      <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
-                      <PixelIcon name={p.icon} scale={2} />
+                      <span class="nq-amap-cur">{k === sel && <MenuIcon name="chevron" size={20} />}</span>
+                      <GameIcon name={p.icon} scale={2} />
                       <RubyLabel text={p.name} class="nq-opt-name" />
                     </button>
                   </li>
@@ -627,7 +627,7 @@ export function AreaMapOverlay({
               </button>
             ) : (
               <span class="nq-wmap-next" aria-describedby="nq-amap-warp-unavailable">
-                <PixelIcon name="star" scale={2} />
+                <MenuIcon name="star" size={18} />
                 <RubyLabel text={t('field.placeGoUnavailable')} />
               </span>
             )}

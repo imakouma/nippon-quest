@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { QuestionFrame } from '../QuestionFrame';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -24,20 +24,10 @@ import './orchard.css';
 /** auto メッセージを読み終えてから次へ進むまで */
 const AUTO_ADVANCE_MS = 1100;
 
-// ───────────────────────── 小さな部品 ─────────────────────────
-
-function Heart({ broken = false }: { broken?: boolean }) {
-  return (
-    <span class={`nq-heart ${broken ? 'nq-heart-broken' : ''}`} aria-hidden="true">
-      ♥
-    </span>
-  );
-}
-
 // ───────────────────────── メニュー ─────────────────────────
 
 function Cursor({ on }: { on: boolean }) {
-  return <span class="nq-cur">{on ? <Heart /> : null}</span>;
+  return <span class="nq-cur">{on && <MenuIcon name="chevron" size={20} />}</span>;
 }
 
 function backToCommands(store: HudStore): void {
@@ -188,10 +178,10 @@ function SwapList({ s, store }: { s: HudState; store: HudStore }) {
               }
             >
               <Cursor on={s.cursor === i} />
-              <PixelIcon name={`el-${w.element}`} scale={2} />
+              <GameIcon name={`el-${w.element}`} scale={2} />
               <RubyLabel text={w.name} class="nq-opt-name" />
               <span class="nq-opt-side nq-opt-swap">
-                {w.passive && <PixelIcon name={`subj-${w.passive}`} scale={2} />}
+                {w.passive && <GameIcon name={`subj-${w.passive}`} scale={2} />}
                 <span>
                   {t('battle.lv')}
                   {w.level}
@@ -273,9 +263,9 @@ function Banner({ b }: { b: BannerView }) {
       aria-atomic="true"
     >
       <div class="nq-band-text">
-        {b.kind === 'perfect' && <PixelIcon name="star" scale={4} />}
+        {b.kind === 'perfect' && <MenuIcon name="star" size={24} />}
         <RubyLabel text={b.text} />
-        {b.kind === 'perfect' && <PixelIcon name="star" scale={4} />}
+        {b.kind === 'perfect' && <MenuIcon name="star" size={24} />}
       </div>
       {b.sub && (
         <div class="nq-banner-sub">
@@ -381,7 +371,7 @@ export function BattleHud({ store }: { store: HudStore }) {
           </p>
           {tw.done && waits(visibleMessage) && (
             <span class="nq-box-next" aria-label={t('battle.tapToAdvance')}>
-              ▼
+              <MenuIcon name="chevron" size={18} />
             </span>
           )}
         </div>
@@ -431,7 +421,6 @@ export function BattleHud({ store }: { store: HudStore }) {
       {s.menu === 'swap' && <SwapList s={s} store={store} />}
 
       {s.question && <QuestionFrame host={s.question.host} title={s.question.skillName} />}
-      {s.question && s.shake > 0 && <div key={s.shake} class="nq-hitflash" aria-hidden="true" />}
       {s.result && (
         <BattleResultPanel
           key={`${s.result.kind}-${s.result.recruitPhase ? 'recruit' : 'summary'}`}

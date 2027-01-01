@@ -8,20 +8,27 @@ describe('画像カタログ', () => {
   beforeEach(() => setAssetCatalog({}, '/game'));
 
   it('存在する完成画像だけURLを返す', () => {
-    setAssetCatalog({ files: ['items/apple.png', 'sprites/monsters/ringoron.png'] }, '/game/');
-    expect(existingAssetUrl('items/apple.png')).toBe('/game/assets/items/apple.png');
-    expect(existingAssetUrl('items/missing.png')).toBeUndefined();
+    setAssetCatalog({ files: ['treasures/aomori.webp', 'sprites/monsters/ringoron.png'] }, '/game/');
+    expect(existingAssetUrl('treasures/aomori.webp')).toBe('/game/assets/treasures/aomori.webp');
+    expect(existingAssetUrl('treasures/missing.webp')).toBeUndefined();
   });
 
   it('旧カタログの画像を復元せず、配布時も素材フォルダごと除外する', () => {
-    const old = ['sprites/monsters/a.webp', 'sprites/animations/test.png', 'sprites/characters/walk.png'];
+    const old = [
+      'items/common-musubi-dama.png',
+      'motifs/aomori/ringo.png',
+      'portraits/npc-aomori-shop.png',
+      'sprites/monsters/a.webp',
+      'sprites/animations/test.png',
+      'sprites/characters/walk.png',
+    ];
     setAssetCatalog({ files: old });
     for (const path of old) {
       expect(existingAssetUrl(path)).toBeUndefined();
       expect(isGameAssetPath('assets/' + path)).toBe(false);
     }
     expect(isGameAssetPath('assets/sprites')).toBe(false);
-    expect(isGameAssetPath('assets/items/apple.png')).toBe(true);
+    expect(isGameAssetPath('assets/treasures/aomori.webp')).toBe(true);
     expect(catalog.files.filter((path) => path.startsWith('sprites/'))).toEqual([]);
   });
 

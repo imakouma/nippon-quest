@@ -114,9 +114,6 @@
           },
           "additionalProperties": false
         },
-        "iconKey": {
-          "type": "string"
-        },
         "blurb": {
           "type": "string",
           "description": "RubyText: \"漢字[かんじ]\" 形式"
@@ -131,7 +128,6 @@
         "id",
         "name",
         "kind",
-        "iconKey",
         "blurb"
       ],
       "additionalProperties": false

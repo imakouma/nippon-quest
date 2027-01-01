@@ -15,70 +15,60 @@
       "id": "shirakawago",
       "name": "白川郷[しらかわごう]",
       "kind": "history",
-      "imageKey": "motif.gifu.shirakawago",
       "blurb": "合掌造[がっしょうづく]りの 家[いえ]が たくさん のこる 村[むら]。世界遺産[せかいいさん]に なっている。"
     },
     {
       "id": "takayama",
       "name": "高山[たかやま]の 古[ふる]い 町[まち]なみ",
       "kind": "history",
-      "imageKey": "motif.gifu.takayama",
       "blurb": "高山市[たかやまし]には、江戸時代[えどじだい]の お店[みせ]や 家[いえ]の 町[まち]なみが のこる。"
     },
     {
       "id": "nagaragawa-ukai",
       "name": "長良川[ながらがわ]の 鵜飼[うかい]",
       "kind": "history",
-      "imageKey": "motif.gifu.nagaragawa-ukai",
       "blurb": "鵜[う]という 鳥[とり]を 使[つか]って あゆを とる、むかしからの 漁[りょう]。夏[なつ]の 夜[よる]、かがり火[び]を たいて おこなう。"
     },
     {
       "id": "gero-onsen",
       "name": "下呂温泉[げろおんせん]",
       "kind": "landmark",
-      "imageKey": "motif.gifu.gero-onsen",
       "blurb": "飛騨川[ひだがわ]ぞいに ある 温泉[おんせん]の 町[まち]。むかしから 名[な]の 知[し]られた 温泉[おんせん]の ひとつ。"
     },
     {
       "id": "gujo-odori",
       "name": "郡上[ぐじょう]おどり",
       "kind": "festival",
-      "imageKey": "motif.gifu.gujo-odori",
       "blurb": "郡上市[ぐじょうし]の 郡上八幡[ぐじょうはちまん]で、夏[なつ]に 町[まち]の みんなで おどる 盆[ぼん]おどり。"
     },
     {
       "id": "magomejuku",
       "name": "馬籠宿[まごめじゅく]",
       "kind": "history",
-      "imageKey": "motif.gifu.magomejuku",
       "blurb": "中山道[なかせんどう]の 宿場町[しゅくばまち]。坂道[さかみち]に そって 古[ふる]い 家[いえ]が ならぶ。"
     },
     {
       "id": "mino-washi",
       "name": "美濃和紙[みのわし]",
       "kind": "craft",
-      "imageKey": "motif.gifu.mino-washi",
       "blurb": "美濃市[みのし]で 作[つく]られる、うすくて じょうぶな 和紙[わし]。その わざは ユネスコの 無形文化遺産[むけいぶんかいさん]に なっている。"
     },
     {
       "id": "hidagyu",
       "name": "飛騨牛[ひだぎゅう]",
       "kind": "food",
-      "imageKey": "motif.gifu.hidagyu",
       "blurb": "飛騨[ひだ]の あたりで 育[そだ]てられた 牛[うし]の お肉[にく]。やわらかくて おいしいと 有名[ゆうめい]。"
     },
     {
       "id": "fuyugaki",
       "name": "富有柿[ふゆうがき]",
       "kind": "food",
-      "imageKey": "motif.gifu.fuyugaki",
       "blurb": "本巣市[もとすし]や 瑞穂市[みずほし]で 作[つく]られる、あまくて 大[おお]きな かき。"
     },
     {
       "id": "minoyaki",
       "name": "美濃焼[みのやき]",
       "kind": "craft",
-      "imageKey": "motif.gifu.minoyaki",
       "blurb": "多治見市[たじみし]など 東濃[とうのう]で 作[つく]られる やきもの。日本[にほん]の 食器[しょっき]の 多[おお]くが ここで 作[つく]られる。"
     }
   ],
@@ -373,7 +363,6 @@
       {
         "id": "npc-gifu-shop",
         "name": "くだもの屋[や]の おばさん",
-        "spriteKey": "char.npc-gifu-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -384,7 +373,6 @@
       {
         "id": "npc-gifu-smith",
         "name": "関[せき]の 刀[かたな]かじ",
-        "spriteKey": "char.npc-gifu-smith",
         "role": "smith",
         "dialogue": [
           {

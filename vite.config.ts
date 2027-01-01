@@ -214,9 +214,6 @@ export default defineConfig({
           // 旧モンスター原画は制作ツールと検査でのみ使う。誤って本編から取り込んだらビルドを止める。
           if (id.includes('/scripts/animation-production/monster-references/'))
             throw new Error('制作検査用の旧モンスター原画が配信対象に含まれています ' + id);
-          if (id.includes('/src/rendering/motifArt/buildings.ts')) return 'art-motifs-buildings';
-          if (id.includes('/src/rendering/motifArt/nature.ts')) return 'art-motifs-nature';
-          if (id.includes('/src/rendering/motifArt/events.ts')) return 'art-motifs-events';
           // 装備は3Dモデルを撮影する。起動時に使うパレットと描画ライブラリの分割はViteに任せる。
         },
       },

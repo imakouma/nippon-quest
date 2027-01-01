@@ -15,70 +15,60 @@
       "id": "biwako",
       "name": "琵琶湖[びわこ]",
       "kind": "nature",
-      "imageKey": "motif.shiga.biwako",
       "blurb": "日本[にほん]で いちばん 大[おお]きな 湖[みずうみ]。滋賀県[しがけん]の 6分[ぶん]の 1ほどを しめる。"
     },
     {
       "id": "hikone-jo",
       "name": "彦根城[ひこねじょう]",
       "kind": "history",
-      "imageKey": "motif.shiga.hikone-jo",
       "blurb": "むかしの 天守[てんしゅ]が そのまま のこる お城[しろ]。国宝[こくほう]に なっている。"
     },
     {
       "id": "enryakuji",
       "name": "比叡山延暦寺[ひえいざんえんりゃくじ]",
       "kind": "landmark",
-      "imageKey": "motif.shiga.enryakuji",
       "blurb": "京都府[きょうとふ]との さかいの 山[やま]に ある、とても 古[ふる]い お寺[てら]。世界遺産[せかいいさん]。"
     },
     {
       "id": "omihachiman",
       "name": "近江八幡[おうみはちまん]の 町[まち]なみ",
       "kind": "history",
-      "imageKey": "motif.shiga.omihachiman",
       "blurb": "近江八幡市[おうみはちまんし]には、水路[すいろ]に そって 古[ふる]い 町[まち]なみが のこる。"
     },
     {
       "id": "nagahama-hikiyama",
       "name": "長浜[ながはま]の 曳山[ひきやま]まつり",
       "kind": "festival",
-      "imageKey": "motif.shiga.nagahama-hikiyama",
       "blurb": "長浜市[ながはまし]の 春[はる]の お祭[まつ]り。山車[だし]の 上[うえ]で 子[こ]どもたちが 歌舞伎[かぶき]を 演[えん]じる。"
     },
     {
       "id": "ibukiyama",
       "name": "伊吹山[いぶきやま]",
       "kind": "nature",
-      "imageKey": "motif.shiga.ibukiyama",
       "blurb": "滋賀県[しがけん]で いちばん 高[たか]い 山[やま]。夏[なつ]には たくさんの 花[はな]が さく。"
     },
     {
       "id": "shigarakiyaki",
       "name": "信楽焼[しがらきやき]",
       "kind": "craft",
-      "imageKey": "motif.shiga.shigarakiyaki",
       "blurb": "甲賀市[こうかし]の 信楽[しがらき]で 作[つく]られる やきもの。たぬきの おきものが 有名[ゆうめい]。"
     },
     {
       "id": "omiushi",
       "name": "近江牛[おうみうし]",
       "kind": "food",
-      "imageKey": "motif.shiga.omiushi",
       "blurb": "滋賀県[しがけん]で 育[そだ]てられた 牛[うし]の お肉[にく]。むかしから 有名[ゆうめい]。"
     },
     {
       "id": "funazushi",
       "name": "ふなずし",
       "kind": "food",
-      "imageKey": "motif.shiga.funazushi",
       "blurb": "琵琶湖[びわこ]の ふなを、ごはんと いっしょに 長[なが]い あいだ つけこんで 作[つく]る おすし。"
     },
     {
       "id": "omi-jofu",
       "name": "近江上布[おうみじょうふ]",
       "kind": "craft",
-      "imageKey": "motif.shiga.omi-jofu",
       "blurb": "愛荘町[あいしょうちょう]などで 作[つく]られる 麻[あさ]の 布[ぬの]。すずしくて、夏[なつ]の 着物[きもの]に 使[つか]う。"
     }
   ],
@@ -388,7 +378,6 @@
       {
         "id": "npc-shiga-shop",
         "name": "近江商人[おうみしょうにん]の だんなさん",
-        "spriteKey": "char.npc-shiga-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -399,7 +388,6 @@
       {
         "id": "npc-shiga-smith",
         "name": "信楽焼[しがらきやき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-shiga-smith",
         "role": "smith",
         "dialogue": [
           {

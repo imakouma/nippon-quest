@@ -3,7 +3,6 @@ import type { MapObjectMovementCommand } from './mapObjectMovementRuntime';
 
 export interface EventDialogueLine {
   speaker?: RubyText;
-  face?: string;
   text: RubyText;
 }
 

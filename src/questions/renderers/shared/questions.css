@@ -84,7 +84,7 @@
   max-height: 96px;
   flex: none;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .nq-btn {
@@ -166,7 +166,7 @@
 .nq-choice img {
   width: min(96px, 100%);
   height: 96px;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-choice-content {
   display: block;
@@ -479,7 +479,7 @@
 .nq-pw-picture {
   width: 128px;
   height: 128px;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-pw-slot {
   min-width: 240px;
@@ -610,7 +610,7 @@
   width: 18px;
   height: 18px;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-nb-ten i,
 .nq-nb-ones i {
@@ -855,7 +855,7 @@
 .nq-sort-card img {
   width: 64px;
   height: 64px;
-  image-rendering: pixelated;
+  image-rendering: auto;
   margin: auto;
 }
 .nq-sort-card > span:last-child {
@@ -937,7 +937,7 @@
   width: 48px;
   height: 48px;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-pm-back {
   background: var(--nq-menu-gold);

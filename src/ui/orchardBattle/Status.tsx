@@ -3,7 +3,7 @@ import type { Combatant } from '../../core/battle/types';
 import type { EnemyView } from '../battle/store';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { displayText } from '../ruby';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { t } from '../i18n';
 import './plates.css';
 
@@ -50,10 +50,10 @@ export function Status({ actor, side, monsterId }: { actor: PlateActor; side: Sl
       <div class="stats">
         <div class="row">
           {side === 'player' ? (
-            <PixelIcon name="hero" scale={2} />
+            <GameIcon name="hero" scale={2} />
           ) : (
             <span class="status-element" role="img" aria-label={t('elements.' + actor.element)}>
-              <PixelIcon name={`el-${actor.element}`} scale={2} />
+              <GameIcon name={`el-${actor.element}`} scale={2} />
             </span>
           )}
           <strong

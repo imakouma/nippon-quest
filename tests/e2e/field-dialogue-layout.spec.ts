@@ -75,6 +75,12 @@ test('右下に置いた最大サイズの移動パッドでも店主に話し�
   ];
   await expect(page.locator('.nq-quest-direction')).toBeVisible();
   expect(await collisions(page, hud)).toEqual([]);
+  await expect(page.locator('.nq-atitle')).toBeHidden({ timeout: 10_000 });
+  await page.screenshot({ path: info.outputPath('field-actions.png') });
+  for (const selector of ['.nq-mini', '.nq-context-action']) {
+    await expect(page.locator(selector)).not.toHaveCSS('border-radius', '0px');
+  }
+  await expect(page.locator('.nq-context-action svg[aria-hidden="true"]')).toBeVisible();
   await page.locator('.nq-context-action').tap();
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await expect(page.locator('.nq-virtual-stick')).toBeHidden();

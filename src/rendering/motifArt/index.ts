@@ -1,27 +1,22 @@
 /**
- * 名所の絵（32×32 の えはがき）。名所・特産品を 見つけた カットインの 左の 絵に つかう。
- * 本番の イラスト（assets/motifs/<県>/<id>.png）が できるまでの 仮素材。
+ * 名所を見つけたときの絵はがき。名所ごとの構図と色からSVGを組み立てる。
  * 名所（landmark・nature・festival・history）ごとに「場面」（城・滝・花火…）と その えらび（v）を きめて かく。
  * 特産品（food・craft）は どうぐの アイコン（itemIcons）を つかうので ここには ない。
- * ※ 以前は 種類ごとの 8×8 アイコン（motif-landmark など）を 9 倍にしただけで、どの 名所も 同じ・意味が わからなかった
  */
 import type { Motif } from '../../core/content/schemas';
-import { existingAssetUrl } from '../assetCatalog';
-import { makeGrid, toCanvas, type Grid } from '../grid';
-import { BUILDINGS, type BuildingKey } from './buildings';
-import { EVENTS, type EventKey } from './events';
-import { frame, MA, type SceneFn } from './kit';
-import { NATURE, type NatureKey } from './nature';
+import { architecture } from './architecture';
+import { landscapes } from './landscapes';
+import { festivals } from './festivals';
+import { postcard } from './postcard';
 
-export type SceneKey = BuildingKey | NatureKey | EventKey;
-
-export const SCENES: Readonly<Record<SceneKey, SceneFn>> = { ...BUILDINGS, ...NATURE, ...EVENTS };
+const paintings = { ...architecture, ...landscapes, ...festivals };
+type SceneKey = keyof typeof paintings;
 
 /**
  * motif の id → 場面（'key' または 'key:v'）。名所は ぜんぶ ここに のせる（テストで たしかめる）。
  * 同じ id が ほかの 県に あっても 同じ 場面で よいものだけ（今は かさなりなし）
  */
-export const MOTIF_SCENES: Readonly<Record<string, string>> = {
+export const MOTIF_SCENES: Readonly<Record<string, SceneKey | `${SceneKey}:${string}`>> = {
   // ── 名所（landmark）
   kakunodate: 'oldTown:sakura',
   osorezan: 'pinwheels',
@@ -332,33 +327,22 @@ export function motifScene(motif: Pick<Motif, 'id'>): { key: SceneKey; v?: strin
   const s = MOTIF_SCENES[motif.id];
   if (!s) return null;
   const [key, v] = s.split(':') as [SceneKey, string | undefined];
-  return key in SCENES ? { key, v } : null;
+  return key in paintings ? { key, v } : null;
 }
 
 const seedOf = (s: string): number => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7);
-
-/** 名所の絵（32×32、わく つき）。場面の 無い 名所は null（カットインは 種類の アイコンに なる） */
-export function motifArtGrid(areaId: string, motif: Pick<Motif, 'id'>): Grid | null {
-  const sc = motifScene(motif);
-  if (!sc) return null;
-  const g = makeGrid(MA, MA);
-  SCENES[sc.key](g, { v: sc.v, seed: seedOf(`${areaId}.${motif.id}`) });
-  frame(g);
-  return g;
-}
 
 const urls = new Map<string, string>();
 
 /** カットインの <img> 用（data URL。名所ごとに 1 回だけ 作る） */
 export function motifArtUrl(areaId: string, motif: Pick<Motif, 'id'>): string | undefined {
-  const asset = existingAssetUrl(`motifs/${areaId}/${motif.id}.png`);
-  if (asset) return asset;
   const k = `${areaId}.${motif.id}`;
   let url = urls.get(k);
   if (url === undefined) {
-    const g = motifArtGrid(areaId, motif);
-    if (!g) return undefined;
-    url = toCanvas(g).toDataURL();
+    const scene = motifScene(motif);
+    if (!scene) return undefined;
+    const svg = postcard(paintings[scene.key], scene.v, seedOf(k));
+    url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     urls.set(k, url);
   }
   return url;

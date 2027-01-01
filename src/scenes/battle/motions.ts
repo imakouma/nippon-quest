@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { Element } from '../../core/content/schemas';
 import type { SkillKind, SkillLook } from '../../rendering/battle/skillLook';
-import { BACKDROP_SCALE as S, ELEMENT_FX } from '../../rendering/battle/pixelArt';
+import { BACKDROP_SCALE as S } from '../../rendering/battle/pixelArt';
 import { playMusubiResult } from './musubiAnimation';
 
 const snap = (v: number): number => Math.round(v / S) * S;
@@ -30,19 +30,11 @@ export class Motions {
     return this.wait(duration[kind]);
   }
 
-  async stageIn(actor: Actor, lite: boolean) {
-    const cam = this.scene.cameras.main;
-    const depth = actor.depth;
-    actor.setDepth(17);
-    if (!lite) cam.zoomTo(1.08, 240, 'Quad.easeOut');
+  async stageIn() {
     await this.wait(180);
     return {
       dim: () => this.wait(140),
-      end: async () => {
-        cam.zoomTo(1, 220, 'Quad.easeOut');
-        await this.wait(220);
-        if (actor.active) actor.setDepth(depth);
-      },
+      end: () => this.wait(220),
     };
   }
 
@@ -56,7 +48,7 @@ export class Motions {
   }
 
   /** 連続攻撃は最後の一発の到達と余韻まで待つ。 */
-  async skill(element: Element, stars: number, tier: number): Promise<void> {
+  skill(element: Element, stars: number, tier: number): Promise<void> {
     const count = tier <= 1 ? 2 : tier - 1 + Math.min(3, Math.max(1, stars));
     switch (element) {
       case 'hino':
@@ -66,20 +58,12 @@ export class Motions {
       case 'mori':
         return this.wait(620);
       case 'tsuchi':
-        for (let i = 0; i < count; i++) {
-          await this.wait(i === 0 ? 260 : 120);
-          this.scene.cameras.main.shake(120, 0.01);
-        }
-        await this.wait(300);
-        this.scene.cameras.main.shake(260, 0.02);
-        return;
+        return this.wait(260 + (count - 1) * 120 + 300);
       case 'kaze':
         return this.wait(count * 170 + 2 * 160);
       case 'denki':
       case 'hikari':
-        await this.wait((count > 2 ? 360 + (count - 3) * 90 : 0) + 220);
-        this.scene.cameras.main.flash(120, 255, 243, 163);
-        return this.wait(300);
+        return this.wait((count > 2 ? 360 + (count - 3) * 90 : 0) + 220 + 300);
       case 'esper':
       case 'yami':
         return this.wait(380 + count * 60 + 260 + 380);
@@ -88,26 +72,15 @@ export class Motions {
     }
   }
 
-  async motifStrike(tier: number): Promise<void> {
+  motifStrike(tier: number): Promise<void> {
     const count = tier <= 1 ? 2 : tier === 2 ? 4 : 6;
-    await this.wait(380 + (count - 1) * 80);
-    if (tier <= 1) return;
-    const big = tier >= 3;
-    await this.wait(220 + (big ? 360 + 200 : 240));
-    this.scene.cameras.main.shake(big ? 260 : 140, big ? 0.02 : 0.008);
-    await this.wait(220);
+    const followUp = tier <= 1 ? 0 : 220 + (tier >= 3 ? 360 + 200 : 240) + 220;
+    return this.wait(380 + (count - 1) * 80 + followUp);
   }
 
-  finisher(element: Element, stars: number, tier: number): Promise<void> {
-    const tint = ELEMENT_FX[element];
-    const cam = this.scene.cameras.main;
-    if (tier <= 1) {
-      cam.shake(120, 0.005);
-      return this.wait(220);
-    }
+  finisher(stars: number, tier: number): Promise<void> {
+    if (tier <= 1) return this.wait(220);
     const st = Math.min(tier === 2 ? 2 : 3, Math.max(1, stars));
-    cam.flash(160 + st * 50, (tint >> 16) & 255, (tint >> 8) & 255, tint & 255);
-    cam.shake(200 + st * 100, 0.008 + st * 0.005);
     return this.wait(260 + st * 70);
   }
 
@@ -118,37 +91,24 @@ export class Motions {
 
   async subjectFinish(look: SkillLook): Promise<void> {
     if (look.kind !== 'attack') return;
-    const cam = this.scene.cameras.main;
     switch (look.style) {
       case 'equation': {
         const { equations } = look;
         const chars = equations.length ? [...equations[this.turn % equations.length]!] : [];
         const equals = chars.indexOf('＝');
-        for (let i = 0; i < chars.length; i++) {
-          const answer = equals >= 0 && i > equals;
-          await this.wait(answer ? 140 : 70);
-          if (answer) cam.shake(120, 0.01);
-        }
-        return this.wait(260 + 220);
+        const answerLength = equals < 0 ? 0 : chars.length - equals - 1;
+        return this.wait((chars.length - answerLength) * 70 + answerLength * 140 + 480);
       }
       case 'write':
-        await this.wait(180 + 180);
-        cam.shake(140, 0.012);
-        return this.wait(420 + 240);
+        return this.wait(1020);
       case 'lab':
         return this.wait((look.extra === 'prism' ? 420 : look.extra === 'ice' ? 260 : 200) + 200 + 260 + 200);
       case 'stamp':
-        for (let i = 0; i < 3; i++) {
-          await this.wait(110);
-          cam.shake(90, 0.01);
-        }
-        return this.wait(300 + 220);
+        return this.wait(850);
       case 'nature':
         return this.wait(700);
       case 'speech':
-        await this.wait(200);
-        cam.shake(120, 0.008);
-        return this.wait(420 + 200);
+        return this.wait(820);
     }
   }
 
@@ -158,12 +118,11 @@ export class Motions {
     await this.tween({ targets: sp, x: x0, duration: 200, ease: 'Quad.easeOut' });
   }
 
-  /** とびあがって ドシン（大きい ボス）。着地で 画面が ゆれる */
+  /** とびあがって ドシン（大きい ボス） */
   async stomp(sp: Actor, dx: number, baseY: number): Promise<void> {
     const x0 = sp.x;
     await this.tween({ targets: sp, y: baseY - 24 * S, x: x0 + dx / 2, duration: 240, ease: 'Quad.easeOut' });
     await this.tween({ targets: sp, y: baseY, x: x0 + dx, duration: 150, ease: 'Quad.easeIn' });
-    this.scene.cameras.main.shake(220, 0.012);
     await this.tween({ targets: sp, x: x0, duration: 260, ease: 'Quad.easeOut' });
   }
 

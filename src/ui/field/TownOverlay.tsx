@@ -8,7 +8,6 @@ import { BARBER_HAIR, HERO_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '.
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
-import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -218,7 +217,7 @@ export function TownOverlay({
             </span>
             <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
             <span class="nq-barber-legend" id="nq-barber-exclusive">
-              <PixelIcon name="star" scale={2} />
+              <MenuIcon name="star" size={20} />
               {t('field.barberExclusive')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
@@ -268,7 +267,11 @@ export function TownOverlay({
                                 <span class="nq-barber-shape-name">{option.name.split('：')[1]}</span>
                               </>
                             )}
-                            {exclusive && <PixelIcon class="nq-barber-star" name="star" scale={2} />}
+                            {exclusive && (
+                              <span class="nq-barber-star">
+                                <MenuIcon name="star" size={16} />
+                              </span>
+                            )}
                             {option.tag && <span class="nq-barber-mark">✓</span>}
                           </button>
                         );
@@ -308,7 +311,7 @@ export function TownOverlay({
       aria-label={displayText(title)}
       onClick={onClose}
     >
-      <div class="nq-win nq-wmap-box" onClick={(e) => e.stopPropagation()}>
+      <div class="nq-win nq-wmap-box nq-town-window" onClick={(e) => e.stopPropagation()}>
         <div class="nq-wmap-left">
           <div class="nq-wmap-region">
             <span class="nq-wmap-title">
@@ -330,7 +333,7 @@ export function TownOverlay({
                     }}
                     onClick={() => (k === live.current.sel ? act() : pick(k))}
                   >
-                    <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
+                    <span class="nq-amap-cur">{k === sel && <MenuIcon name="chevron" size={20} />}</span>
                     {x.icon && <img class="nq-item-icon nq-town-icon" src={x.icon} alt="" />}
                     <RubyLabel text={x.name} class="nq-opt-name" />
                     {x.tag && <span class="nq-party-tag nq-party-tag-evo">{x.tag}</span>}

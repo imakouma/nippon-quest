@@ -56,20 +56,13 @@ describe('3D戦闘の教科・単元ごとの演出', () => {
 });
 
 describe('モンスターの モチーフの こうげき', () => {
-  it('どの モンスターも、モチーフの 絵（名産の アイコン か 名所の 絵）が 出せる', async () => {
-    const { motifArtGrid } = await import('../../src/rendering/motifArt');
+  it('全県の敵で、名産のアイコンか名所の絵がモチーフ攻撃の判定に使える', async () => {
+    const { hasMonsterMotif } = await import('../../src/scenes/battle/monsterStage');
     const c = await content();
     const none: string[] = [];
-    const checked = new Set<string>();
     for (const m of c.monsters.values()) {
-      // 地方ボス（県で ない）は モチーフの 絵なし（ボスなので ほかの 演出は ぜんぶ 出る）
-      if (!c.areas.has(m.area)) continue;
-      const key = `${m.area}:${m.motifId}`;
-      if (checked.has(key)) continue;
-      checked.add(key);
-      const motif = c.areas.get(m.area)?.motifs.find((x) => x.id === m.motifId);
-      const ok = !!motif && (c.items.has(`${m.area}-${m.motifId}`) || !!motifArtGrid(m.area, motif));
-      if (!ok) none.push(`${m.id}(${m.motifId})`);
+      // 地方ボスは県のモチーフを持たない。
+      if (c.areas.has(m.area) && !hasMonsterMotif(c, m)) none.push(`${m.id}(${m.motifId})`);
     }
     expect(none).toEqual([]);
   }, 15_000);

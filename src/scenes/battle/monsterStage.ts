@@ -3,7 +3,7 @@ import { resolveCharacterBodySize } from '../../core/content/characterBodySizes'
 import type { ContentIndex } from '../../core/content/loader';
 import type { Element, Monster } from '../../core/content/schemas';
 import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
-import { hasItemGrid } from '../../rendering/itemIcons';
+import { hasItemIllustration } from '../../rendering/itemIconDesign';
 import { motifScene } from '../../rendering/motifArt';
 import { addPoseTexture } from '../../rendering/sheet';
 import { monsterDisplaySize } from '../../rendering/menuArt';
@@ -94,5 +94,5 @@ export function hasMonsterMotif(content: ContentIndex, def: Monster): boolean {
   const motif = content.areas.get(def.area)?.motifs.find((m) => m.id === def.motifId);
   if (!motif) return false;
   const kind = content.items.get(`${def.area}-${def.motifId}`)?.kind;
-  return Boolean((kind && hasItemGrid(kind)) || motifScene(motif));
+  return Boolean((kind && hasItemIllustration(kind)) || motifScene(motif));
 }

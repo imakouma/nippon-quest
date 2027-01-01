@@ -2,7 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const NON_GAME_ASSET_PREFIXES = ['assets/cinematics/', 'assets/sprites/', 'assets/palette/'] as const;
+const NON_GAME_ASSET_PREFIXES = [
+  'assets/cinematics/',
+  'assets/sprites/',
+  'assets/palette/',
+  'assets/items/',
+  'assets/motifs/',
+  'assets/portraits/',
+] as const;
 
 const questionRoot = fileURLToPath(new URL('../content/questions/', import.meta.url));
 const isImage = /\.(?:png|jpe?g|webp|svg|gif|avif)$/i;

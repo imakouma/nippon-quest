@@ -12,7 +12,7 @@ import type {
   RoadmapViewModel,
 } from '../../shared/menuModel';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -638,7 +638,7 @@ function MenuEntryArt({ entry }: { entry: MenuEntry }) {
   const pic = entry.art ?? entry.icon ?? entry.getIcon?.();
   return (
     <div class={`nq-party-art ${entry.known ? '' : 'nq-menu-unknown-art'}`}>
-      {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
+      {pic ? <img src={pic} alt="" /> : <GameIcon name="star-off" scale={6} />}
     </div>
   );
 }

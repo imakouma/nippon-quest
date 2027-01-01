@@ -15,9 +15,6 @@
             "type": "string",
             "description": "RubyText: \"漢字[かんじ]\" 形式"
           },
-          "face": {
-            "type": "string"
-          },
           "heroLevel": {
             "type": "integer",
             "exclusiveMinimum": 0,

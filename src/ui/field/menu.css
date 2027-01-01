@@ -1106,25 +1106,28 @@
   gap: 16px;
 }
 .nq-parent-gate input {
-  width: 96px;
+  width: 148px;
   padding: 8px;
   color: #fff;
   font: inherit;
   text-align: center;
-  border: 4px solid var(--nq-slate);
-  background: var(--nq-panel);
+  border: var(--nq-menu-edge);
+  border-radius: 14px;
+  background: #151f39;
+  letter-spacing: 0.14em;
 }
 .nq-parent-primary {
   justify-content: center;
-  border-color: #f6e7c1;
-  background: #315c94;
-  color: #fff;
+  border-color: #ffe69a;
+  background: var(--nq-menu-gold);
+  color: var(--nq-menu-ink);
   font-size: 24px;
 }
-.nq-parent-primary:hover,
+.nq-parent-primary:enabled:hover,
 .nq-parent-primary:focus-visible {
   border-color: var(--nq-yellow);
-  background: #4276b8;
+  background: #ffedaa;
+  box-shadow: 0 3px 10px #10132e4d;
 }
 .nq-parent-error {
   color: #ff8a80;
@@ -1139,8 +1142,9 @@
 .nq-parent-card {
   min-height: 0;
   padding: 8px;
-  border: 3px solid var(--nq-slate);
-  background: #11162a;
+  border: var(--nq-menu-edge);
+  border-radius: 14px;
+  background: var(--nq-menu-row);
 }
 .nq-parent-card h3 {
   margin-bottom: 6px;
@@ -1161,6 +1165,10 @@
 }
 .nq-parent-card select {
   min-height: 36px;
+  border: var(--nq-menu-edge);
+  border-radius: 10px;
+  background: #273653;
+  color: var(--nq-white);
   margin-left: 6px;
   font: inherit;
   font-size: 16px;
@@ -1214,13 +1222,16 @@
 }
 .nq-parent-mastery i {
   height: 14px;
-  border: 2px solid #111;
-  background: #303750;
+  border: var(--nq-menu-edge);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #141c37;
 }
 .nq-parent-mastery b {
   display: block;
   height: 100%;
-  background: #6bd968;
+  background: linear-gradient(90deg, #68ca9c, #aae983);
+  border-radius: inherit;
 }
 .nq-parent-concept {
   display: grid;
@@ -1228,7 +1239,8 @@
   gap: 3px 8px;
   margin: 6px 0;
   padding: 6px;
-  border: 1px solid #65708f;
+  border: var(--nq-menu-edge);
+  border-radius: 10px;
   font-size: 12px;
 }
 .nq-parent-concept strong,
@@ -1244,6 +1256,7 @@
 .nq-parent-diagnosis {
   padding: 6px;
   border: 1px solid #9b7b45;
+  border-radius: 10px;
   background: #232031;
   font-size: 12px;
 }
@@ -1275,9 +1288,11 @@
   margin-top: 6px;
   resize: none;
   color: #dce7ff;
-  font: 14px/1.4 monospace;
-  border: 2px solid var(--nq-slate);
-  background: #090c16;
+  font: 14px/1.4 var(--nq-font);
+  border: var(--nq-menu-edge);
+  border-radius: 10px;
+  padding: 6px;
+  background: #151f39;
 }
 .nq-parent-message {
   color: #9ff49c;
@@ -1643,7 +1658,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-settings-options {
   display: grid;

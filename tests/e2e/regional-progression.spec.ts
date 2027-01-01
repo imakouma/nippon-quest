@@ -96,9 +96,9 @@ interface BrowserField {
     {
       regionId: string;
       boss: {
-        def: { id: string; spriteKey: string };
+        def: { id: string };
         sparks?: unknown;
-        parts: { texture: { key: string } }[];
+        parts: { getData(key: string): unknown }[];
       };
     }
   >;
@@ -741,12 +741,7 @@ async function fieldSnapshot(
     const boss = [...field.regionBosses.values()].find((candidate) => candidate.regionId === regionId)?.boss;
     return {
       bossShowsOnlyEnemy:
-        boss?.parts.length === 1 &&
-        !boss.sparks &&
-        boss.parts.some(
-          ({ texture }) =>
-            texture.key === boss.def.spriteKey || texture.key.startsWith(`mon.animation.${boss.def.id}.`),
-        ),
+        boss?.parts.length === 1 && !boss.sparks && boss.parts[0]?.getData('fieldBossId') === boss.def.id,
       bossRegions: [...field.regionBosses.values()].map((boss) => boss.regionId),
       currentRegion: field.currentRegion,
       gateOpen: field.gateOpen(gate),

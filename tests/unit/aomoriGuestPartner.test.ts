@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { createNewGame } from '../../src/core/state/newGame';
@@ -26,15 +26,6 @@ function image(x: number, y: number, key: string) {
       this.visible = visible;
       return this;
     },
-    setDisplaySize: vi.fn().mockReturnThis(),
-    setPosition: vi.fn().mockReturnThis(),
-    setOrigin: vi.fn().mockReturnThis(),
-    setDepth: vi.fn().mockReturnThis(),
-    setScale: vi.fn().mockReturnThis(),
-    setFlipX: vi.fn().mockReturnThis(),
-    destroy() {
-      this.active = false;
-    },
   };
 }
 
@@ -51,11 +42,9 @@ function setup(facing: Dir = 'down', passable = (_x: number, _y: number) => true
     },
   };
   const motion = { facing, stepProgress: 0, tile: () => [4, 4], fieldPosition: { x: 4, y: 4 } };
-  const player = { x: 72, y: 72, getData: () => 1 };
   const terrain = { passable, elevation: (x: number) => (x === 5 ? 2 : 1) };
   const partner = new FieldPartner(
     scene as unknown as Phaser.Scene,
-    player as unknown as Phaser.GameObjects.Sprite,
     motion as unknown as PlayerLocomotionController,
     16,
     terrain,
@@ -64,7 +53,7 @@ function setup(facing: Dir = 'down', passable = (_x: number, _y: number) => true
   game.progress.counters['story.aomori.first-wild'] = 2;
   const content = { monsters: { get: (id: string) => ({ id, spriteKey: id }) } } as unknown as ContentIndex;
   const update = (region: string, kind: MapKind = 'field', state = game) => {
-    partner.update(16, state, content, 'aomori-' + kind, region, kind);
+    partner.update(state, content, 'aomori-' + kind, region, kind);
     return images
       .filter((a) => a.active && a.visible)
       .map((a) => a.data.get('fieldPartner') as FieldPartnerPose);
@@ -122,7 +111,7 @@ it('keeps the guest visible after Haru walks south and comes to a stop', () => {
 });
 
 it('hides the regular companion while a guest follows and restores it without duplicates', () => {
-  const { game, update } = setup('left');
+  const { game, update, images } = setup('left');
   game.party.owned.push({ uid: 'member', monsterId: 'aomori-ringoron', level: 1, levelCap: 10, xp: 0 });
   game.party.activeUid = 'member';
   const regular = update('nebuta');
@@ -131,4 +120,5 @@ it('hides the regular companion while a guest follows and restores it without du
   expect(update('nebuta').map((p) => p.id)).toEqual(['iwate-kagurabi']);
   game.progress.counters['story.aomori.kagurabi'] = 2;
   expect(update('nebuta')).toEqual(regular);
+  expect(images).toHaveLength(1);
 });

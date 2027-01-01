@@ -15,70 +15,60 @@
       "id": "katsurahama",
       "name": "桂浜[かつらはま]",
       "kind": "nature",
-      "imageKey": "motif.kochi.katsurahama",
       "blurb": "太平洋[たいへいよう]に 面[めん]した、弓[ゆみ]の 形[かたち]の 浜[はま]。月[つき]の 名所[めいしょ]としても 知[し]られる。"
     },
     {
       "id": "shimantogawa",
       "name": "四万十川[しまんとがわ]",
       "kind": "nature",
-      "imageKey": "motif.kochi.shimantogawa",
       "blurb": "とても きれいな 川[かわ]。水[みず]が ふえると しずむ、らんかんの ない「沈下橋[ちんかばし]」が かかる。"
     },
     {
       "id": "murotomisaki",
       "name": "室戸岬[むろとみさき]",
       "kind": "nature",
-      "imageKey": "motif.kochi.murotomisaki",
       "blurb": "太平洋[たいへいよう]に つき出[で]た みさき。はげしい 波[なみ]に けずられた 岩[いわ]が つづく。"
     },
     {
       "id": "ashizurimisaki",
       "name": "足摺岬[あしずりみさき]",
       "kind": "nature",
-      "imageKey": "motif.kochi.ashizurimisaki",
       "blurb": "四国[しこく]の いちばん 南[みなみ]に ある みさき。白[しろ]い 灯台[とうだい]が 立[た]つ。"
     },
     {
       "id": "yosakoi",
       "name": "よさこい祭[まつ]り",
       "kind": "festival",
-      "imageKey": "motif.kochi.yosakoi",
       "blurb": "夏[なつ]の 高知市[こうちし]で、なるこを 手[て]に もって 町[まち]を おどり歩[ある]く お祭[まつ]り。"
     },
     {
       "id": "ryugado",
       "name": "龍河洞[りゅうがどう]",
       "kind": "nature",
-      "imageKey": "motif.kochi.ryugado",
       "blurb": "香美市[かみし]に ある 大[おお]きな しょうにゅうどう。"
     },
     {
       "id": "niyodogawa",
       "name": "仁淀川[によどがわ]",
       "kind": "nature",
-      "imageKey": "motif.kochi.niyodogawa",
       "blurb": "「仁淀[によど]ブルー」と よばれる、とても すきとおった 青[あお]い 川[かわ]。"
     },
     {
       "id": "katsuo-tataki",
       "name": "かつおの たたき",
       "kind": "food",
-      "imageKey": "motif.kochi.katsuo-tataki",
       "blurb": "かつおの まわりを わらの 火[ひ]で あぶって 作[つく]る、高知[こうち]の 名物[めいぶつ]。"
     },
     {
       "id": "kochi-yuzu",
       "name": "ゆず",
       "kind": "food",
-      "imageKey": "motif.kochi.kochi-yuzu",
       "blurb": "馬路村[うまじむら]など、高知県[こうちけん]は ゆずの 生産量[せいさんりょう]が 日本[にほん]で いちばん。"
     },
     {
       "id": "tosa-washi",
       "name": "土佐和紙[とさわし]",
       "kind": "craft",
-      "imageKey": "motif.kochi.tosa-washi",
       "blurb": "いの町[ちょう]で 作[つく]られる 和紙[わし]。とても うすくて じょうぶな 紙[かみ]も ある。"
     }
   ],
@@ -376,7 +366,6 @@
       {
         "id": "npc-kochi-shop",
         "name": "ゆず屋[や]の おばちゃん",
-        "spriteKey": "char.npc-kochi-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -387,7 +376,6 @@
       {
         "id": "npc-kochi-smith",
         "name": "土佐和紙[とさわし]の 職人[しょくにん]",
-        "spriteKey": "char.npc-kochi-smith",
         "role": "smith",
         "dialogue": [
           {

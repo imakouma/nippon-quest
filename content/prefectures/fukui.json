@@ -15,70 +15,60 @@
       "id": "echizen-suisen",
       "name": "越前[えちぜん]水仙[すいせん]",
       "kind": "nature",
-      "imageKey": "motif.fukui.echizen-suisen",
       "blurb": "冬[ふゆ]、越前海岸[えちぜんかいがん]の がけに 白[しろ]と 黄色[きいろ]の 水仙[すいせん]の 花[はな]が たくさん さく。"
     },
     {
       "id": "katsuyama-kyoryu",
       "name": "勝山[かつやま]の 恐竜[きょうりゅう]",
       "kind": "nature",
-      "imageKey": "motif.fukui.katsuyama-kyoryu",
       "blurb": "勝山市[かつやまし]では、恐竜[きょうりゅう]の 化石[かせき]が たくさん 見[み]つかっている。"
     },
     {
       "id": "eiheiji",
       "name": "永平寺[えいへいじ]",
       "kind": "landmark",
-      "imageKey": "motif.fukui.eiheiji",
       "blurb": "山[やま]の 中[なか]の 大[おお]きな お寺[てら]。たくさんの お坊[ぼう]さんが しゅぎょうを している。"
     },
     {
       "id": "maruoka-jo",
       "name": "丸岡城[まるおかじょう]",
       "kind": "history",
-      "imageKey": "motif.fukui.maruoka-jo",
       "blurb": "むかしの 天守[てんしゅ]が そのまま のこる お城[しろ]の ひとつ。春[はる]は さくらに かこまれる。"
     },
     {
       "id": "mikatagoko",
       "name": "三方五湖[みかたごこ]",
       "kind": "nature",
-      "imageKey": "motif.fukui.mikatagoko",
       "blurb": "若狭[わかさ]に ある 5つの 湖[みずうみ]。それぞれ 水[みず]の 色[いろ]が 少[すこ]しずつ ちがう。"
     },
     {
       "id": "echizen-gani",
       "name": "越前[えちぜん]がに",
       "kind": "food",
-      "imageKey": "motif.fukui.echizen-gani",
       "blurb": "冬[ふゆ]に 福井[ふくい]の 海[うみ]で とれる、大[おお]きな ずわいがに。三国[みくに]の 港[みなと]にも あがる。"
     },
     {
       "id": "echizen-washi",
       "name": "越前和紙[えちぜんわし]",
       "kind": "craft",
-      "imageKey": "motif.fukui.echizen-washi",
       "blurb": "越前市[えちぜんし]で 1500年[ねん]ほど 前[まえ]から 作[つく]られて いると いわれる 和紙[わし]。"
     },
     {
       "id": "sabae-megane",
       "name": "鯖江[さばえ]の めがね",
       "kind": "craft",
-      "imageKey": "motif.fukui.sabae-megane",
       "blurb": "鯖江市[さばえし]は、めがねの わく作[づく]りが とても さかんな 町[まち]。"
     },
     {
       "id": "wakasanuri",
       "name": "若狭塗[わかさぬり]",
       "kind": "craft",
-      "imageKey": "motif.fukui.wakasanuri",
       "blurb": "小浜市[おばまし]で 作[つく]られる、貝[かい]がらなどで もようを つけた ぬりもの。おはしが 有名[ゆうめい]。"
     },
     {
       "id": "oroshisoba",
       "name": "越前[えちぜん]おろしそば",
       "kind": "food",
-      "imageKey": "motif.fukui.oroshisoba",
       "blurb": "大根[だいこん]おろしを のせて 食[た]べる、福井[ふくい]の そば。"
     }
   ],
@@ -392,7 +382,6 @@
       {
         "id": "npc-fukui-shop",
         "name": "おろしそば屋[や]の おじさん",
-        "spriteKey": "char.npc-fukui-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -403,7 +392,6 @@
       {
         "id": "npc-fukui-smith",
         "name": "越前和紙[えちぜんわし]の 職人[しょくにん]",
-        "spriteKey": "char.npc-fukui-smith",
         "role": "smith",
         "dialogue": [
           {

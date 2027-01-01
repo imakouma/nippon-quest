@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { displayText } from '../ruby';
 import { Pic } from './BagVisuals';
 import type { BagOverlayProps, BagThing } from './bagTypes';
@@ -123,7 +124,9 @@ export function BagGrid({
               <>
                 <Pic x={thing} size={2} />
                 {thing.kind !== 'hero' && thing.key === selected.key && (
-                  <span class="nq-heart nq-bag-heart">♥</span>
+                  <span class="nq-bag-cursor">
+                    <MenuIcon name="chevron" size={16} />
+                  </span>
                 )}
                 {thing.leader && <span class="nq-bag-lead">{t('field.partyLeader')}</span>}
                 {thing.evolve?.ok && thing.evolve.room && <span class="nq-bag-evo">★</span>}

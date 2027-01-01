@@ -30,6 +30,6 @@ export function createHeroActor(
     texture,
     terrain.elevation,
   );
-  const partner = new FieldPartner(scene, player, locomotion, 16, terrain);
+  const partner = new FieldPartner(scene, locomotion, 16, terrain);
   return { player, locomotion, partner };
 }

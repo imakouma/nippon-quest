@@ -97,7 +97,6 @@ it('移動途中で目的を変えたら、最後のマスに戻ってから新�
 });
 
 it('目的地で待つ間、主人公の位置に向き直る', () => {
-  let frame = -1;
   const sprite = {
     x: 8,
     y: -6,
@@ -106,16 +105,7 @@ it('目的地で待つ間、主人公の位置に向き直る', () => {
       this.y = y;
       return this;
     },
-    setFrame(value: number) {
-      frame = value;
-      return this;
-    },
-    setData() {
-      return this;
-    },
-    setDepth() {
-      return this;
-    },
+    setData: vi.fn(),
   };
   const guide = new MichiruGuidanceController(
     8,
@@ -126,9 +116,9 @@ it('目的地で待つ間、主人公の位置に向き直る', () => {
   guide.setTarget([3, 0], [0, 0]);
   for (let i = 0; i < 10; i++) guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0);
   guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 16, 0);
-  expect(frame).toBe(3);
+  expect(sprite.setData).toHaveBeenLastCalledWith('michiruFacing', 'left');
   guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [2, 3], 16, 0);
-  expect(frame).toBe(0);
+  expect(sprite.setData).toHaveBeenLastCalledWith('michiruFacing', 'down');
 });
 
 it('矢印は段差を回り、道が閉じると次に歩けるマスを更新する', () => {

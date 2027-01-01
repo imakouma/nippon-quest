@@ -15,77 +15,66 @@
       "id": "zao",
       "name": "蔵王[ざおう]の 樹氷[じゅひょう]",
       "kind": "nature",
-      "imageKey": "motif.yamagata.zao",
       "blurb": "冬[ふゆ]の 蔵王[ざおう]で、雪[ゆき]と 氷[こおり]が 木[き]に くっついて できる。「スノーモンスター」とも よばれる。"
     },
     {
       "id": "sakuranbo",
       "name": "さくらんぼ",
       "kind": "food",
-      "imageKey": "motif.yamagata.sakuranbo",
       "blurb": "山形県[やまがたけん]は さくらんぼの 生産量[せいさんりょう]が 日本[にほん]で いちばん 多[おお]い。"
     },
     {
       "id": "yamadera",
       "name": "山寺[やまでら]",
       "kind": "landmark",
-      "imageKey": "motif.yamagata.yamadera",
       "blurb": "けわしい 山[やま]に 立[た]つ お寺[てら]。1000だんいじょうの 石段[いしだん]を のぼると 町[まち]が 見[み]わたせる。"
     },
     {
       "id": "mogamigawa",
       "name": "最上川[もがみがわ]",
       "kind": "nature",
-      "imageKey": "motif.yamagata.mogamigawa",
       "blurb": "山形県[やまがたけん]を ながれる 大[おお]きな 川[かわ]。ふねに のって 川[かわ]くだりが できる。"
     },
     {
       "id": "shogi-koma",
       "name": "天童[てんどう]の 将棋駒[しょうぎごま]",
       "kind": "craft",
-      "imageKey": "motif.yamagata.shogi-koma",
       "blurb": "天童市[てんどうし]は、将棋[しょうぎ]の こまを 作[つく]る 町[まち]として 有名[ゆうめい]。"
     },
     {
       "id": "imoni",
       "name": "芋煮[いもに]",
       "kind": "food",
-      "imageKey": "motif.yamagata.imoni",
       "blurb": "さといもや 牛肉[ぎゅうにく]を 大[おお]きな なべで にこむ 料理[りょうり]。秋[あき]には 川原[かわら]で「芋煮会[いもにかい]」を ひらく。"
     },
     {
       "id": "ginzan-onsen",
       "name": "銀山温泉[ぎんざんおんせん]",
       "kind": "landmark",
-      "imageKey": "motif.yamagata.ginzan-onsen",
       "blurb": "川[かわ]の 両[りょう]がわに 木[き]づくりの 旅館[りょかん]が ならぶ 温泉[おんせん]の 町[まち]。夜[よる]は ガス灯[とう]が ともる。"
     },
     {
       "id": "sankyo-soko",
       "name": "山居倉庫[さんきょそうこ]",
       "kind": "history",
-      "imageKey": "motif.yamagata.sankyo-soko",
       "blurb": "酒田[さかた]の 港町[みなとまち]に ある、むかしの 米[こめ]の 倉庫[そうこ]。うしろの けやき並木[なみき]が きれい。"
     },
     {
       "id": "haguro-gojunoto",
       "name": "羽黒山[はぐろさん]の 五重塔[ごじゅうのとう]",
       "kind": "landmark",
-      "imageKey": "motif.yamagata.haguro-gojunoto",
       "blurb": "出羽三山[でわさんざん]の ひとつ、羽黒山[はぐろさん]の 杉[すぎ]の 森[もり]に 立[た]つ 古[ふる]い 塔[とう]。国宝[こくほう]に なっている。"
     },
     {
       "id": "yonezawa-gyu",
       "name": "米沢牛[よねざわぎゅう]",
       "kind": "food",
-      "imageKey": "motif.yamagata.yonezawa-gyu",
       "blurb": "米沢[よねざわ]の あたりで 育[そだ]てられた 牛[うし]の お肉[にく]。やわらかくて おいしいと 有名[ゆうめい]。"
     },
     {
       "id": "dadachamame",
       "name": "だだちゃ豆[まめ]",
       "kind": "food",
-      "imageKey": "motif.yamagata.dadachamame",
       "blurb": "鶴岡市[つるおかし]で 作[つく]られる えだまめ。かおりが よく、あまみが ある。"
     }
   ],
@@ -420,7 +409,6 @@
       {
         "id": "npc-yamagata-shop",
         "name": "くだもの屋[や]の おねえさん",
-        "spriteKey": "char.npc-yamagata-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -431,7 +419,6 @@
       {
         "id": "npc-yamagata-smith",
         "name": "将棋駒[しょうぎごま]の 職人[しょくにん]",
-        "spriteKey": "char.npc-yamagata-smith",
         "role": "smith",
         "dialogue": [
           {
@@ -442,7 +429,6 @@
       {
         "id": "npc-yamagata-haru",
         "name": "見聞帳[けんぶんちょう]の シオリ",
-        "spriteKey": "char.npc-aomori-dex",
         "role": "talk",
         "dialogue": [
           {
