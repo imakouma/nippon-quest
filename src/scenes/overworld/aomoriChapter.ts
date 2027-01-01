@@ -406,19 +406,3 @@ export async function visitAomoriStoryPlace(
 export function aomoriFestivalBattle(level: number): BattleSceneData {
   return { enemyId: 'aomori-midboss-nebuta-taisho', level, zone: 'field', isBoss: true };
 }
-
-/** The festival is at night. Tint the map during those lines and return to daylight for the farewell. */
-export async function presentAomoriFestivalNight(
-  scene: Phaser.Scene,
-  show: () => Promise<void>,
-): Promise<void> {
-  const view = scene.cameras.main.worldView;
-  const darkness = scene.add
-    .rectangle(view.centerX, view.centerY, view.width + 32, view.height + 32, 0x151c54, 0.62)
-    .setDepth(Number.MAX_SAFE_INTEGER);
-  try {
-    await show();
-  } finally {
-    darkness.destroy();
-  }
-}

@@ -55,19 +55,18 @@ describe('県ダンジョン入口のロック', () => {
     expect(isTransitionLocked('areaSign', area, game.progress, false)).toBe(false);
   });
 
-  it('入口画像をロック状態へ両方向に同期し、地域ダンジョンの解禁だけを通知する', () => {
-    const icon = {
-      isTinted: true,
-      setTint() {
-        this.isTinted = true;
-      },
-      clearTint() {
-        this.isTinted = false;
-      },
-    };
-    expect(syncTransitionLocks(new Map([[1, 'regionBosses']]), new Map([[1, icon]]), () => false)).toBe(true);
-    expect(icon.isTinted).toBe(false);
-    expect(syncTransitionLocks(new Map([[1, 'regionBosses']]), new Map([[1, icon]]), () => true)).toBe(false);
-    expect(icon.isTinted).toBe(true);
+  it('開通は地域ダンジョンの解禁時だけ通知し、再施錠も記録する', () => {
+    const reasons = new Map([
+      [1, 'regionBosses'],
+      [2, 'areaSign'],
+    ]);
+    const closed = new Set([1, 2]);
+    expect(syncTransitionLocks(reasons, closed, (tile) => tile === 1)).toBe(false);
+    expect(closed).toEqual(new Set([1]));
+    expect(syncTransitionLocks(reasons, closed, () => false)).toBe(true);
+    expect(closed.size).toBe(0);
+    expect(syncTransitionLocks(reasons, closed, () => false)).toBe(false);
+    expect(syncTransitionLocks(reasons, closed, () => true)).toBe(false);
+    expect(closed).toEqual(new Set([1, 2]));
   });
 });

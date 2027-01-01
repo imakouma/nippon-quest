@@ -27,6 +27,10 @@ it.each(prefectures)('%s の名所画像が既存の物体・通路・他の名�
     const filename = new URL(`${area}-${kind}.json`, maps);
     if (!existsSync(filename)) continue;
     const map = JSON.parse(readFileSync(filename, 'utf8'));
+    const landmarkLayers = map.layers.filter(
+      (layer: { name: string }) => layer.name === 'real-world-landmarks',
+    );
+    expect(landmarkLayers.length, filename.pathname).toBeLessThanOrEqual(1);
     const layer = (name: string) => map.layers.find((entry: { name: string }) => entry.name === name);
     const landmarks = layer('real-world-landmarks')?.objects;
     if (!landmarks) continue;

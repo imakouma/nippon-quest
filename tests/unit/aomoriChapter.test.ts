@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { setDictionary } from '../../src/ui/i18n';
 import script from '../../content/story/aomori-field-story.json';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import paper from '../../docs/story/PAPER_THEATER_V92.json';
 import {
@@ -596,10 +596,12 @@ describe('青森編の進行', () => {
     }
   });
 
-  it('公開資料室と同じ青森94場面の絵をゲームから配信する', () => {
+  it('公開資料室の青森94場面と照合し、3Dで相棒を選ぶ場面の原画だけは配信しない', () => {
     for (const { scene_id, image } of paper.scenes.slice(0, 94)) {
+      const url = new URL('../../public/' + aomoriPaperImage(scene_id).replace(/^\//, ''), import.meta.url);
+      if (scene_id === 5) expect(existsSync(url)).toBe(false);
       const asset = readFileSync(
-        new URL('../../public/' + aomoriPaperImage(scene_id).replace(/^\//, ''), import.meta.url),
+        scene_id === 5 ? new URL('../../docs/story/scene-05.webp', import.meta.url) : url,
       );
       expect(createHash('sha256').update(asset).digest('hex'), String(scene_id)).toBe(image.sha256);
     }

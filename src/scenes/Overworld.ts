@@ -1,3 +1,4 @@
+import { withFestivalNight } from './overworld/fieldLight';
 import { AomoriCrossing } from './overworld/aomoriCrossing';
 import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
 import { attachAomoriView } from './overworld/attachAomoriView';
@@ -12,7 +13,6 @@ import {
   aomoriFinalBattleLines,
   visitAomoriStoryPlace,
   aomoriFestivalBattle,
-  presentAomoriFestivalNight,
 } from './overworld/aomoriChapter';
 import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
 import { aomoriTemporaryDeparture, presentAomoriTemporaryDeparture } from './overworld/aomoriRescueRoute';
@@ -62,6 +62,8 @@ import type { LocomotionEvent } from '../core/world/playerLocomotion';
 import {
   canTraverseElevation,
   elevationAt,
+  FIELD_ELEVATION_DATA_KEY,
+  projectedWorldY,
   terrainElevationFromObjects,
   type TerrainElevation,
 } from '../core/world/terrainElevation';
@@ -198,7 +200,6 @@ import { attachFieldCamera, type FieldCameraController } from './overworld/field
 import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
 import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/fieldMaps';
-import { addTransitionMarker } from './overworld/transitionMarker';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
 import { createOverworldFlow, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
 import { askEventQuestion, runAreaEventFlow } from './overworld/eventRuntimePorts';
@@ -364,8 +365,8 @@ export class OverworldScene extends Phaser.Scene {
   private lastBoss: MidBoss | null = null;
   /** かぎの かかった 入口（マス → 何で ひらくか。'areaSign' は その県の 県ボスを 倒すと） */
   private lockedGates = new Map<number, string>();
-  /** ロック解除時に、入口の暗い色をその場で戻すための画像。 */
-  private transitionIcons = new Map<number, Phaser.GameObjects.Image>();
+  /** 開通の瞬間を検出するため、前回施錠されていたマスだけ記録する。 */
+  private closedTransitions = new Set<number>();
   private areaBoss: MidBoss | null = null;
   /** 右上の 表示に 出している 地面（かわったら かきなおす） */
   private stampIds: string[] = [];
@@ -516,7 +517,7 @@ export class OverworldScene extends Phaser.Scene {
     this.fieldCamera = attachFieldCamera(this, this.playerLocomotion.cameraTarget, this.map);
     // 前の 画面の フェードが のこっていたら 消してから 明るくする
     cam.resetFX();
-    cam.fadeIn(250, 0, 0, 0);
+    if (!this.crossing.pending) cam.fadeIn(250, 0, 0, 0);
     // フェードが 止まった ままでも 黒い まくが のこらないように（window の タイマーは タブが うしろでも 動く）
     const fadeGuard = window.setTimeout(() => this.clearStuckFade(), 800);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.clearTimeout(fadeGuard));
@@ -594,7 +595,7 @@ export class OverworldScene extends Phaser.Scene {
     this.areaBoss = null;
     this.lastBoss = null;
     this.lockedGates = new Map();
-    this.transitionIcons = new Map();
+    this.closedTransitions.clear();
     this.stampIds = [];
     this.baseMap = null;
     this.terrainElevation = terrainElevationFromObjects(0, 0, TILE);
@@ -938,8 +939,7 @@ export class OverworldScene extends Phaser.Scene {
     dispatchMapObjects(layer?.objects ?? [], {
       beforeAll: () => this.readRegions(),
       transition: (object, x, y) => this.addTransition(object, x, y),
-      interPrefectureLink: (object, x, y) =>
-        this.interPrefecture.register(object, x, y, this.map.width, TILE),
+      interPrefectureLink: (object, x, y) => this.interPrefecture.register(object, x, y, this.map.width),
       npc: (object, x, y) => this.addNpc(object, x, y, area),
       chest: (object, x, y) => this.addChest(object, x, y),
       midboss: (_object, x, y) => this.addMidBoss(x, y, area),
@@ -973,18 +973,17 @@ export class OverworldScene extends Phaser.Scene {
     for (let k = 0; k < w; k++) {
       const i = this.idx(tx + k, ty);
       this.transitions.set(i, { map: target, spawn });
-      if (typeof lock === 'string') this.lockedGates.set(i, lock);
-      const elevation = elevationAt(this.terrainElevation, tx + k, ty);
-      const pad = addTransitionMarker(this, {
-        kind: this.kind(),
-        target,
-        x: tx + k,
-        y: ty,
-        tileSize: TILE,
-        elevation,
-        locked: this.isLocked(i),
-      });
-      this.transitionIcons.set(i, pad);
+      if (lock) {
+        this.lockedGates.set(i, lock);
+        if (this.isLocked(i)) this.closedTransitions.add(i);
+      }
+      // The 3D outdoor view uses the map directly. Only walk-out markers need a pose.
+      if (this.kind() !== 'field' && this.kind() !== 'enclave') {
+        const elevation = elevationAt(this.terrainElevation, tx + k, ty);
+        this.add
+          .image((tx + k + 0.5) * TILE, projectedWorldY((ty + 1) * TILE, elevation), 'fld.gate')
+          .setData(FIELD_ELEVATION_DATA_KEY, elevation);
+      }
     }
   }
 
@@ -1593,7 +1592,6 @@ export class OverworldScene extends Phaser.Scene {
     if (reward.state !== gs) this.setGame(reward.state);
     this.midBoss = null;
     if (mb) this.dismissBoss(mb);
-    this.interPrefecture.sync();
     await this.wait(650);
     playSfx('victory');
     const world = this.content()?.world;
@@ -1667,7 +1665,7 @@ export class OverworldScene extends Phaser.Scene {
     const monsterName = (id: string) => this.content()?.monsters.get(id)?.name;
     return {
       gs: this.gs.bind(this),
-      night: (lines: DialogueLine[]) => presentAomoriFestivalNight(this, () => this.talk(lines)),
+      night: (lines: DialogueLine[]) => withFestivalNight(this.cameras.main, () => this.talk(lines)),
       setGame: this.setGame.bind(this),
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
@@ -1752,9 +1750,9 @@ export class OverworldScene extends Phaser.Scene {
     );
   }
 
-  /** 進行や開発者モードが変わった直後に、入口の暗い表示をロック状態へそろえる。 */
+  /** 進行や開発者モードが変わった直後に、入口の開通を確認する。 */
   private syncLockedTransitions(): boolean {
-    return syncTransitionLocks(this.lockedGates, this.transitionIcons, (tile) => this.isLocked(tile));
+    return syncTransitionLocks(this.lockedGates, this.closedTransitions, (tile) => this.isLocked(tile));
   }
 
   /** まだ開かない入口に乗った理由を伝える。 */
@@ -2622,7 +2620,6 @@ export class OverworldScene extends Phaser.Scene {
     this.setGame(change.game);
     for (const gate of this.regionGates.values()) this.syncGate(gate);
     this.syncLockedTransitions();
-    this.interPrefecture.sync();
     playSfx(change.enabled ? 'recruit' : 'back');
     if (change.enabled) this.cameras.main.flash(200, 255, 255, 255);
     this.renderHud();
@@ -3285,7 +3282,6 @@ export class OverworldScene extends Phaser.Scene {
     if (!current) return;
     const completed = rewardIslandBoss(current, content.world, islandId);
     if (completed.state !== current) this.setGame(completed.state);
-    this.interPrefecture.sync();
     this.renderHud();
   }
   /** にほんちずの地方と県。地図は public/worldmap.json、名前は content、進みぐあいはセーブから */
