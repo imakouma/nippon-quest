@@ -990,6 +990,8 @@ test('撃破済みの中ボスは再開時に勝利後の会話を続け、核�
   const continueGame = async () => {
     await page.getByRole('menuitem', { name: 'つづきから' }).click();
     await page.getByRole('button', { name: /スロット 1/ }).click();
+    // 再開時の3D初期化と、会話が開いてからの文字送りを別々に待つ。
+    await page.getByRole('dialog', { name: 'かいわ' }).waitFor({ state: 'visible', timeout: 30_000 });
     await expect(page.locator('.nq-dlg-text')).toContainText(/ひとつだけ/);
   };
   await continueGame();

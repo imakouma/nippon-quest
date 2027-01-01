@@ -140,6 +140,7 @@ for (const [id, title, x, y, exitY] of [
       'story.hero-identity': 1,
       'story.aomori.first-wild': 2,
       ['story.town.' + id]: 1,
+      ['visit:' + id + '-field']: 1,
       ['visit:' + id + '-town']: 1,
     });
     await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
