@@ -911,6 +911,45 @@
       "diagnosticValue": 0.7,
       "reviewStatus": "source-checked",
       "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g5.jpn-5-1.ff233b523375",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g5.writing.evidence",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g5.jpn-5-1.0404203998b7",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g5.writing.evidence",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g5.jpn-5-1.c49ae7d83d53",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g5.writing.evidence",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
     }
   ]
 }

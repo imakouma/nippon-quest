@@ -783,45 +783,6 @@
       "misconceptionSignals": []
     },
     {
-      "questionId": "source.kokugo.g5.jpn-5-1.0404203998b7",
-      "concepts": [
-        {
-          "conceptId": "kokugo.g5.kanji.use",
-          "weight": 1,
-          "role": "primary"
-        }
-      ],
-      "diagnosticValue": 0.7,
-      "reviewStatus": "source-checked",
-      "misconceptionSignals": []
-    },
-    {
-      "questionId": "source.kokugo.g5.jpn-5-1.c49ae7d83d53",
-      "concepts": [
-        {
-          "conceptId": "kokugo.g5.kanji.use",
-          "weight": 1,
-          "role": "primary"
-        }
-      ],
-      "diagnosticValue": 0.7,
-      "reviewStatus": "source-checked",
-      "misconceptionSignals": []
-    },
-    {
-      "questionId": "source.kokugo.g5.jpn-5-1.ff233b523375",
-      "concepts": [
-        {
-          "conceptId": "kokugo.g5.kanji.use",
-          "weight": 1,
-          "role": "primary"
-        }
-      ],
-      "diagnosticValue": 0.7,
-      "reviewStatus": "source-checked",
-      "misconceptionSignals": []
-    },
-    {
       "questionId": "legacy.kokugo.g5.jpn-5-2.17da9de9249f",
       "concepts": [
         {

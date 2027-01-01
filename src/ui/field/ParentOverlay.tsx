@@ -375,6 +375,15 @@ export function ParentOverlay({
               {conceptRows.map(({ concept, state }) => (
                 <div class="nq-parent-concept">
                   <strong>{concept?.name && <RubyLabel text={concept.name} />}</strong>
+                  {concept && (
+                    <RubyLabel
+                      as="small"
+                      text={t('parent.conceptScope', {
+                        grade: concept.grade,
+                        subject: t(`subjects.${concept.subject}`),
+                      })}
+                    />
+                  )}
                   {concept?.description && (
                     <small class="nq-parent-concept-description">
                       <RubyLabel text={concept.description} />
