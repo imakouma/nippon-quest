@@ -207,9 +207,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
     }
     const road = path(id);
     if (road || sand(id)) {
-      const mask = road
-        ? roadConnections(background, fieldWidth, fieldHeight, i)
-        : 0;
+      const mask = road ? roadConnections(background, fieldWidth, fieldHeight, i) : 0;
       const borders = cardinal.map(([dx, dz], side) => {
         const other = tileAt(x + dx, z + dz);
         const joined = road ? mask & (1 << side) : sand(other) || other === 3;
