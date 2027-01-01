@@ -21,7 +21,7 @@ import labels from '../content/appleTown.json';
 import { Matrix4 } from 'three';
 import { residentModels } from './residents';
 import { townPlan, type House } from './plan';
-import { visitRoom } from './room';
+import { RoomCache, visitRoom } from './room';
 
 function doorPosition(h: House) {
   if (h.z === 16 || h.z === 28 || h.z === 34)
@@ -39,6 +39,7 @@ function doorPosition(h: House) {
 export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, town: TownId) {
   const walkIn = usesWalkInDoors(town);
   const { homes, availableDoor, nearField, walkTown, townStart } = townPlan(town);
+  const rooms = new RoomCache(homes);
   const field = '?region=' + town + '&spawn=from_town';
   const title = areas[town].area.town.name;
   const nextTown = (delta: number) =>
@@ -81,7 +82,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     inside = true;
     input.reset();
     update();
-    await visitRoom(house);
+    await visitRoom(house, rooms);
     if (query.has('room')) {
       query.delete('room');
       history.replaceState(null, '', '?' + query.toString());
@@ -231,6 +232,9 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   function pose() {
     return { ...walk.position(), moving: walk.moving, phase: walk.phase, facing: walk.facing };
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !inside) rooms.release();
+  });
   view.animate((now) => {
     if (inside) return;
     view.frame(now, pose(), (delta) => {
@@ -240,6 +244,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
       if (old !== walk.tile || moving !== walk.moving) update();
       return pose();
     });
+    if (!inside && !map && !document.hidden) rooms.approach(walk.tile.x, walk.tile.z);
   });
   update();
   if (direct) void enter();

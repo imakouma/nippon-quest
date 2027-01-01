@@ -4,16 +4,14 @@ import { createHaru } from '../../../src/rendering/aomoriAvatar/haru';
 import type { HeroAppearance } from '../../../src/rendering/characters';
 import type { Walk } from '../walk';
 import { buildRoom } from './models';
-import type { Furnishing, House } from './plan';
+import { entry, roomLayout, type House } from './plan';
 
 const angle = { north: Math.PI, south: 0, east: Math.PI / 2, west: -Math.PI / 2 };
 
-export function roomView(
-  canvas: HTMLCanvasElement,
-  house: House,
-  room: Furnishing[],
-  appearance?: HeroAppearance,
-) {
+export function roomView(house: House, appearance?: HeroAppearance) {
+  const canvas = document.createElement('canvas');
+  const room = roomLayout(house);
+  const model = buildRoom(house, room);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const draw = sceneDraw(renderer, 1870000);
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -33,7 +31,7 @@ export function roomView(
   sun.shadow.bias = -0.00025;
   scene.add(sun, sun.target, new T.HemisphereLight(0xfff5e7, 0xffd1be, 1.76));
   const paint = new T.MeshLambertMaterial();
-  const walls = buildRoom(house, room).finish(paint);
+  const walls = model.finish(paint);
   scene.add(walls);
   for (const x of [1.03, 10.97]) {
     const lamp = new T.PointLight(0xffad53, 2.6, 4);
@@ -73,7 +71,21 @@ export function roomView(
   const size = new T.Vector2();
   let walking = false;
   return {
-    frame(now: number, walk: Walk) {
+    canvas,
+    room,
+    lost: () => renderer.getContext().isContextLost(),
+    warm() {
+      // The detached canvas is still small. Upload the actual room without attaching input or UI.
+      haru.root.position.set(entry.x, 0.045, entry.z);
+      renderer.shadowMap.needsUpdate = true;
+      draw.render(scene, camera, performance.now(), false, true);
+    },
+    frame(now: number, walk: Walk, first = false) {
+      if (first) {
+        haru.resetMotion();
+        walking = false;
+        renderer.shadowMap.needsUpdate = true;
+      }
       renderer.getSize(size);
       // Resizing clears the WebGL buffer. Redraw in the same frame, also during rotation.
       const resized = size.x !== canvas.clientWidth || size.y !== canvas.clientHeight;
@@ -83,7 +95,7 @@ export function roomView(
       shade.position.set(x, 0.069, z);
       haru.animate(now / 1000, walk.phase, walk.moving, angle[walk.facing]);
       if (walk.moving || walking) renderer.shadowMap.needsUpdate = true;
-      draw.render(scene, camera, now, walk.moving || walking, resized);
+      draw.render(scene, camera, now, walk.moving || walking, first || resized);
       walking = walk.moving;
     },
     atExit(event: MouseEvent) {
