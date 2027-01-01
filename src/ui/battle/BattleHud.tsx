@@ -1,5 +1,5 @@
 import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
-/** 3D戦闘の操作・状態表示。HPとレベルはモデルに追従するプレートが受け持つ。 */
+/** 3D戦闘の操作・状態表示。HPとレベルは上辺のプレートが受け持つ。 */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
@@ -293,31 +293,22 @@ function Popup({ p }: { p: PopupView }) {
     ]
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width && r.height);
-    // 登場時だけ、浮かぶ範囲を含めて調べる。頭上が狭ければHPの横、次にその下を使う。
+    // 数値の横位置はモデルと揃える。上下の表示をよけ、浮き上がる分も確保する。
     const half = number.offsetWidth * 0.54 + 5;
-    const height = number.offsetHeight;
-    const side = p.x < stage.offsetWidth / 2 ? -1 : 1;
-    const offsets = [
-      [0, 0],
-      [side, 60],
-      [-side, 60],
-      [side, 72 + height * 1.3],
-      [0, 72 + height * 1.3],
-    ] as const;
-    for (const [direction, down] of offsets) {
-      const x = Math.max(half, Math.min(stage.offsetWidth - half, p.x + direction * (96 + half)));
-      const y = p.y + down;
-      const left = frame.left + (x - half) * scale;
-      const right = frame.left + (x + half) * scale;
-      const top = frame.top + (y - height * 1.3) * scale;
-      const bottom = frame.top + (y + height * 0.62) * scale;
-      if (top < frame.top || bottom > frame.bottom) continue;
-      if (occupied.some((r) => right > r.left && left < r.right && top < r.bottom && bottom > r.top))
-        continue;
-      number.style.left = `${x}px`;
-      number.style.top = `${y}px`;
-      break;
+    const x = Math.max(half, Math.min(stage.offsetWidth - half, p.x));
+    const left = frame.left + (x - half) * scale;
+    const right = frame.left + (x + half) * scale;
+    let top = frame.top;
+    let bottom = frame.bottom;
+    for (const box of occupied) {
+      if (box.right <= left || right <= box.left) continue;
+      if (box.top < frame.top + frame.height / 2) top = Math.max(top, box.bottom);
+      else bottom = Math.min(bottom, box.top);
     }
+    const minY = (top - frame.top) / scale + number.offsetHeight * 1.3 + 4;
+    const maxY = (bottom - frame.top) / scale - number.offsetHeight * 0.62 - 4;
+    number.style.left = `${x}px`;
+    number.style.top = `${Math.max(minY, Math.min(maxY, p.y))}px`;
   }, [p.x, p.y, p.text]);
   return (
     <div
@@ -436,7 +427,7 @@ export function BattleHud({ store }: { store: HudStore }) {
           {hasAllyEffects && (
             <div class="nq-party">
               {s.allies.map((a) => (
-                <AllyRow key={a.id} a={a} active={s.allies.length > 1 && s.actorId === a.id && menuOpen} />
+                <AllyRow key={a.id} a={a} />
               ))}
             </div>
           )}
