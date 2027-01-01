@@ -78,7 +78,7 @@ body {
 }
 #game-root canvas {
   display: block;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 /* ui-layer は JS で canvas と同じ矩形に合わせる。pointer-events は子要素だけ有効にする */
 #ui-layer {
@@ -155,7 +155,7 @@ body {
   display: inline-block;
   flex: none;
   vertical-align: middle;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 /* ゲーム内の共通パネル。図鑑や本棚など専用の背景は個別の指定を優先する。 */

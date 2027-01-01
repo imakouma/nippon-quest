@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { NQ } from '../../rendering/palette';
+import { contourPath, gridOutlines, mapContext } from './mapContours';
+import { drawAtlas } from './regionContext';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -14,8 +15,7 @@ import {
 } from './nationalMapGeometry';
 import type { MapRegionInfo } from './worldMapModel';
 
-const DOT = 2;
-const RENDER_SIZE = NATIONAL_MAP_SIZE * DOT;
+const RESOLUTION = 4;
 
 export const JAPAN_GENERAL_REGIONS = [
   { id: 'hokkaido', nameKey: 'field.mapRegionHokkaido', sourceIds: ['hokkaido'] },
@@ -53,40 +53,21 @@ function drawJapanBase(
   regions: readonly MapRegionInfo[],
   hereAreaId: string | undefined,
 ): void {
-  canvas.width = RENDER_SIZE;
-  canvas.height = RENDER_SIZE;
-  const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, RENDER_SIZE, RENDER_SIZE);
-  for (let index = 0; index < raster.regionAt.length; index++) {
-    const regionIndex = raster.regionAt[index]!;
-    if (regionIndex < 0) continue;
-    const areaIndex = raster.areaAt[index]!;
-    const area = regions[regionIndex]?.areas[areaIndex];
-    const x = index % raster.width;
-    const y = Math.floor(index / raster.width);
-    ctx.fillStyle = area?.id === hereAreaId ? NQ.cream : area?.visited ? NQ.leaf : NQ.slate;
-    ctx.fillRect(x * DOT, y * DOT, DOT, DOT);
-  }
-  const keyAt = (x: number, y: number): number => {
-    if (x < 0 || y < 0 || x >= raster.width || y >= raster.height) return -1;
-    const index = y * raster.width + x;
-    const regionIndex = raster.regionAt[index]!;
-    return regionIndex < 0 ? -1 : regionIndex * 64 + raster.areaAt[index]!;
-  };
-  ctx.fillStyle = NQ.ink;
-  for (let index = 0; index < raster.regionAt.length; index++) {
-    if (raster.regionAt[index]! < 0) continue;
-    const x = index % raster.width;
-    const y = Math.floor(index / raster.width);
-    const key = keyAt(x, y);
-    const left = x * DOT;
-    const top = y * DOT;
-    if (keyAt(x - 1, y) !== key) ctx.fillRect(left, top, 1, DOT);
-    if (keyAt(x + 1, y) !== key) ctx.fillRect(left + DOT - 1, top, 1, DOT);
-    if (keyAt(x, y - 1) !== key) ctx.fillRect(left, top, DOT, 1);
-    if (keyAt(x, y + 1) !== key) ctx.fillRect(left, top + DOT - 1, DOT, 1);
-  }
+  drawAtlas(
+    canvas,
+    raster.width,
+    raster.height,
+    RESOLUTION,
+    (x, y) => {
+      const index = y * raster.width + x;
+      const region = raster.regionAt[index]!;
+      return region < 0 ? -1 : region * 64 + raster.areaAt[index]!;
+    },
+    (key) => {
+      const area = regions[Math.floor(key / 64)]?.areas[key % 64];
+      return area?.id === hereAreaId ? 'current' : area?.visited ? 'visited' : 'unknown';
+    },
+  );
 }
 
 function drawJapanHighlight(
@@ -94,21 +75,21 @@ function drawJapanHighlight(
   raster: NationalMapRaster,
   selectedSourceIds: readonly string[],
 ): void {
-  canvas.width = RENDER_SIZE;
-  canvas.height = RENDER_SIZE;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, RENDER_SIZE, RENDER_SIZE);
-  const highlight = buildNationalMapHighlight(raster, selectedSourceIds);
-  for (let index = 0; index < highlight.glowDistance.length; index++) {
-    const distance = highlight.glowDistance[index]!;
-    if (distance < 1 || distance > 4) continue;
-    const x = index % raster.width;
-    const y = Math.floor(index / raster.width);
-    if (distance === 4 && (x + y) % 3 !== 0) continue;
-    if (distance === 3 && (x + y) % 2 !== 0) continue;
-    ctx.fillStyle = distance === 1 ? NQ.yellow : distance === 2 ? NQ.gold : NQ.ochre;
-    ctx.fillRect(x * DOT, y * DOT, DOT, DOT);
-  }
+  const { width, height } = raster;
+  const ctx = mapContext(canvas, width, height, RESOLUTION);
+  const { selected } = buildNationalMapHighlight(raster, selectedSourceIds);
+  const rings = gridOutlines(width, height, (x, y) => (selected[y * width + x] ? 0 : -1)).get(0);
+  if (!rings) return;
+  const path = contourPath(rings);
+  ctx.lineWidth = 2.4;
+  ctx.shadowColor = '#ffbc31';
+  ctx.shadowBlur = 3 * RESOLUTION;
+  ctx.strokeStyle = '#ffe78c';
+  ctx.stroke(path);
+  // 県境と現在地の色を隠さないように、光は地方の外側だけに残す。
+  ctx.shadowBlur = 0;
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fill(path);
 }
 
 export interface JapanMapOverviewProps {

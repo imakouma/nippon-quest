@@ -16,7 +16,7 @@ import { RoadmapGraph } from '../../src/ui/field/RoadmapGraph';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
 
 vi.mock('../../src/ui/sfx', () => ({ playSfx: vi.fn() }));
-vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
+vi.mock('../../src/ui/GameIcon', () => ({ GameIcon: () => null }));
 
 beforeAll(() => {
   const dictionary = JSON.parse(readFileSync('content/i18n/ja.json', 'utf8')) as I18nDict;

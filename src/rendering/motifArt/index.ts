@@ -1,19 +1,23 @@
 /**
- * 名所の絵（32×32 の えはがき）。名所・特産品を 見つけた カットインの 左の 絵に つかう。
- * 本番の イラスト（assets/motifs/<県>/<id>.png）が できるまでの 仮素材。
+ * 名所を見つけたときの絵はがき。個別の完成画像がなければ SVG を組み立てる。
  * 名所（landmark・nature・festival・history）ごとに「場面」（城・滝・花火…）と その えらび（v）を きめて かく。
  * 特産品（food・craft）は どうぐの アイコン（itemIcons）を つかうので ここには ない。
- * ※ 以前は 種類ごとの 8×8 アイコン（motif-landmark など）を 9 倍にしただけで、どの 名所も 同じ・意味が わからなかった
  */
 import type { Motif } from '../../core/content/schemas';
 import { existingAssetUrl } from '../assetCatalog';
-import { makeGrid, toCanvas, type Grid } from '../grid';
+import { makeGrid, type Grid } from '../grid';
+import { architecture } from './architecture';
+import { landscapes } from './landscapes';
+import { festivals } from './festivals';
+import { postcard } from './postcard';
 import { BUILDINGS, type BuildingKey } from './buildings';
 import { EVENTS, type EventKey } from './events';
 import { frame, MA, type SceneFn } from './kit';
 import { NATURE, type NatureKey } from './nature';
 
 export type SceneKey = BuildingKey | NatureKey | EventKey;
+
+const paintings = { ...architecture, ...landscapes, ...festivals };
 
 export const SCENES: Readonly<Record<SceneKey, SceneFn>> = { ...BUILDINGS, ...NATURE, ...EVENTS };
 
@@ -332,12 +336,12 @@ export function motifScene(motif: Pick<Motif, 'id'>): { key: SceneKey; v?: strin
   const s = MOTIF_SCENES[motif.id];
   if (!s) return null;
   const [key, v] = s.split(':') as [SceneKey, string | undefined];
-  return key in SCENES ? { key, v } : null;
+  return key in paintings ? { key, v } : null;
 }
 
 const seedOf = (s: string): number => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7);
 
-/** 名所の絵（32×32、わく つき）。場面の 無い 名所は null（カットインは 種類の アイコンに なる） */
+/** 既存の教材・パレット監査用の32×32原図。ゲーム画面には使わない。 */
 export function motifArtGrid(areaId: string, motif: Pick<Motif, 'id'>): Grid | null {
   const sc = motifScene(motif);
   if (!sc) return null;
@@ -356,9 +360,10 @@ export function motifArtUrl(areaId: string, motif: Pick<Motif, 'id'>): string | 
   const k = `${areaId}.${motif.id}`;
   let url = urls.get(k);
   if (url === undefined) {
-    const g = motifArtGrid(areaId, motif);
-    if (!g) return undefined;
-    url = toCanvas(g).toDataURL();
+    const scene = motifScene(motif);
+    if (!scene) return undefined;
+    const svg = postcard(paintings[scene.key], scene.v, seedOf(k));
+    url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     urls.set(k, url);
   }
   return url;

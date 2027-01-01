@@ -1,34 +1,54 @@
-import { NQ } from '../../rendering/palette';
+import { contourPath, gridOutlines, mapContext, mapGradient, paintCoast } from './mapContours';
 import { areaAt, type RegionGrid } from './worldMapModel';
 
-/** 周辺県を暗く、現在県を陸色の下地で描き、県同士の位置関係を切れ目なく残す。 */
+export type RegionTint = 'current' | 'visited' | 'cleared' | 'unknown';
+const COLORS = {
+  current: ['#fff2a3', '#ffc15d'],
+  visited: ['#b3e787', '#55b589'],
+  cleared: ['#d4f08b', '#8acc67'],
+  unknown: ['#607799', '#324664'],
+} as const;
+
+/** Share the same coastline on the national, regional and HUD maps. */
+export function drawAtlas(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  resolution: number,
+  cellAt: (x: number, y: number) => number,
+  tint: (area: number) => RegionTint,
+) {
+  const ctx = mapContext(canvas, width, height, resolution);
+  const coast = paintCoast(ctx, width, height, cellAt);
+  if (!coast) return ctx;
+  ctx.save();
+  ctx.clip(coast);
+  for (const [area, rings] of gridOutlines(width, height, cellAt)) {
+    const path = contourPath(rings);
+    const tone = tint(area);
+    const [light, shade] = COLORS[tone];
+    ctx.fillStyle = mapGradient(ctx, height, light, shade);
+    ctx.fill(path);
+    ctx.lineWidth = 0.46;
+    ctx.strokeStyle = tone === 'unknown' ? '#9eb8cf' : '#396a61';
+    ctx.stroke(path);
+  }
+  ctx.restore();
+  return ctx;
+}
+
+/** The current prefecture is the backing for the higher resolution terrain layer. */
 export function drawRegionContext(
   canvas: HTMLCanvasElement,
   region: RegionGrid & { here: number },
   cell: number,
 ): void {
-  canvas.width = region.width * cell;
-  canvas.height = region.height * cell;
-  const ctx = canvas.getContext('2d')!;
-  for (let y = 0; y < region.height; y++)
-    for (let x = 0; x < region.width; x++) {
-      const area = areaAt(region, x, y);
-      const left = x * cell;
-      const top = y * cell;
-      if (area === region.here) {
-        // 解像度の違う詳細地図を重ねても、輪郭誤差が青い海として露出しない下地。
-        // 地方図で海になっているマスは area < 0 のため、実際の海岸線は透明のまま残る。
-        ctx.fillStyle = NQ.leaf;
-        ctx.fillRect(left, top, cell, cell);
-        continue;
-      }
-      if (area < 0) continue;
-      ctx.fillStyle = NQ.night;
-      ctx.fillRect(left, top, cell, cell);
-      ctx.fillStyle = NQ.slate;
-      if (areaAt(region, x - 1, y) !== area) ctx.fillRect(left, top, 1, cell);
-      if (areaAt(region, x + 1, y) !== area) ctx.fillRect(left + cell - 1, top, 1, cell);
-      if (areaAt(region, x, y - 1) !== area) ctx.fillRect(left, top, cell, 1);
-      if (areaAt(region, x, y + 1) !== area) ctx.fillRect(left, top + cell - 1, cell, 1);
-    }
+  drawAtlas(
+    canvas,
+    region.width,
+    region.height,
+    Math.min(8, Math.max(4, cell)),
+    (x, y) => areaAt(region, x, y),
+    (area) => (area === region.here ? 'visited' : 'unknown'),
+  );
 }
