@@ -1,6 +1,6 @@
 import type { Stats } from '../../core/content/schemas';
 import { ElementChip } from '../chips';
-import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText, stripRuby } from '../ruby';
 import { t } from '../i18n';
@@ -246,19 +246,19 @@ export function BagDetails({
                 class={`nq-opt nq-wmap-go nq-bag-grow ${m.growth.canUnlock ? 'nq-bag-grow-ready' : ''}`}
                 onClick={() => onGrow(m.key)}
               >
-                <PixelIcon name="star" scale={3} />
+                <MenuIcon name="star" size={20} />
                 <RubyLabel text={t('field.levelCapGrow')} />
               </button>
             )}
             {m.kind === 'monster' && m.inBag && !m.leader && (
               <button type="button" class="nq-opt nq-wmap-go" onClick={leader}>
-                <PixelIcon name="hero" scale={3} />
+                <MenuIcon name="parent" size={20} />
                 {t('field.partySetLeader')}
               </button>
             )}
             {m.kind === 'monster' && !m.inBag && m.roster && (
               <button type="button" class="nq-opt nq-wmap-go" onClick={() => onRosterRemove(m.key)}>
-                <PixelIcon name="cmd-item" scale={3} />
+                <MenuIcon name="party" size={20} />
                 {t('field.bagRosterRemove')}
               </button>
             )}
@@ -269,7 +269,7 @@ export function BagDetails({
                 disabled={!m.evolve.ok || !m.evolve.room}
                 onClick={evolve}
               >
-                <PixelIcon name="star" scale={3} />
+                <MenuIcon name="star" size={20} />
                 {t('field.partyEvolve')}
               </button>
             )}
@@ -283,9 +283,7 @@ export function BagDetails({
               disabled={!m.usable}
               onClick={() => onUse(m.key)}
             >
-              <span class="nq-heart" aria-hidden="true">
-                ♥
-              </span>
+              <MenuIcon name="chevron" size={20} />
               <RubyLabel text={t('field.bagUse')} />
             </button>
           </div>

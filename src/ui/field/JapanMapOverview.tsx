@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -237,7 +237,7 @@ export function JapanMapOverview({
         <div class="nq-wmap-right">
           <div class="nq-wmap-head">
             <span class="nq-wmap-title">
-              <PixelIcon name="map" scale={3} />
+              <MenuIcon name="map" size={24} />
               {t('field.worldMap')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
@@ -270,7 +270,7 @@ export function JapanMapOverview({
                   class="nq-opt nq-wmap-go"
                   onClick={() => onOpen(regions.indexOf(source))}
                 >
-                  <PixelIcon name="map" scale={2} />
+                  <MenuIcon name="map" size={18} />
                   {sourceRegions.length > 1 ? (
                     <RubyLabel text={source.name} />
                   ) : (

@@ -3,7 +3,7 @@ import { completeNewGameSetup } from './newGame';
 
 test.use({ hasTouch: true });
 
-test('商人の会話から売買を選び直す', async ({ page }) => {
+test('商人の会話から売買を選び直す', async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
@@ -72,8 +72,12 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   const sellAction = sell.locator('.nq-wmap-go');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toBeFocused();
+  await expect(rows.first().locator('.nq-amap-cur svg')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('town-shop.png') });
   await page.keyboard.press('ArrowDown');
   await expect(rows.last()).toBeFocused();
+  await expect(rows.last().locator('.nq-amap-cur svg')).toBeVisible();
+  await expect(rows.first().locator('.nq-amap-cur svg')).toHaveCount(0);
   await page.keyboard.press('ArrowUp');
   await expect(rows.first()).toBeFocused();
   for (const [key, remaining] of [

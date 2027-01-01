@@ -1,7 +1,7 @@
 import { ModelViewer } from '../orchardBattle/ModelViewer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -25,16 +25,6 @@ function Bar({ value, max, label, text }: { value: number; max: number; label: s
         {text}
       </span>
     </div>
-  );
-}
-
-function Cursor({ on }: { on: boolean }) {
-  return on ? (
-    <span class="nq-cur nq-heart" aria-hidden="true">
-      ♥
-    </span>
-  ) : (
-    <span class="nq-cur" />
   );
 }
 
@@ -73,9 +63,9 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
           aria-label={displayText(t('battle.recruitSceneTitle'))}
         >
           <h2 class="nq-recruit-title">
-            <PixelIcon name="star" scale={3} />
+            <MenuIcon name="star" />
             {t('battle.recruitSceneTitle')}
-            <PixelIcon name="star" scale={3} />
+            <MenuIcon name="star" />
           </h2>
           <div class="nq-recruit-stage" aria-hidden="true">
             <i class="nq-recruit-glow" />
@@ -102,8 +92,8 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
                   store.dispatch({ t: 'recruitAnswer', yes });
                 }}
               >
-                <Cursor on={cursor === index} />
                 {t(yes ? 'battle.yes' : 'battle.no')}
+                {cursor === index && <MenuIcon name="chevron" size={20} />}
               </button>
             ))}
           </div>
@@ -126,9 +116,9 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
           </div>
         ) : null}
         <h2 class="nq-result-title">
-          {r.kind === 'victory' && <PixelIcon name="star" scale={4} />}
+          {r.kind === 'victory' && <MenuIcon name="star" size={32} />}
           {title}
-          {r.kind === 'victory' && <PixelIcon name="star" scale={4} />}
+          {r.kind === 'victory' && <MenuIcon name="star" size={32} />}
         </h2>
         {r.capturedTalisman && (
           <figure class="nq-captured-talisman" data-talisman={r.capturedTalisman.id}>
@@ -149,10 +139,10 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
         {r.kind === 'victory' && (
           <dl class="nq-result-list">
             <dt>
-              <PixelIcon name="star" scale={3} />
+              <MenuIcon name="star" size={24} />
               {t('battle.gotXp')}
             </dt>
-            <dd>+{r.xp}</dd>
+            <dd class="nq-result-amount">+{r.xp}</dd>
             <dt class="nq-result-xpbar">
               <span class="nq-result-level">
                 {r.leveledUp && r.levelFrom !== undefined && r.levelFrom !== r.level
@@ -177,17 +167,17 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
             {r.levelXpNeeded === undefined && <dd class="nq-result-need">{t('battle.levelCapReached')}</dd>}
             {r.leveledUp && (
               <dd class="nq-result-levelup">
-                <PixelIcon name="star" scale={3} />
+                <MenuIcon name="star" size={24} />
                 {t('battle.resultLevelUp')}
               </dd>
             )}
             <dt>
-              <PixelIcon name="coin" scale={3} />
+              <MenuIcon name="coin" size={24} />
               {t('battle.gotGold')}
             </dt>
-            <dd>+{r.gold}G</dd>
+            <dd class="nq-result-amount">+{r.gold}G</dd>
             <dt class="nq-result-drops-heading" id="nq-result-drops-heading">
-              <PixelIcon name="chest" scale={3} />
+              <MenuIcon name="chest" size={24} />
               {t('battle.gotItems')}
             </dt>
             <dd
@@ -232,8 +222,8 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
               store.dispatch({ t: 'resultClose' });
             }}
           >
-            <Cursor on />
             {t('battle.continue')}
+            <MenuIcon name="chevron" size={20} />
           </button>
         </div>
       </div>
