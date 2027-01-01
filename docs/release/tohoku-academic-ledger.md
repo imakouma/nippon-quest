@@ -17,7 +17,7 @@
 | ファイル | SHA-256 |
 |---|---|
 | `questions/rika/g4/mizu-no-sugata/set-001.json` | `4b7201d74f235c74cc5d334a57f4044fc861901e3b2605aaaf439b6f336f891f` |
-| `questions/sansu/g1/kazu-100/set-001.json` | `1cdf3e4fe73024255e3aebb387179d806c377ba6e500e5594dec9e27c1fc674a` |
+| `questions/sansu/g1/kazu-100/set-001.json` | `cefeadbabbc265bc1931b6606b73f9bc2d300a2fa159e1be330c44f465c23c56` |
 | `questions/sansu/g1/tashizan/set-001.json` | `1287697efa37c34b64308821958d9fb2a6ecfb295e5ac6dd03960d00b8d7e33c` |
 | `questions/shakai/g4/todofuken/set-001.json` | `eb56ee4fcaef6d6ee017824c275dd7ab1416b0b85fcda59ca418e32d56de6ec6` |
 
