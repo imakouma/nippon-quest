@@ -118,3 +118,8 @@ it('戦闘と音声の旧記号を持たず、名所と道具の共通記号は�
   expect(ICONS.star).toBeDefined();
   expect(ICONS['cmd-item']).toBeDefined();
 });
+
+it('メニューのSVGで置き換えた操作・施設のドット絵を保持しない', () => {
+  for (const key of ['cmd-swap', 'coin', 'map', 'warp']) expect(ICONS[key], key).toBeUndefined();
+  expect(Object.keys(ICONS).filter((key) => key.startsWith('role-'))).toEqual([]);
+});
