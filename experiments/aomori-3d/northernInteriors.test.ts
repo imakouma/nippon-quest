@@ -73,15 +73,11 @@ test.each(ids)('%s の原図の扉・店員・出入り口を一致させる', (
       expect(house.approach).toEqual({ x: npc.x, z: npc.z + 1 });
     }
   }
-  if (id === 'miyagi') {
+  if (urban) {
     expect(availableDoor({ x: 39, z: 18 })?.role).toBe('barber');
     expect(availableDoor({ x: 39, z: 29 })?.role).toBe('home');
     expect(availableDoor({ x: 39, z: 35 })?.role).toBe('home');
     for (const z of [19, 30, 36]) expect(availableDoor({ x: 39, z })).toBeUndefined();
-  } else if (urban) {
-    expect(availableDoor({ x: 39, z: 19 })?.role).toBe('barber');
-    expect(availableDoor({ x: 39, z: 30 })?.role).toBe('home');
-    expect(availableDoor({ x: 39, z: 36 })?.role).toBe('home');
   }
 });
 test.each(ids)('%s 全戸で名物家具に手が届き出口へ歩いて戻れる', (id) => {

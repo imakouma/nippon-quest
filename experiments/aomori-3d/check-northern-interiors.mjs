@@ -51,16 +51,15 @@ function doorsteps(town) {
       'fukuoka',
     ].includes(town)
   ) {
-    // The east alley has an extra tile of signage between the door and street.
     return {
       shop: '21,30',
       smith: town === 'miyagi' ? '11,18' : '30,30',
       inn: town === 'miyagi' ? '30,30' : '11,18',
-      barber: town === 'miyagi' ? '39,18' : '39,19',
+      barber: '39,18',
       'house-11-28': '11,29',
-      'house-39-28': town === 'miyagi' ? '39,29' : '39,30',
+      'house-39-28': '39,29',
       'house-11-34': '11,35',
-      'house-39-34': town === 'miyagi' ? '39,35' : '39,36',
+      'house-39-34': '39,35',
     };
   }
   const steps = { shop: '13,19', smith: '37,19', inn: '6,19', barber: '44,19' };
@@ -73,7 +72,7 @@ function doorsteps(town) {
 
 async function checkTown(page, name, town, profile) {
   const steps = doorsteps(town);
-  const walkIn = ['iwate', 'miyagi', 'akita', 'yamagata'].includes(town);
+  const walkIn = ['iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'].includes(town);
   const mobile = profile.hasTouch;
   const errors = [];
   page.on('crash', () => errors.push('crash'));

@@ -21,7 +21,7 @@ it('盛岡の東西4本と南北の石畳は端から端まで3マス幅で、�
     expect([5, 15], `pavement at ${x},${y}`).toContain(ground[i]);
     expect([decor[i], collision[i]], `${x},${y}`).toEqual([0, 0]);
   };
-  for (const first of [8, 18, 30, 36]) {
+  for (const first of [8, 19, 30, 36]) {
     for (let y = first; y < first + 3; y++) for (let x = 2; x < map.width - 2; x++) checkStreet(x, y);
   }
   for (let y = 18; y < map.height; y++) for (const x of [25, 26, 27]) checkStreet(x, y);

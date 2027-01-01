@@ -8,7 +8,7 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
   await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
   const game = createNewGame({ name: 'ハル', grade: 1 });
   game.progress.currentMap = 'aomori-town';
-  game.progress.position = { x: 96, y: 496 };
+  game.progress.position = { x: 96, y: 480 };
   game.progress.counters['story.prologue'] = 1;
   game.progress.counters['story.hero-identity'] = 1;
   game.progress.counters['story.aomori.first-wild'] = 2;
@@ -27,7 +27,7 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
   const canvas = page.locator('#game-root canvas');
-  await expect(canvas).toHaveAttribute('data-player-tile', '6,31', { timeout: 30_000 });
+  await expect(canvas).toHaveAttribute('data-player-tile', '6,30', { timeout: 30_000 });
   const skip = page.getByRole('button', { name: 'スキップ' });
   if (await skip.isVisible()) await skip.click();
   await page.keyboard.press('ArrowUp');

@@ -9,7 +9,7 @@ for (const key of ['Enter', 'Space']) {
     await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
     const game = createNewGame({ name: 'ハル', grade: 1 });
     game.progress.currentMap = 'aomori-town';
-    game.progress.position = { x: 208, y: 496 };
+    game.progress.position = { x: 208, y: 480 };
     for (const flag of [
       'story.prologue',
       'story.town.aomori',

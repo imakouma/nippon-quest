@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
+import { walkOneTile } from './fieldMovement';
 import { completeNewGameSetup } from './newGame';
 
 type Battle = Phaser.Scene & {
@@ -65,25 +66,6 @@ async function savedCompanion(page: Page): Promise<string | null> {
   });
 }
 
-async function moveOneTileUp(page: Page): Promise<void> {
-  const canvas = page.locator('canvas[data-player-tile]');
-  await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
-  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    await page.evaluate(async () => {
-      const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
-        fieldInput: { setTouchDirection(direction: 'up' | null): void };
-      };
-      field.fieldInput.setTouchDirection('up');
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      field.fieldInput.setTouchDirection(null);
-    });
-    await page.waitForTimeout(300);
-    if ((await canvas.getAttribute('data-player-tile')) === '25,34') return;
-  }
-  await expect(canvas).toHaveAttribute('data-player-tile', '25,34');
-}
-
 test('岩手の町へ初到着すると限定3体から選び、選んだ相棒が保存される', async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   await page.goto('/?resetSaves=1');
@@ -109,9 +91,12 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   }
   await expect(arrival).toHaveCount(0);
 
-  // 入口のすぐ北にある、むすびの社の守り人へ自分で歩いて話しかける。
-  await page.waitForTimeout(300);
-  await moveOneTileUp(page);
+  // 南口から中央通りを北へ進み、道の西側にいる守り人に向き合う。
+  const fieldCanvas = page.locator('canvas[data-player-tile]');
+  await expect(fieldCanvas).toHaveAttribute('data-player-tile', '25,35');
+  await expect(fieldCanvas).toHaveAttribute('data-input-ready', 'true');
+  for (let y = 34; y >= 26; y--) await walkOneTile(page, 'ArrowUp', [25, y]);
+  for (let x = 24; x >= 19; x--) await walkOneTile(page, 'ArrowLeft', [x, 26]);
   // フィールドが停止して会話対象を解決できた合図を待ち、同じ操作経路から話しかける。
   const talkAction = page.getByRole('button', { name: /はなす|話す/ });
   await expect(talkAction).toBeVisible({ timeout: 10_000 });
