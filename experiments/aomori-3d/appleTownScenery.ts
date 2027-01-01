@@ -1,9 +1,9 @@
-import { trunk, crown, needles } from './treeParts';
 import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { createRng } from '../../src/core/rng';
 import { brook, groundLevel, shoreDistance, townRoad } from './appleTownGround';
 import { orchardTree, Scenery, clearRoad, stampPlant, PlantBatch } from './scenery';
+import { trunk, crown, needles } from './treeParts';
 
 const { width, height } = town;
 const rock = new T.DodecahedronGeometry(0.5);

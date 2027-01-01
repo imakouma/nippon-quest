@@ -1,9 +1,9 @@
-import { crown as canopy, needles as firBough, trunk } from './treeParts';
 import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
 import { ROAD_TILE, STAIRS_TILE, RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
 import { field } from './field';
 import { travelGroup, type RegionId } from './regions';
+import { crown as canopy, needles as firBough, trunk } from './treeParts';
 
 const rock = new T.DodecahedronGeometry(0.5);
 const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
