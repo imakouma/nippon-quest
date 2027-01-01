@@ -31,6 +31,7 @@ export function CutsceneOverlay({
   onComplete,
 }: CutsceneOverlayProps) {
   const [index, setIndex] = useState(0);
+  const [stageReady, setStageReady] = useState(false);
   const [auto, setAuto] = useState(true);
   const cutsceneRef = useRef<HTMLElement>(null);
   const beginRef = useRef<HTMLButtonElement>(null);
@@ -61,7 +62,7 @@ export function CutsceneOverlay({
   live.current = { advance, finish, index, auto };
 
   useEffect(() => {
-    if (!auto || !tw.done || showBegin) return;
+    if (!stageReady || !auto || !tw.done || showBegin) return;
     let timer: number | undefined;
     const syncAutoAdvance = () => {
       window.clearTimeout(timer);
@@ -80,7 +81,7 @@ export function CutsceneOverlay({
       document.removeEventListener('visibilitychange', syncAutoAdvance);
       window.clearTimeout(timer);
     };
-  }, [auto, index, lineText, showBegin, tw.done]);
+  }, [stageReady, auto, index, lineText, showBegin, tw.done]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -132,6 +133,7 @@ export function CutsceneOverlay({
     >
       <StoryStage
         className="nq-cutscene-stage"
+        onReady={setStageReady}
         appearance={appearance}
         cue={cue}
         shot={line.shot}
