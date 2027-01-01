@@ -2,7 +2,7 @@ import type { ComponentChildren, RefObject } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { MenuEntry } from '../../shared/menuModel';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import './treasureDex.css';
@@ -179,7 +179,7 @@ export function TreasureDex({ entries, selected, onSelect, listRef, empty }: Tre
           <RubyLabel text={set.activation} />
         </div>
         <div class="nq-treasure-crest" aria-hidden="true">
-          {set.crest ? <img src={set.crest} alt="" /> : <PixelIcon name="star" scale={4} />}
+          {set.crest ? <img src={set.crest} alt="" /> : <GameIcon name="star" scale={4} />}
         </div>
         <RubyLabel text={set.effect} class="nq-treasure-effect" as="p" />
       </section>

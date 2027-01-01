@@ -3,7 +3,7 @@ import { ModelViewer } from '../orchardBattle/ModelViewer';
 import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
 import type { MenuEntry } from '../../shared/menuModel';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { BagFootprint } from './BagFootprint';
@@ -86,7 +86,7 @@ export function DexTravelRecord({
         </div>
         <div class="nq-dex-travel-copy">
           <div class="nq-dex-travel-name">
-            {entry.known ? <PixelIcon name={`el-${record.element}`} scale={2} /> : <span>{unknown}</span>}
+            {entry.known ? <GameIcon name={`el-${record.element}`} scale={2} /> : <span>{unknown}</span>}
             <RubyLabel text={entry.known ? entry.name : unknown} />
           </div>
           <dl class="nq-dex-travel-facts">

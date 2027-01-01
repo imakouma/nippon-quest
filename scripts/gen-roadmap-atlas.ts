@@ -15,8 +15,7 @@ import { progressionPrefix, trainedAssignedSkill } from '../src/core/progression
 import { retiredMathSkillIds } from '../src/core/progression/mathSkillAliases';
 import { assignedSkillForQuestion, assignedSkillIds } from '../src/core/progression/subjectSkillAssignments';
 import { subjectSkillRows } from '../src/core/progression/subjectSkillRows';
-import { ICONS, ICON_SIZE } from '../src/rendering/icons';
-import { NQ } from '../src/rendering/palette';
+import { iconSvg } from '../src/rendering/icons';
 import { createServer } from 'vite';
 import type * as Roadmap from '../src/scenes/overworld/roadmap';
 import { format } from '../src/ui/i18n';
@@ -145,18 +144,11 @@ const atlas = Object.fromEntries(
     return [subject, { subject, label: labels[subject], units, skills, links, ids }];
   }),
 );
-// The standalone map uses the same 8×8 pixel art as the battle HUD.
+// 学習マップでも戦闘画面と同じ記号を使う。
 const elementDetails = Object.fromEntries(
   content.elements.elements.map((id) => {
-    const icon = ICONS['el-' + id];
-    if (!icon) throw new Error('Missing battle element icon: ' + id);
-    const colors: Record<string, string> = { o: NQ.ink, ...icon.colors };
-    const pixels = icon.rows.flatMap((row, y) =>
-      [...row].map((pixel, x) =>
-        pixel === '.' ? '' : `<path fill="${colors[pixel]}" d="M${x} ${y}h1v1h-1z"/>`,
-      ),
-    );
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ICON_SIZE} ${ICON_SIZE}" shape-rendering="crispEdges">${pixels.join('')}</svg>`;
+    const svg = iconSvg('el-' + id);
+    if (!svg) throw new Error('Missing battle element icon: ' + id);
     return [
       id,
       {

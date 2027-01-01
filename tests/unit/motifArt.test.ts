@@ -1,12 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
-import { MOTIF_SCENES, SCENES, motifArtGrid, motifScene } from '../../src/rendering/motifArt';
+import { MOTIF_SCENES, SCENES, motifArtGrid, motifArtUrl, motifScene } from '../../src/rendering/motifArt';
 import { MA } from '../../src/rendering/motifArt/kit';
 import { NQ, NQ48 } from '../../src/rendering/palette';
 
 const SPECIALTY = new Set(['food', 'craft']);
 
 describe('名所の絵（えはがき）', () => {
+  it('全場面を自己完結した拡縮可能な絵として描く', () => {
+    for (const id of Object.keys(MOTIF_SCENES)) {
+      const url = motifArtUrl('test', { id });
+      expect(url, id).toMatch(/^data:image\/svg\+xml/);
+      const svg = decodeURIComponent(url!);
+      expect(svg, id).toContain('viewBox="0 0 128 128"');
+      expect(svg, id).not.toMatch(/<image|NaN|undefined|Infinity/);
+      expect(svg, id).toContain('<path');
+    }
+    expect(motifArtUrl('aomori', { id: 'nebuta' })).not.toBe(motifArtUrl('aomori', { id: 'hirosaki-jo' }));
+  });
+
   it('名所（特産品 いがい）は ぜんぶ 場面が きまっていて、その 場面が ある', async () => {
     const c = await content();
     const missing: string[] = [];

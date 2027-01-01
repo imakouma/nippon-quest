@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -574,7 +574,7 @@ export function AreaMapOverlay({
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
                       <span class="nq-amap-cur">{k === sel && <MenuIcon name="chevron" size={20} />}</span>
-                      <PixelIcon name={p.icon} scale={2} />
+                      <GameIcon name={p.icon} scale={2} />
                       <RubyLabel text={p.name} class="nq-opt-name" />
                     </button>
                   </li>
