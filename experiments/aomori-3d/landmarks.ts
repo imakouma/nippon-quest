@@ -1,3 +1,4 @@
+import { finishBuild } from './finishBuild';
 import { walkBridges, bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import * as T from 'three';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
@@ -91,13 +92,18 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
   return { model, center, front, width, depth, ground };
 }
 
-export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field) {
+export function buildLandmarks(...args: Parameters<typeof prepareLandmarks>) {
+  return finishBuild(prepareLandmarks(...args));
+}
+
+export function* prepareLandmarks(world: Scenery, fixtures: Scenery, source = field) {
   const { fieldWidth, landmarks } = source;
   const ends: { x: number; z: number; landmark: string }[] = [];
   const decks: { site: NonNullable<(typeof walkBridges)[string]>; heights: number[] }[] = [];
   const occupied = new Set<number>();
   const bounds: T.Box3[] = [];
   for (const object of landmarks) {
+    yield;
     const placed = placeLandmark(object, source);
     if (!placed) continue;
     const { model, center, front, width, depth } = placed;

@@ -1,3 +1,4 @@
+import { finishBuild } from './finishBuild';
 import { sceneDraw } from './sceneDraw';
 import { bridgePaths } from './bridgePaths';
 import { residentPlacement } from './actorClearance';
@@ -10,11 +11,12 @@ import type { HeroAppearance } from '../../src/rendering/characters';
 import { addFieldHero } from './fieldHero';
 import { buildGround } from './land';
 import { buildFieldRiver } from './river';
-import { buildVegetation, Scenery } from './scenery';
+import { prepareVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
 import { buildDungeon } from './dungeon/view';
-import { buildAppleTown } from './appleTown';
-import { buildLandmarks } from './landmarks';
+import { populateAppleTown } from './appleTown';
+import { prepareTownGround } from './appleTownGround';
+import { prepareLandmarks, type buildLandmarks } from './landmarks';
 
 import { mountChests } from './dungeon/treasure';
 import { field } from './field';
@@ -85,7 +87,11 @@ export interface FieldPose {
   moving: boolean;
 }
 
-export function createFieldRenderer(
+export function createFieldRenderer(...args: Parameters<typeof prepareFieldRenderer>) {
+  return finishBuild(prepareFieldRenderer(...args));
+}
+
+export function* prepareFieldRenderer(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
   orbit: Orbit,
@@ -101,7 +107,6 @@ export function createFieldRenderer(
   const draw = sceneDraw(renderer, 1600000);
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
   renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
   scene.background = new T.Color(0x97d452);
@@ -126,6 +131,7 @@ export function createFieldRenderer(
   const guide = new T.Group();
   guide.visible = false;
   let landmarks: T.Box3[] = [];
+  let vegetation: T.Group | undefined;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
@@ -139,13 +145,13 @@ export function createFieldRenderer(
     sun.intensity = 1.84;
     groundMaterial = cave.floor;
   } else if (town) {
-    const layout =
-      town === 'aomori' ? buildAppleTown(ground, fixtures) : buildNorthernTown(ground, town, fixtures);
+    if (town === 'aomori') yield* populateAppleTown(ground, fixtures);
+    const layout = town === 'aomori' ? yield* prepareTownGround() : buildNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
   } else {
-    const { occupied, bounds, ends, decks: profiles } = buildLandmarks(ground, fixtures, source);
+    const { occupied, bounds, ends, decks: profiles } = yield* prepareLandmarks(ground, fixtures, source);
     decks = profiles;
     landmarks = bounds;
     const terrain = new Scenery();
@@ -155,10 +161,9 @@ export function createFieldRenderer(
     const paths = bridgePaths(source, ends, obstacles);
     for (const line of paths)
       for (const { x, z } of line.slice(1, -1)) occupied.add(z * source.fieldWidth + x);
-    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
-    const vegetation = buildVegetation(occupied, obstacles, source);
-    // The models are batched for drawing. Keep their computed bounds available to local browser tests.
-    if ('__nq' in window) Object.assign(canvas, { landmarkBounds: bounds, fieldVegetation: vegetation });
+    const { grass, guide: fieldGuide } = yield* buildGround(terrain, occupied, source);
+    vegetation = yield* prepareVegetation(occupied, obstacles, source);
+    yield;
     const river = buildFieldRiver(source);
     groundMaterial = grass.material;
     updateWater = (now) => river.animate(now);
@@ -167,6 +172,7 @@ export function createFieldRenderer(
     scene.add(grass, river.group, vegetation, terrain.finish(terrainPaint));
     bossScenery.push(vegetation);
   }
+  yield;
   const buildings = ground.finish(terrainPaint),
     details = fixtures.finish(fixturePaint);
   scene.add(guide, buildings, details);
@@ -186,6 +192,7 @@ export function createFieldRenderer(
         )
       : undefined);
   if (boxes) bossProps.push(...boxes.chestBounds);
+  yield;
   const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
@@ -211,6 +218,15 @@ export function createFieldRenderer(
   contact.rotation.x = -Math.PI / 2;
   scene.add(contact);
   function resize() {
+    refreshShadows();
+    // A prepared map must not overwrite the visible map before its first frame.
+    if ('__nq' in window) {
+      if (vegetation) Object.assign(canvas, { landmarkBounds: landmarks, fieldVegetation: vegetation });
+      else {
+        Reflect.deleteProperty(canvas, 'fieldVegetation');
+        Reflect.deleteProperty(canvas, 'landmarkBounds');
+      }
+    }
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     const ratio = w / h;
