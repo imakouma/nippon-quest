@@ -277,8 +277,9 @@ async function pressInto(
   const before = await canvas.getAttribute('data-player-tile');
   let decision: string | null = null;
   let completed = false;
+  // A slow frame can finish the accepted step after the pulse ends. Keep its decision until landing.
+  await canvas.evaluate((element) => delete (element as HTMLElement).dataset.lastMovement);
   for (let attempt = 0; attempt < 10 && !completed; attempt += 1) {
-    await canvas.evaluate((element) => delete (element as HTMLElement).dataset.lastMovement);
     await pulseDirection(page, key);
     await page.waitForTimeout(300);
     decision = await canvas.getAttribute('data-last-movement');

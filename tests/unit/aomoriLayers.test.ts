@@ -25,6 +25,17 @@ it('入口で始めた準備の途中に入場したら残りだけを仕上げ�
   expect(started).toEqual([field, town]);
 });
 
+it('駅や県境では町の準備を始めず、入口につながる階段で始める', () => {
+  const { layers, started, build } = setup();
+  layers.open(field, build);
+  layers.approach(field, 56, 66, build, 6);
+  layers.approach(field, 56, 65, build, 6);
+  layers.approach(field, 53, 66, build, 6);
+  expect(started).toEqual([field]);
+  layers.approach(field, 64, 76, build, 6);
+  expect(started).toEqual([field, town]);
+});
+
 it('町で再開しても出口で青森を準備し、滞在中の2枚を再利用する', () => {
   const { layers, started, build } = setup();
   const first = layers.open(town, build);
