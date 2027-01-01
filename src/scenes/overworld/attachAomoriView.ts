@@ -1,7 +1,7 @@
 import { fieldLight } from './fieldLight';
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
-import { townFromMap, usesWalkInDoors } from '../../shared/walkTowns';
+import { townFromMap } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { show3dError } from '../../ui/require3d';
 import type { AomoriCrossing } from './aomoriCrossing';
@@ -41,7 +41,7 @@ export function attachAomoriView(
   loading.textContent = t('display3d.loading');
   let closed = false;
   // Register walk-in doors before the first movement frame.
-  let doors = usesWalkInDoors(town) ? attachAppleDoor(scene, locomotion, options, town) : undefined;
+  const doors = town ? attachAppleDoor(scene, locomotion, options, town) : undefined;
   const failed = (error: unknown) => {
     if (closed) return;
     loading.remove();
@@ -59,12 +59,7 @@ export function attachAomoriView(
     if (closed || hidden()) return;
     scene.events.off(POST_UPDATE, start);
     canvas.after(loading);
-    if (town)
-      void import('../../../experiments/aomori-3d/interior/room')
-        .then(() => {
-          if (!closed && !doors) doors = attachAppleDoor(scene, locomotion, options, town);
-        })
-        .catch(failed);
+    if (doors) void doors.load().catch(failed);
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
@@ -84,15 +79,18 @@ export function attachAomoriView(
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let lastLight: string | undefined;
         const hide = () => view.update(performance.now(), true, []);
+        let presented = false;
         const update = () => {
           const light = fieldLight(scene.cameras.main, motion.matches);
           if (light !== lastLight) {
             view.canvas.style.filter = light;
             lastLight = light;
           }
-          // Keep the current frame until PAUSE hands the screen to the battle.
-          if (doors?.inside()) hide();
-          else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
+          // The opaque modal covers the last town frame. Closing it reveals the town immediately.
+          if (doors?.inside()) return;
+          view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
+          if (presented) doors?.prepare();
+          presented = true;
         };
         const syncHero = () => view.setAppearance(appearance());
         scene.registry.events.on('changedata-game', syncHero);

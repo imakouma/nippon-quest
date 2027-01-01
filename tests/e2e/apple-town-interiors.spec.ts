@@ -177,6 +177,38 @@ test('りんごの町のお店を歩いて外へ戻ると、同じ場所で店�
   await expect(page.locator('.nq-dlg-text')).toContainText('あまい りんごは いかが');
 });
 
+test.describe('タッチ操作', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test('町と店の往復で最初の短押しが効き、再入室時は同じ描画先で玄関から歩ける', async ({ page }) => {
+    await startAtDoor(page, 'aomori', 13, 19);
+    const town = page.locator('#aomori-town-3d');
+    const room = page.locator('.apple-room canvas[data-room="shop"]');
+    const step = async (stick: Locator, side: number) => {
+      const bounds = (await stick.boundingBox())!;
+      await stick.tap({ position: { x: bounds.width * side, y: bounds.height / 2 } });
+    };
+    const outside = page.locator('#ui-layer .nq-virtual-stick');
+    const enter = page.locator('.apple-enter');
+    await enter.tap();
+    const original = await room.evaluateHandle((canvas) => canvas);
+    for (let visit = 0; visit < 2; visit++) {
+      await expect(room).toHaveAttribute('data-room-tile', '6,6');
+      await step(page.locator('.apple-room .nq-virtual-stick'), 0.8);
+      await expect(room).toHaveAttribute('data-room-tile', '7,6');
+      expect(await room.evaluate((canvas, first) => canvas === first, original)).toBe(true);
+      await page.locator('.apple-leave').tap();
+      await expect(room).toHaveCount(0);
+      await step(outside, 0.8);
+      await expect(town).toHaveAttribute('data-field-tile', '14,19');
+      if (!visit) {
+        await step(outside, 0.2);
+        await expect(town).toHaveAttribute('data-field-tile', '13,19');
+        await enter.tap();
+      }
+    }
+  });
+});
+
 test('室内のカウンターでも本編の店主と会話でき、町の座標は変わらない', async ({ page }) => {
   await startAtDoor(page, 'aomori', 13, 19);
   await page.keyboard.press('e');

@@ -9,12 +9,14 @@ import { Walk, Orbit, nextTile, directions } from '../walk';
 import labels from '../content/appleTown.json';
 import fieldLabels from '../content/ja.json';
 import { entry, threshold, roomLayout, roomStep, furnishingsAt, type House } from './plan';
-import { roomView } from './view';
+import { RoomCache } from './roomCache';
+export { RoomCache };
 import './room.css';
 
 export type VisitResult = 'leave' | 'talk';
 export function visitRoom(
   house: House,
+  cache: RoomCache,
   options: {
     appearance?: HeroAppearance;
     signal?: AbortSignal;
@@ -24,7 +26,15 @@ export function visitRoom(
 ): Promise<VisitResult> {
   const { signal } = options;
   if (signal?.aborted) return Promise.resolve('leave');
-  const room = roomLayout(house);
+  let view: ReturnType<RoomCache['open']> | undefined;
+  let note = '';
+  try {
+    view = cache.open(house, options.appearance);
+  } catch (error) {
+    console.warn('[apple-room]', error);
+    note = fieldLabels.noGraphics;
+  }
+  const room = view?.room ?? roomLayout(house);
   const input = new FieldInput(new Orbit());
   const walk = new Walk(
     entry,
@@ -35,7 +45,7 @@ export function visitRoom(
   const dialog = document.createElement('dialog');
   dialog.className = 'apple-room';
   dialog.setAttribute('aria-label', displayText(title));
-  const canvas = document.createElement('canvas');
+  const canvas = view?.canvas ?? document.createElement('canvas');
   canvas.dataset.town = house.town;
   canvas.dataset.room = house.id;
   canvas.dataset.roomTile = entry.x + ',' + entry.z;
@@ -46,14 +56,6 @@ export function visitRoom(
   document.body.append(dialog);
   dialog.showModal();
 
-  let view: ReturnType<typeof roomView> | undefined;
-  let note = '';
-  try {
-    view = roomView(canvas, house, room, options.appearance);
-  } catch (error) {
-    console.warn('[apple-room]', error);
-    note = fieldLabels.noGraphics;
-  }
   return new Promise((resolve) => {
     let pending = 0,
       active = true;
@@ -67,7 +69,8 @@ export function visitRoom(
       cancelAnimationFrame(pending);
       input.reset();
       render(null, ui);
-      view?.dispose();
+      canvas.remove();
+      if (document.hidden || signal?.aborted || view?.lost()) cache.release();
       dialog.close();
       dialog.remove();
       resolve(result);
@@ -163,6 +166,7 @@ export function visitRoom(
     );
     signal?.addEventListener('abort', cancel, { once: true });
     let last = performance.now();
+    let first = true;
     function draw(now: number) {
       if (!active || !view) return;
       const old = walk.tile,
@@ -180,7 +184,8 @@ export function visitRoom(
         canvas.dataset.roomTile = x + ',' + z;
         update();
       }
-      view.frame(now, walk);
+      view.frame(now, walk, first);
+      first = false;
       pending = requestAnimationFrame(draw);
     }
     update();
