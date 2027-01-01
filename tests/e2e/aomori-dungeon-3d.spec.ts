@@ -97,6 +97,39 @@ const aomori: Area = JSON.parse(
   readFileSync(new URL('../../content/prefectures/aomori.json', import.meta.url), 'utf8'),
 );
 
+test.describe('ダンジョンのタッチ操作', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('入口と出口で3D画面を引き継ぎ、到着の直後から歩ける', async ({ page, hasTouch, isMobile }) => {
+    test.setTimeout(90_000);
+    const game = prepareGame(aomori, 'field', 'aomori-field', { x: 84 * 16, y: 26 * 16 }, 'up');
+    game.settings.movementControl = 'dpad';
+    const press = await resume(page, game, hasTouch, isMobile);
+    const field = page.locator('#aomori-field-3d');
+    const cave = page.locator('#aomori-dungeon-3d');
+    const at = async (view: Locator, tile: string) => {
+      await expect(view).toHaveAttribute('data-field-tile', tile, { timeout: 30_000 });
+      await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+    };
+    const step = async (dir: string, view: Locator, tile: string) => {
+      await press(page.locator('.nq-direction-pad-' + dir));
+      await at(view, tile);
+    };
+    await at(field, '84,26');
+    const canvas = await field.evaluateHandle((node) => node);
+    await step('up', field, '84,25');
+    await step('up', field, '84,24');
+    await step('up', cave, '25,35');
+    await step('down', cave, '25,36');
+    expect(await cave.evaluate((node, first) => node === first, canvas)).toBe(true);
+    await step('down', cave, '25,37');
+    await step('down', field, '84,24');
+    expect(await field.evaluate((node, first) => node === first, canvas)).toBe(true);
+    await step('up', cave, '25,35');
+    await step('down', cave, '25,36');
+  });
+});
+
 test('青森で一時同行中のカグラビが再開直後と移動後に3Dで見える', async ({
   page,
   hasTouch,
