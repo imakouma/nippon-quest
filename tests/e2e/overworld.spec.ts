@@ -1095,8 +1095,30 @@ test('開発者モードでも町の人と話し、店を利用できる', async
     .toBeLessThan(after.gold);
 });
 
+// 操作テストは導入を終えた青森の同じ位置から始め、最初の入力をそのまま検査する。
+async function resumeForControls(page: Page) {
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.position = { x: 61 * 16, y: 69 * 16 };
+  state.progress.eventsDone.push('tutorial.battle-basics');
+  Object.assign(state.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    [AOMORI_FIRST_WILD_COUNTER]: 2,
+    'visit:aomori-field': 1,
+  });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('#aomori-field-3d')).toHaveAttribute('data-field-tile', '61,69');
+  await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible();
+}
+
 test('フィールドでは右ボタンを長押ししても移動せず、左ボタンで移動する', async ({ page }) => {
-  await startField(page);
+  await resumeForControls(page);
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
   const before = await canvas.getAttribute('data-player-tile');
@@ -1132,7 +1154,7 @@ test('フィールドでは右ボタンを長押ししても移動せず、左�
 });
 
 test('フィールドのメニューボタンを長押ししても歩かない', async ({ page }) => {
-  await startField(page);
+  await resumeForControls(page);
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
   const before = await canvas.getAttribute('data-player-tile');
@@ -1162,7 +1184,7 @@ test('フィールドのメニューボタンを長押ししても歩かない',
 });
 
 test('Iキーを押し直したときだけフィールドメニューを開閉する', async ({ page }) => {
-  await startField(page);
+  await resumeForControls(page);
   await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
   const menu = page.getByRole('dialog', { name: 'メニュー', exact: true });
 
