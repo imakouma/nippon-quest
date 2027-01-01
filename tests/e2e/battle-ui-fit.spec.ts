@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { HudStore, StatusEffectView } from '../../src/ui/battle/store';
 
-test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が枠内に収まる', async ({ page }) => {
+test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が枠内に収まる', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto(
@@ -27,7 +27,43 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
     }));
   });
   await expect(page.locator('.nq-party .nq-effects')).toHaveCount(2);
-  const top = page.locator('.nq-party, .nq-foe, .nq-combo, .orchard-toggle:visible, .orchard-plates .status');
+  const labels = page.locator('.orchard-plates strong, .nq-ally-name, .nq-foe-name');
+  expect(
+    await labels.evaluateAll((els) =>
+      els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+    ),
+  ).toEqual([]);
+
+  await hud.evaluate((store) => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      anchorOf(id: string): { x: number; y: number };
+      state: { enemy: { id: string }; ally: { hero: { id: string } } };
+    };
+    const target = battle.anchorOf(battle.state.enemy.id);
+    const hero = battle.anchorOf(battle.state.ally.hero.id);
+    store.set(() => ({
+      popups: [
+        { id: 1, ...target, text: '128', kind: 'crit' as const },
+        { id: 2, ...hero, text: '+36', kind: 'heal' as const },
+      ],
+    }));
+  });
+  const numbers = page.locator('.nq-pop');
+  await expect(numbers).toHaveCount(2);
+  await expect(numbers.first()).toHaveCSS('color', 'rgb(255, 233, 128)');
+  await expect(numbers.last()).toHaveCSS('color', 'rgb(159, 255, 198)');
+  await numbers.evaluateAll((nodes) => {
+    for (const node of nodes) {
+      for (const motion of node.getAnimations()) {
+        motion.pause();
+        motion.currentTime = 480;
+      }
+    }
+  });
+  await expect(numbers.first()).not.toHaveCSS('animation-timing-function', /steps/);
+  const top = page.locator(
+    '.nq-party, .nq-foe, .nq-combo, .nq-pop, .orchard-toggle:visible, .orchard-plates .status',
+  );
   expect(
     await top.evaluateAll((elements) => {
       const boxes = elements.map((el) => el.getBoundingClientRect());
@@ -38,13 +74,8 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
       );
     }),
   ).toBe(true);
-  const labels = page.locator('.orchard-plates strong, .nq-ally-name, .nq-foe-name');
-  expect(
-    await labels.evaluateAll((els) =>
-      els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
-    ),
-  ).toEqual([]);
-
+  await page.screenshot({ path: testInfo.outputPath('battle-status.png') });
+  await hud.evaluate((store) => store.set(() => ({ popups: [] })));
   await page.locator('[data-cmd="skill"]').click();
   const skills = page.locator('#nq-battle-skills');
   await expect(skills.locator('[data-skill]')).toHaveCount(5);

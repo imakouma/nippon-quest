@@ -25,11 +25,24 @@ export function basalt(shape: number) {
     [-0.5, 0.28],
     [-0.5, -0.3],
   ];
-  const cuts = corners.map(() => rng.next() * 0.08);
+  // Keep the base closed. Each upper facet follows the same fracture through the strata.
+  const cuts = corners.map(() => ({
+    drop: rng.next() * 0.12,
+    radius: 0.8 + rng.next() * 0.31,
+    angle: (rng.next() - 0.5) * 0.32,
+  }));
   const vertex = (row: number, i: number, shade: number) => {
     const [y, r, light] = profile[row]!;
     const [x, z] = corners[i]!;
-    positions.push(x! * r!, y! - (row > 1 ? cuts[i]! : 0), z! * r!);
+    const { drop, radius, angle } = cuts[i]!;
+    const t = Math.max(0, (row - 2) / 2);
+    const a = t * angle;
+    const scale = r! * (1 + (radius - 1) * t);
+    positions.push(
+      (x! * Math.cos(a) - z! * Math.sin(a)) * scale,
+      y! - (row > 1 ? drop : 0),
+      (z! * Math.cos(a) + x! * Math.sin(a)) * scale,
+    );
     const v = shade * light!;
     colors.push(v, v, v);
   };
@@ -118,6 +131,7 @@ export function lavaWalls(plan: DungeonPlan) {
   const { wall, width, height, decor, background } = plan;
   const { core, colors, seed, sulfur } = volcanicPalette(plan.id);
   const rng = createRng(seed + ':caldera');
+  const caps = createRng(seed + ':caps');
   const forms = [basalt(0), basalt(1), basalt(2)];
   const chip = new T.DodecahedronGeometry(0.5);
   chip.setAttribute(
@@ -182,9 +196,12 @@ export function lavaWalls(plan: DungeonPlan) {
         x,
         top - 0.14,
         z,
-        1.045,
-        0.27,
-        1.043,
+        0.94 + caps.next() * 0.22,
+        0.24 + caps.next() * 0.11,
+        0.96 + caps.next() * 0.18,
+        (caps.next() - 0.5) * 0.19,
+        (caps.next() - 0.5) * 0.92,
+        (caps.next() - 0.5) * 0.15,
       );
       if (rng.chance(rim ? 0.5 : 0.42)) {
         const w = 0.16 + (rim ? 0.51 : 1.04) * rng.next();

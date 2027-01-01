@@ -6,6 +6,29 @@ export const TURN_DURATION_MS = 80;
 export const BUMP_DURATION_MS = 100;
 export const STEP_DURATION_MS = 160;
 
+export function stepDuration(dx: number, dy: number): number {
+  return STEP_DURATION_MS * (dx && dy ? Math.SQRT2 : 1);
+}
+
+/** A diagonal crosses a corner. Test both routes through the corner before stepping.
+ * Slide parallel to a wall only if there is exactly one unobstructed side. */
+export function diagonalStep(
+  from: TilePoint,
+  dx: number,
+  dy: number,
+  clearance: (a: TilePoint, b: TilePoint) => 'open' | 'wall' | 'stop',
+): TilePoint | null {
+  const across = { x: from.x + dx, y: from.y };
+  const along = { x: from.x, y: from.y + dy };
+  const xSide = clearance(from, across);
+  const ySide = clearance(from, along);
+  if (xSide === 'stop' || ySide === 'stop') return null;
+  if (xSide === 'wall') return ySide === 'open' ? along : null;
+  if (ySide === 'wall') return across;
+  const target = { x: across.x, y: along.y };
+  return [from, across, along].every((a) => clearance(a, target) === 'open') ? target : null;
+}
+
 export type LeadFoot = 'a' | 'b';
 
 interface LocomotionBase {
@@ -68,7 +91,8 @@ function advance(state: LocomotionState, deltaMs: number): LocomotionResult {
       };
     }
     case 'stepping': {
-      const progress = clampProgress(state.progress + delta / STEP_DURATION_MS);
+      const duration = stepDuration(state.to.x - state.from.x, state.to.y - state.from.y);
+      const progress = clampProgress(state.progress + delta / duration);
       if (progress < 1) return { state: { ...state, progress }, events: [] };
       return {
         state: createLocomotionState(state.facing, otherFoot(state.leadFoot)),

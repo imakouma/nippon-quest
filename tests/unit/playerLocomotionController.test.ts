@@ -29,6 +29,22 @@ const sprite = () => ({
 });
 
 describe('PlayerLocomotionController', () => {
+  it('斜めの速さは縦横と同じで、向きは3Dの角度と保存用の4方向を分ける', () => {
+    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
+    controller.dispatch({ type: 'step', direction: 'right', from: { x: 2, y: 3 }, to: { x: 3, y: 2 } });
+    const half = 80 * Math.SQRT2;
+    expect(controller.advance(half)).toEqual([]);
+    expect(controller.fieldPosition).toMatchObject({ x: 2.5, y: 2.5 });
+    expect(controller.tile()).toEqual([2, 3]);
+    expect(controller.heading).toBeCloseTo((3 * Math.PI) / 4);
+    expect(controller.advance(half).map((e) => e.type)).toEqual(['footPlanted', 'stepCompleted']);
+    expect(controller.tile()).toEqual([3, 2]);
+    expect(controller.facing).toBe('right');
+    expect(controller.heading).toBeCloseTo((3 * Math.PI) / 4);
+    controller.dispatch({ type: 'script', facing: 'left' });
+    expect(controller.heading).toBeCloseTo(-Math.PI / 2);
+  });
+
   it('delivers one foot plant and one arrival for one completed tile step', () => {
     const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
 

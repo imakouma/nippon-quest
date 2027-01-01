@@ -192,6 +192,7 @@ import {
   specialtyRewardLines,
 } from './overworld/treasurePresentation';
 import { movementDecision } from './overworld/movementDecision';
+import { WALK_DELTA, stepFacing } from '../shared/walkDirection';
 import { locomotionCommandFromDecision } from './overworld/playerLocomotionAdapter';
 import type { PlayerLocomotionController } from './overworld/playerLocomotionController';
 import { createHeroActor } from './overworld/heroActor';
@@ -264,7 +265,6 @@ import { createPersistedEncounterRuntime } from './overworld/persistedEncounterR
 const TILE = 16;
 const STEP_MS = 160;
 /** 人物の絵（16×24）の中で、マスの中心にあたる高さ（足もとがマスの下のふちに来る） */
-const DELTA: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const BLOCK_TILE = 3;
 const TRIGGER_RADIUS = 1;
 /** にほんちずの地図データ（scripts/scaffold-maps.ts が public/worldmap.json に作る）の cache キー */
@@ -706,18 +706,26 @@ export class OverworldScene extends Phaser.Scene {
 
     this.updateWanderingNpcs(time);
     this.syncContextAction();
-    const dir = this.fieldInput.readDirection(this.facing, this.waitRelease);
+    const input = this.fieldInput.readDirection(this.facing, this.waitRelease);
     if (this.waitRelease) {
-      if (dir || orientationNotice) return; // 会話・入退室・縦向き案内をまたいだ入力の解放を待つ。
+      if (input || orientationNotice) return; // 会話・入退室・縦向き案内をまたいだ入力の解放を待つ。
       this.waitRelease = false;
     }
     if (this.game.canvas.dataset.inputReady !== 'true') this.game.canvas.dataset.inputReady = 'true';
-    if (!dir || (dir === 'up' && this.enterTownDoor?.())) return;
-    const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
+    if (!input || (input === 'up' && this.enterTownDoor?.())) return;
+    const from = this.playerTile();
+    const deltaTile = WALK_DELTA[input];
+    const decision = this.movementDecisionAt(from, deltaTile);
+    const dir =
+      decision.kind === 'move'
+        ? stepFacing(decision.x - from[0], decision.y - from[1], this.facing)
+        : stepFacing(...deltaTile, this.facing);
     this.game.canvas.dataset.lastMovement = decision.kind;
-    const command = locomotionCommandFromDecision(dir, this.playerTile(), decision);
+    const command = locomotionCommandFromDecision(dir, from, decision);
     if (command) {
       this.applyLocomotion(this.playerLocomotion.dispatch(command));
+      // A diagonal tap may turn to slide alongside a wall. Consume it only once that step starts.
+      if (this.playerLocomotion.phase !== 'turning') this.fieldInput.clearPendingStep();
       if (
         decision.kind === 'blocked' &&
         this.playerLocomotion.phase === 'bumping' &&
@@ -830,7 +838,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!locked) void this.interPrefecture.enter(interPrefecture);
       return;
     }
-    const [dx, dy] = DELTA[this.facing];
+    const [dx, dy] = WALK_DELTA[this.facing];
     const frontTile = { x: player.x + dx, y: player.y + dy };
     const frame = this.game.loop.frame;
     const collected = collectOverworldFieldInteractionCandidates(
@@ -2571,6 +2579,8 @@ export class OverworldScene extends Phaser.Scene {
       interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
       areaBossTile: this.areaBoss?.tile ?? null,
       lastBossTile: this.lastBoss?.tile ?? null,
+      requiresCardinal: (tile) =>
+        this.transitions.has(tile) || this.triggers.has(tile) || this.signs.has(tile),
       blocked: (x, y) =>
         this.isBlocked(x, y) ||
         (this.kind() === 'town' && isNpcDestinationReserved(this.npcs.values(), this.idx(x, y))),
