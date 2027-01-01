@@ -1,4 +1,5 @@
 // pnpm exec tsx scripts/terrain/fieldRelief.ts
+import { fieldLots } from './fieldLots';
 import { readFileSync, writeFileSync } from 'node:fs';
 import type fieldMap from '../../maps/aomori-field.json';
 import type { BBox } from '../data/geo';
@@ -50,7 +51,9 @@ for (const [key, grid] of maps) {
     return Math.min(30, Math.max(0, Math.round(samples.reduce((a, b) => a + b, 0) / samples.length / 75)));
   });
   if (!steps.some(Boolean)) throw Error('Missing elevation data: ' + key);
-  const pads: number[][] = [];
+  const pads = fieldLots(key)
+    .map((lot) => lot.cells)
+    .filter((cells) => cells.length > 1);
   for (const layer of map.layers)
     for (const o of layer.objects ?? []) {
       const x = Math.floor(o.x / t),
