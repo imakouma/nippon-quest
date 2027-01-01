@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { NewGameOptions } from '../../core/state/newGame';
 import { UNNAMED_HERO } from '../../core/state/newGame';
 import { HERO_HAIR_STYLES, HERO_EYE_STYLES } from '../../rendering/characters';
@@ -44,6 +44,10 @@ export function NewGameSetup({
   };
   const dialogRef = useRef<HTMLFormElement>(null);
   useModalFocus(dialogRef);
+  // Load the stage code during setup. Only the cutscene creates a WebGL context or reports failure.
+  useEffect(() => {
+    void import('../../rendering/storyStage').catch(() => undefined);
+  }, []);
 
   useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {

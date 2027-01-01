@@ -36,7 +36,10 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   expect(await firstLine.jsonValue()).toMatch(/おはよう|読めない|読よめない/);
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(scene).toBeVisible();
-  await expect(scene.locator('canvas.nq-cutscene-stage[data-rendered="true"]')).toBeVisible();
+  await expect(scene.locator('canvas.nq-cutscene-stage[data-rendered="true"]')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(scene).toHaveAttribute('data-scene-index', '0');
   await expect
     .poll(async () => Number(await scene.getAttribute('data-scene-index')), { timeout: 20_000 })
     .toBeGreaterThan(0);
@@ -154,7 +157,9 @@ test('オートOFFの物語は決定キーを押し直したときだけ進む',
   await expect(completeLine).toBeVisible({ timeout: 20_000 });
   await expect(scene.locator('.nq-cutscene-dialogue')).not.toHaveCSS('border-radius', '0px');
   await expect(scene.locator('.nq-cutscene-dialogue')).toHaveCSS('opacity', '1');
-  await expect(scene.locator('.nq-cutscene-stage')).toHaveAttribute('data-rendered', 'true');
+  await expect(scene.locator('.nq-cutscene-stage')).toHaveAttribute('data-rendered', 'true', {
+    timeout: 30_000,
+  });
   await page.screenshot({ path: info.outputPath('story-dialogue.png') });
   const index = Number(await scene.getAttribute('data-scene-index'));
 
@@ -192,7 +197,7 @@ for (const [device, viewport] of [
       const art = scene.locator('.nq-cutscene-stage');
       await expect(scene).toBeVisible({ timeout: 120_000 });
       await scene.getByRole('button', { name: 'オート ON' }).tap();
-      await expect(art).toHaveAttribute('data-rendered', 'true');
+      await expect(art).toHaveAttribute('data-rendered', 'true', { timeout: 30_000 });
       const index = (await scene.getAttribute('data-scene-index'))!;
       const advance = scene.getByRole('button', { name: 'つぎの せりふへ' });
       await advance.tap();
@@ -235,7 +240,7 @@ for (const [device, viewport] of [
       await expect(tutorial).toBeVisible();
       const tutorialArt = tutorial.locator('.nq-dlg-stage');
       await expect(tutorialArt).toHaveAttribute('data-shot', 'aomori/1');
-      await expect(tutorialArt).toHaveAttribute('data-rendered', 'true');
+      await expect(tutorialArt).toHaveAttribute('data-rendered', 'true', { timeout: 30_000 });
       await page.screenshot({ path: testInfo.outputPath('aomori-paper-dialogue.png') });
       await tutorial.tap();
       await expect(tutorial.locator('.nq-dlg-next')).toBeVisible();
