@@ -88,7 +88,7 @@ test('右下に置いた最大サイズの移動パッドでも店主に話し�
   await page.screenshot({ path: info.outputPath('shop-dialogue.png') });
 });
 
-test('3行の会話でも挿絵・話者・本文・選択肢がそれぞれ見え、選択できる', async ({ page }, info) => {
+test('3行の会話でも舞台・話者・本文・選択肢がそれぞれ見え、選択できる', async ({ page }, info) => {
   test.setTimeout(150_000);
   await town(page);
   await page.evaluate(() => {
@@ -99,7 +99,7 @@ test('3行の会話でも挿絵・話者・本文・選択肢がそれぞれ見�
       [
         {
           speaker: '園の人',
-          illustration: 'story/aomori/paper/9.webp',
+          shot: 'aomori/9',
           text: '水は そこまで 来てるのに、\nこっちの なえまで 来ないんだ。\nどこで とまっているか、見てくれる？',
         },
       ],
@@ -107,7 +107,7 @@ test('3行の会話でも挿絵・話者・本文・選択肢がそれぞれ見�
     );
   });
   await expect(page.locator('.nq-dlg-choices')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.nq-dlg-illustration')).toBeVisible();
+  await expect(page.locator('.nq-dlg-stage')).toBeVisible();
   await expect(page.locator('.apple-enter')).toBeHidden();
   await page.screenshot({ path: info.outputPath('dialogue-choices.png') });
   for (const panel of ['.nq-dlg-box', '.nq-dlg-name', '.nq-dlg-choices']) {
@@ -117,9 +117,9 @@ test('3行の会話でも挿絵・話者・本文・選択肢がそれぞれ見�
   await expect(selected).not.toHaveCSS('background-image', 'none');
   await page.keyboard.press('ArrowDown');
   await expect(selected).toContainText('いいえ');
-  expect(
-    await collisions(page, ['.nq-dlg-name', '.nq-dlg-box', '.nq-dlg-choices', '.nq-dlg-illustration']),
-  ).toEqual([]);
+  expect(await collisions(page, ['.nq-dlg-name', '.nq-dlg-box', '.nq-dlg-choices', '.nq-dlg-stage'])).toEqual(
+    [],
+  );
   await page.getByRole('menuitem', { name: 'いいえ' }).tap();
   await expect(page.locator('.nq-dlg')).toHaveCount(0);
   await expect(page.locator('.apple-enter')).toBeVisible();

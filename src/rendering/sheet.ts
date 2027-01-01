@@ -18,19 +18,17 @@ export function addImage(textures: Phaser.Textures.TextureManager, key: string, 
   addStaticCanvas(textures, key, typeof source === 'function' ? source() : source);
 }
 
-/** Phaser は位置・向き・動作の時間だけを管理する。描画は3D側に任せ、全コマで透明な領域を共有する。 */
+/** Phaser は位置・向き・動作の時間だけを管理する。描画は3D側に任せる。 */
 export function addPoseTexture(
   textures: Phaser.Textures.TextureManager,
   key: string,
   width: number,
   height: number,
-  count = 1,
 ): void {
   if (textures.exists(key)) return;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const texture = addStaticCanvas(textures, key, canvas);
-  if (!texture) return;
-  for (let i = 0; i < count; i++) texture.add(i, 0, 0, 0, width, height);
+  texture?.add(0, 0, 0, 0, width, height);
 }

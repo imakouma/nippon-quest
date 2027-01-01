@@ -40,30 +40,25 @@ async function advanceLine() {
 
 it('到着シーンで話者が変わっても3Dの描画先を使い回し、閉じたときに解放する', async () => {
   await act(() => render(<CutsceneOverlay {...props} kind="arrival" />, document.body));
-  await vi.waitFor(() => expect(stage.cue).toHaveBeenCalledWith('fairy'));
+  await vi.waitFor(() => expect(stage.cue).toHaveBeenCalledWith('fairy', undefined, 0));
   await advanceLine();
-  expect(stage.cue).toHaveBeenLastCalledWith('hero');
+  expect(stage.cue).toHaveBeenLastCalledWith('hero', undefined, 1);
   expect(stage.mount).toHaveBeenCalledTimes(1);
   expect(stage.mount).toHaveBeenCalledWith(document.querySelector('canvas'), props.appearance);
   await act(() => render(null, document.body));
   expect(stage.dispose).toHaveBeenCalledTimes(1);
 });
 
-it('専用絵を優先し、読み込めなかった場面だけを3Dで補う', async () => {
-  await act(() =>
-    render(
-      <CutsceneOverlay {...props} kind="opening" illustrations={['one.webp', 'two.webp']} />,
-      document.body,
-    ),
-  );
-  const image = document.querySelector('img')!;
-  expect(image.getAttribute('src')).toBe('one.webp');
-  expect(document.querySelector('canvas')).toBeNull();
-  await act(() => {
-    image.dispatchEvent(new Event('error'));
-  });
-  await vi.waitFor(() => expect(stage.mount).toHaveBeenCalledTimes(1));
+it('青森の分岐ごとに同じ3D描画先を使い、画像を読まない', async () => {
+  const lines = props.lines.map((line, i) => ({ ...line, shot: i ? 'aomori/19' : 'aomori/16' }));
+  await act(() => render(<CutsceneOverlay {...props} lines={lines} kind="opening" />, document.body));
+  await vi.waitFor(() => expect(stage.cue).toHaveBeenCalledWith('fairy', 'aomori/16', 0));
+  expect(document.querySelector('img')).toBeNull();
+  const canvas = document.querySelector('canvas');
   await advanceLine();
-  expect(document.querySelector('img')?.getAttribute('src')).toBe('two.webp');
-  expect(stage.dispose).toHaveBeenCalledTimes(1);
+  expect(stage.cue).toHaveBeenLastCalledWith('hero', 'aomori/19', 1);
+  expect(document.querySelector('canvas')).toBe(canvas);
+  expect(canvas?.dataset.shot).toBe('aomori/19');
+  expect(stage.mount).toHaveBeenCalledTimes(1);
+  expect(stage.dispose).not.toHaveBeenCalled();
 });

@@ -5,10 +5,9 @@ import type { GameState } from '../../core/state/schema';
 import { markDone } from '../../core/progression/eventReward';
 import type { DialogueLine } from '../../ui/dialogue';
 
-export function aomoriPaperImage(scene: number): string {
-  const opening = { 16: 'town', 17: 'orchard', 18: 'harbor' } as const;
-  const existing = opening[scene as keyof typeof opening];
-  return `${import.meta.env.BASE_URL}story/aomori/${existing ?? `paper/${scene}`}.webp`;
+/** Stable shot keys carry cast choices, never asset locations or save data. */
+export function aomoriShot(scene: number, partner?: string, recruit?: string): string {
+  return ['aomori', scene, partner, recruit].filter(Boolean).join('/');
 }
 
 export const AOMORI_REGIONAL_PAPER_VARIANTS = [
@@ -23,36 +22,27 @@ export function isAomoriRegionalPaperVariant(scene: number): scene is RegionalPa
 }
 
 /** Use the selected partner and the encounter's actual recruit, rather than the fixture cast. */
-export function aomoriBranchIllustration(
+export function aomoriBranchShot(
   scene: RegionalPaperVariant | 6 | 7 | 8 | 24 | 25 | 26 | 89 | 90 | 184,
   game: GameState,
   recruitId?: string,
 ): string {
-  const partnerId = storyCompanionId(game);
-  if (!partnerId) return aomoriPaperImage(scene === 8 ? 6 : scene);
-  const partner = partnerId.slice('iwate-'.length);
-  const base = `${import.meta.env.BASE_URL}story/aomori/paper/variants/`;
-  if (scene === 8 && !recruitId) return `${base}8-${partner}-solo.webp`;
-  if (scene === 8 || scene === 25) {
-    if (!recruitId || !AOMORI_MUSUBI_WILD.some((id) => id === recruitId))
-      return scene === 8 ? aomoriBranchIllustration(6, game) : aomoriPaperImage(scene);
-    if (partner === 'kagurabi' && recruitId === 'aomori-ringoron') return aomoriPaperImage(scene);
-    return `${base}${scene}-${partner}-${recruitId.slice('aomori-'.length)}.webp`;
-  }
-  return partner === 'kagurabi' ? aomoriPaperImage(scene) : `${base}${scene}-${partner}.webp`;
+  const partner = storyCompanionId(game);
+  const recruit = scene === 8 || scene === 25 ? AOMORI_MUSUBI_WILD.find((id) => id === recruitId) : undefined;
+  return aomoriShot(scene, partner ?? undefined, recruit);
 }
 
-export function illustratedAomoriLines(illustration: string, lines: DialogueLine[]): DialogueLine[] {
-  return lines.map((line) => ({ ...line, illustration }));
+export function stagedAomoriLines(shot: string, lines: DialogueLine[]): DialogueLine[] {
+  return lines.map((line) => ({ ...line, shot }));
 }
 
 export function aomoriPaper(scene: number, lines: DialogueLine[]): DialogueLine[] {
-  return illustratedAomoriLines(aomoriPaperImage(scene), lines);
+  return stagedAomoriLines(aomoriShot(scene), lines);
 }
 
 export function aomoriRegionalPaper(scene: number, lines: DialogueLine[], game?: GameState): DialogueLine[] {
   return game && isAomoriRegionalPaperVariant(scene)
-    ? illustratedAomoriLines(aomoriBranchIllustration(scene, game), lines)
+    ? stagedAomoriLines(aomoriBranchShot(scene, game), lines)
     : aomoriPaper(scene, lines);
 }
 

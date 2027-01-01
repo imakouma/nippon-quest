@@ -425,20 +425,6 @@
   pointer-events: none;
   animation: nq-wmap-blink 1s linear infinite;
 }
-.nq-amap-goal {
-  position: absolute;
-  z-index: 3;
-  transform: translate(-50%, -50%) scale(var(--nq-amap-marker-scale, 1));
-  color: #ffd955;
-  font-size: 32px;
-  line-height: 1;
-  text-shadow:
-    -2px -2px #47324a,
-    2px -2px #47324a,
-    -2px 2px #47324a,
-    2px 2px #47324a;
-  pointer-events: none;
-}
 .nq-amap-tabs {
   display: flex;
   gap: 8px;
@@ -612,10 +598,6 @@
 .nq-party-list .nq-opt {
   width: 100%;
 }
-.nq-party-lv {
-  font-size: 16px;
-  color: var(--nq-yellow);
-}
 .nq-party-tag {
   padding: 0 6px;
   font-size: 16px;
@@ -764,14 +746,6 @@
 .nq-party-foot {
   gap: 6px;
 }
-/* ひかえの仲間（出撃チームに入っていない）は うすく */
-.nq-party-reserve {
-  opacity: 0.75;
-}
-.nq-party-count {
-  font-size: 16px;
-  color: var(--nq-yellow);
-}
 /* しゅつげきの わくの 番号（1〜3。主人公と ひかえは 空き） */
 .nq-party-no {
   width: 20px;
@@ -779,16 +753,6 @@
   font-size: 16px;
   text-align: center;
   color: var(--nq-cloud);
-}
-/* あいている わくは 空欄：点線の わくだけ */
-.nq-party-blank {
-  flex: 1;
-  height: 24px;
-  border: 2px dashed var(--nq-slate);
-}
-.nq-party-art-empty {
-  background: transparent;
-  border-style: dashed;
 }
 /* 「ひかえ」の 見出し */
 .nq-party-sep {
@@ -803,14 +767,6 @@
   line-height: 24px;
   color: var(--nq-cloud);
   opacity: 0.8;
-}
-.nq-party-hint {
-  margin: 0;
-  font-size: 24px;
-  line-height: 28px;
-  color: var(--nq-cloud);
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 /* ───── 町の人の しごと（おみせ・かじや・けいじばん）。枠は チーム編成と同じ ───── */
@@ -1162,12 +1118,6 @@
   border: var(--nq-menu-edge);
   border-radius: 16px;
   overflow: hidden;
-}
-.nq-cutin-pic img[src$='.png'] {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  image-rendering: auto;
 }
 /* 名所と特産品のイラストは共通の枠内に収める。 */
 .nq-cutin-pic img[src^='data:'] {
@@ -1950,8 +1900,4 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
-}
-
-.nq-journal-layout .nq-amap-pan-hint {
-  display: none;
 }

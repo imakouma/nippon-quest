@@ -3,7 +3,6 @@ import type { HeroAppearance } from '../../rendering/characters';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DialogueLine } from '../dialogue';
 import { t } from '../i18n';
-import { MichiruPortrait } from '../MichiruPortrait';
 import { RubyLabel } from '../RubyLabel';
 import { TypedText, useTypewriter } from '../typewriter';
 import { useModalFocus } from '../useModalFocus';
@@ -14,7 +13,6 @@ export type CutsceneKind = 'opening' | 'chapter' | 'arrival';
 
 export interface CutsceneOverlayProps {
   lines: DialogueLine[];
-  illustrations?: readonly string[];
   kind: CutsceneKind;
   completionLabel?: string;
   heroName: string;
@@ -25,7 +23,6 @@ export interface CutsceneOverlayProps {
 
 export function CutsceneOverlay({
   lines,
-  illustrations,
   kind,
   completionLabel,
   heroName,
@@ -34,14 +31,13 @@ export function CutsceneOverlay({
   onComplete,
 }: CutsceneOverlayProps) {
   const [index, setIndex] = useState(0);
+  const [stageReady, setStageReady] = useState(false);
   const [auto, setAuto] = useState(true);
-  const [failedIllustration, setFailedIllustration] = useState<string>();
   const cutsceneRef = useRef<HTMLElement>(null);
   const beginRef = useRef<HTMLButtonElement>(null);
   const doneRef = useRef(false);
   const line = lines[Math.min(index, lines.length - 1)];
   const lineText = line?.text ?? '';
-  const illustration = line?.illustration ?? illustrations?.[index];
   const tw = useTypewriter(line ? index : null, lineText);
   const isLast = index >= lines.length - 1;
   const showBegin = !!completionLabel && isLast && tw.done;
@@ -66,7 +62,7 @@ export function CutsceneOverlay({
   live.current = { advance, finish, index, auto };
 
   useEffect(() => {
-    if (!auto || !tw.done || showBegin) return;
+    if (!stageReady || !auto || !tw.done || showBegin) return;
     let timer: number | undefined;
     const syncAutoAdvance = () => {
       window.clearTimeout(timer);
@@ -85,7 +81,7 @@ export function CutsceneOverlay({
       document.removeEventListener('visibilitychange', syncAutoAdvance);
       window.clearTimeout(timer);
     };
-  }, [auto, index, lineText, showBegin, tw.done]);
+  }, [stageReady, auto, index, lineText, showBegin, tw.done]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -121,7 +117,7 @@ export function CutsceneOverlay({
   }, [showBegin]);
 
   if (!line) return null;
-  const alone = kind === 'opening' && !fairyActive && index < (lines.length - 1) / 3;
+  const alone = kind === 'opening' && line.shot === 'aomori/19' && !heroActive && !fairyActive;
   const cue = alone ? 'alone' : fairyActive ? 'fairy' : heroActive ? 'hero' : 'both';
   return (
     <section
@@ -135,18 +131,14 @@ export function CutsceneOverlay({
       data-cutscene-kind={kind}
       data-scene-index={index}
     >
-      {illustration && illustration !== failedIllustration ? (
-        <img
-          key={illustration}
-          class="nq-cutscene-illustration"
-          src={illustration}
-          onError={() => setFailedIllustration(illustration)}
-          alt=""
-          draggable={false}
-        />
-      ) : (
-        <StoryStage appearance={appearance} cue={cue} />
-      )}
+      <StoryStage
+        className="nq-cutscene-stage"
+        onReady={setStageReady}
+        appearance={appearance}
+        cue={cue}
+        shot={line.shot}
+        beat={index}
+      />
 
       <div class="nq-cutscene-topbar">
         <span
@@ -179,13 +171,7 @@ export function CutsceneOverlay({
           onClick={advance}
         />
       )}
-      <div
-        id="nq-cutscene-dialogue"
-        class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''} ${fairyActive && illustration && illustration !== failedIllustration ? 'has-speaker-portrait' : ''}`}
-      >
-        {fairyActive && illustration && illustration !== failedIllustration && (
-          <MichiruPortrait className="nq-cutscene-speaking-portrait" />
-        )}
+      <div id="nq-cutscene-dialogue" class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''}`}>
         {line.speaker && (
           <div class="nq-cutscene-name">
             <RubyLabel text={line.speaker} />

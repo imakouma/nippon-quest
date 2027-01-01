@@ -9,8 +9,8 @@ import { createHash } from 'node:crypto';
 import paper from '../../docs/story/PAPER_THEATER_V92.json';
 import {
   AOMORI_REGIONAL_PAPER_VARIANTS,
-  aomoriBranchIllustration,
-  aomoriPaperImage,
+  aomoriBranchShot,
+  aomoriShot,
   aomoriTownPaper,
   isAomoriRegionalPaperVariant,
 } from '../../src/scenes/overworld/aomoriPaper';
@@ -192,9 +192,9 @@ describe('青森編の進行', () => {
     expect(field.chooseCompanion).not.toHaveBeenCalled();
     expect(field.choose).not.toHaveBeenCalled();
     expect(field.talk).toHaveBeenCalledWith([
-      expect.objectContaining({ illustration: aomoriPlazaPartnerArt('iwate-kagurabi') }),
-      expect.objectContaining({ illustration: aomoriPlazaPartnerArt('iwate-kagurabi') }),
-      expect.objectContaining({ illustration: aomoriPlazaChallengeArt('iwate-kagurabi') }),
+      expect.objectContaining({ shot: aomoriPlazaPartnerArt('iwate-kagurabi') }),
+      expect.objectContaining({ shot: aomoriPlazaPartnerArt('iwate-kagurabi') }),
+      expect.objectContaining({ shot: aomoriPlazaChallengeArt('iwate-kagurabi') }),
     ]);
     expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
     expect(game.party.owned).toHaveLength(1);
@@ -225,7 +225,7 @@ describe('青森編の進行', () => {
     expect(game.progress.eventsDone).toContain('story.aomori.11');
     expect(field.talk.mock.lastCall?.[0][0]).toMatchObject({
       text: ja.field.hirosakiBridge.bridgeAfter,
-      illustration: aomoriBranchIllustration(11, game),
+      shot: aomoriBranchShot(11, game),
     });
 
     game.progress.eventsDone = game.progress.eventsDone.filter((flag) => flag !== 'story.aomori.9');
@@ -338,7 +338,7 @@ describe('青森編の進行', () => {
         expect(field.talk).toHaveBeenCalledTimes(beforePractice + 1);
         expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBe('festival');
         for (const [lines] of field.choose.mock.calls.slice(-2)) {
-          expect(lines.at(-1)?.illustration).toBe(aomoriBranchIllustration(87, game));
+          expect(lines.at(-1)?.shot).toBe(aomoriBranchShot(87, game));
         }
         await aomoriFestivalResult(field, 'defeat');
         expect(game.progress.eventsDone).not.toContain('story.aomori.87');
@@ -371,27 +371,24 @@ describe('青森編の進行', () => {
     expect(
       field.talk.mock.calls
         .flatMap(([lines]) => lines)
-        .some(
-          ({ text, illustration }) =>
-            text.includes('娘[むすめ]なら') && illustration === aomoriBranchIllustration(84, game),
-        ),
+        .some(({ text, shot }) => text.includes('娘[むすめ]なら') && shot === aomoriBranchShot(84, game)),
     ).toBe(true);
     const times = field.talk.mock.calls.length;
     await visitAomoriStoryPlace(field, 'story.final.ending');
     expect(field.talk).toHaveBeenCalledTimes(times);
-    const illustrations = new Set(
+    const shots = new Set(
       [...field.talk.mock.calls, ...field.choose.mock.calls].flatMap(([lines]) =>
-        lines.flatMap(({ illustration }) => (illustration ? [illustration] : [])),
+        lines.flatMap(({ shot }) => (shot ? [shot] : [])),
       ),
     );
-    expect(illustrations).toEqual(
+    expect(shots).toEqual(
       new Set(
         paper.scenes
           .slice(21, 94)
           .map(({ scene_id }) =>
             isAomoriRegionalPaperVariant(scene_id) || scene_id === 184 || scene_id === 89 || scene_id === 90
-              ? aomoriBranchIllustration(scene_id, game)
-              : aomoriPaperImage(scene_id),
+              ? aomoriBranchShot(scene_id, game)
+              : aomoriShot(scene_id),
           ),
       ),
     );
@@ -403,7 +400,7 @@ describe('青森編の進行', () => {
     const dialogue: DialogueLine[] = [];
     const show = async (lines: DialogueLine[]) => {
       dialogue.push(...lines);
-      for (const line of lines) if (line.illustration) seen.push(line.illustration);
+      for (const line of lines) if (line.shot) seen.push(line.shot);
     };
     const field = {
       gs: () => game,
@@ -432,13 +429,9 @@ describe('青森編の進行', () => {
     await aomoriPlaza(field);
     expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
     expect(new Set(seen.splice(0))).toEqual(
-      new Set([aomoriPaperImage(23), aomoriPlazaPartnerArt(partner), aomoriPlazaChallengeArt(partner)]),
+      new Set([aomoriShot(23), aomoriPlazaPartnerArt(partner), aomoriPlazaChallengeArt(partner)]),
     );
-    expect(
-      dialogue.some(
-        ({ illustration, text }) => illustration === aomoriPaperImage(23) && text.includes('見聞帳'),
-      ),
-    ).toBe(true);
+    expect(dialogue.some(({ shot, text }) => shot === aomoriShot(23) && text.includes('見聞帳'))).toBe(true);
     const beforeResult = structuredClone(game);
 
     await expect(
@@ -465,7 +458,7 @@ describe('青森編の進行', () => {
       },
       true,
     );
-    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(26, game)]));
+    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchShot(26, game)]));
     expect(aomoriPlazaPending(game)).toBe(false);
     expect(game.player.gold).toBe(beforeResult.player.gold + 1);
     await finishAomoriRival(field, true);
@@ -478,16 +471,12 @@ describe('青森編の進行', () => {
       'iwate-kodamaru': 'コダマル',
       'iwate-izumiko': 'イズミコ',
     }[partner];
-    expect(
-      dialogue.find(({ illustration }) => illustration === aomoriBranchIllustration(24, game))?.text,
-    ).toContain(partnerName);
-    expect(new Set(seen.splice(0))).toEqual(
-      new Set([aomoriBranchIllustration(24, game), aomoriBranchIllustration(7, game)]),
-    );
+    expect(dialogue.find(({ shot }) => shot === aomoriBranchShot(24, game))?.text).toContain(partnerName);
+    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchShot(24, game), aomoriBranchShot(7, game)]));
     await applyAomoriMusubiResult(field, 'aomori', context, 'victory');
     expect(seen).toHaveLength(0);
     await aomoriPlaza(field);
-    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(8, game)]));
+    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchShot(8, game)]));
     expect(dialogue.at(-1)?.text).toBe(ja.field.aomoriRoute.rikuRematch);
 
     game.party.owned.push({ uid: 'wild', monsterId: 'aomori-ringoron', level: 1, xp: 0, levelCap: 10 });
@@ -497,11 +486,11 @@ describe('青森編の進行', () => {
       return 'りん';
     });
     await applyAomoriMusubiResult(field, 'aomori', context, 'recruited');
-    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(25, game, 'aomori-ringoron')]));
+    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchShot(25, game, 'aomori-ringoron')]));
     expect(game.party.owned.at(-1)?.nickname).toBe('りん');
     expect(
       dialogue
-        .filter(({ illustration }) => illustration === aomoriBranchIllustration(25, game, 'aomori-ringoron'))
+        .filter(({ shot }) => shot === aomoriBranchShot(25, game, 'aomori-ringoron'))
         .map(({ text }) => text),
     ).toEqual([
       ja.field.aomoriRoute.meetNewAlly,
@@ -509,15 +498,15 @@ describe('青森編の進行', () => {
       ja.field.aomoriRoute.afterNickname.replace('{name}', 'りん'),
     ]);
     await aomoriPlaza(field);
-    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(8, game, 'aomori-ringoron')]));
+    expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchShot(8, game, 'aomori-ringoron')]));
     await applyAomoriMusubiResult(field, 'aomori', context, 'recruited');
     expect(field.nickname).toHaveBeenCalledTimes(1);
   });
 
-  it('序盤の導入・救援・一時同行で該当する絵を出す', async () => {
-    const seen = knowledgeLossPrelude().map(({ image }) => image);
+  it('序盤の導入・救援・一時同行で該当する立体の舞台を出す', async () => {
+    const seen = knowledgeLossPrelude().map(({ shot }) => shot);
     const talk = async (lines: DialogueLine[]) => {
-      for (const line of lines) if (line.illustration) seen.push(line.illustration);
+      for (const line of lines) if (line.shot) seen.push(line.shot);
     };
     let game = createNewGame({ name: 'ハル', grade: 1 });
     game.progress.counters['story.aomori.first-wild'] = 1;
@@ -538,10 +527,12 @@ describe('青森編の進行', () => {
     ])
       await talk(lines);
     await completeKodamaruStory({ talk, choose: async () => 0 });
-    expect(new Set(seen)).toEqual(new Set([16, 17, 18, 19, 1, 2, 20, 3, 21, 22, 4].map(aomoriPaperImage)));
+    expect(new Set(seen)).toEqual(
+      new Set([16, 17, 18, 19, 1, 2, 20, 3, 21, 22, 4].map((id) => aomoriShot(id))),
+    );
   });
 
-  it('序盤の町で職人の娘との出会い、見聞帳の約束の順に一度だけ絵と会話が出る', async () => {
+  it('序盤の町で職人の娘との出会い、見聞帳の約束の順に一度だけ舞台と会話が出る', async () => {
     let game = setAomoriKagurabiPhase(start(), 'following');
     game.progress.counters['story.town.aomori'] = 1;
     const talk = vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined);
@@ -559,47 +550,45 @@ describe('青森編の進行', () => {
     await runOpeningSequence(options);
     await runOpeningSequence({ ...options, game });
     expect(talk.mock.calls.map(([lines]) => lines)).toEqual([aomoriTownPaper()]);
-    expect(new Set(aomoriTownPaper().map((line) => line.illustration))).toEqual(
-      new Set([181, 182].map(aomoriPaperImage)),
+    expect(new Set(aomoriTownPaper().map((line) => line.shot))).toEqual(
+      new Set([181, 182].map((id) => aomoriShot(id))),
     );
   });
 
-  it('相棒を選んだ後の全73地域場面に相棒別の場面絵がある', () => {
+  it('相棒を選んだ後の全73地域場面に相棒別の舞台がある', () => {
     expect(new Set([...AOMORI_REGIONAL_PAPER_VARIANTS, 184, 89, 90])).toEqual(
       new Set(paper.scenes.slice(21, 94).map(({ scene_id }) => scene_id)),
     );
   });
 
-  it.each(STORY_COMPANION_IDS)('%s の分岐で参照する画像ファイルが揃っている', (partner) => {
+  it.each(STORY_COMPANION_IDS)('%s の分岐に相棒と実際の仲間を引き継ぐ', (partner) => {
     const game = chooseStoryCompanion(start(), partner);
     const images = [
-      aomoriBranchIllustration(6, game),
-      aomoriBranchIllustration(7, game),
-      aomoriBranchIllustration(8, game),
-      aomoriBranchIllustration(24, game),
-      aomoriBranchIllustration(26, game),
-      aomoriBranchIllustration(89, game),
-      aomoriBranchIllustration(90, game),
-      aomoriBranchIllustration(184, game),
-      ...AOMORI_REGIONAL_PAPER_VARIANTS.map((id) => aomoriBranchIllustration(id, game)),
-      ...['aomori-ringoron', 'aomori-nebutan', 'aomori-magurodo'].map((id) =>
-        aomoriBranchIllustration(8, game, id),
-      ),
-      ...['aomori-ringoron', 'aomori-nebutan', 'aomori-magurodo'].map((id) =>
-        aomoriBranchIllustration(25, game, id),
-      ),
+      aomoriBranchShot(6, game),
+      aomoriBranchShot(7, game),
+      aomoriBranchShot(8, game),
+      aomoriBranchShot(24, game),
+      aomoriBranchShot(26, game),
+      aomoriBranchShot(89, game),
+      aomoriBranchShot(90, game),
+      aomoriBranchShot(184, game),
+      ...AOMORI_REGIONAL_PAPER_VARIANTS.map((id) => aomoriBranchShot(id, game)),
+      ...['aomori-ringoron', 'aomori-nebutan', 'aomori-magurodo'].map((id) => aomoriBranchShot(8, game, id)),
+      ...['aomori-ringoron', 'aomori-nebutan', 'aomori-magurodo'].map((id) => aomoriBranchShot(25, game, id)),
     ];
     expect(new Set(images).size).toBe(AOMORI_REGIONAL_PAPER_VARIANTS.length + 14);
-    for (const path of images) {
-      const art = readFileSync(new URL('../../public/' + path.replace(/^\//, ''), import.meta.url));
-      expect(art.subarray(8, 12).toString()).toBe('WEBP');
+    for (const key of images) {
+      expect(key.split('/')[2]).toBe(partner);
+      expect(key).not.toContain('.webp');
     }
   });
 
-  it('公開資料室の青森94場面と照合し、3Dで相棒を選ぶ場面の原画だけは配信しない', () => {
+  it('公開資料室の青森94場面と原本を照合し、ゲーム配信に紙芝居を含めない', () => {
+    expect(existsSync(new URL('../../public/story/aomori', import.meta.url))).toBe(false);
     for (const { scene_id, image } of paper.scenes.slice(0, 94)) {
-      const url = new URL('../../public/' + aomoriPaperImage(scene_id).replace(/^\//, ''), import.meta.url);
-      if (scene_id === 5) expect(existsSync(url)).toBe(false);
+      const opening: Record<number, string> = { 16: 'town', 17: 'orchard', 18: 'harbor' };
+      const file = opening[scene_id] ?? `paper/${scene_id}`;
+      const url = new URL(`../../assets/story/aomori/${file}.webp`, import.meta.url);
       const asset = readFileSync(
         scene_id === 5 ? new URL('../../docs/story/scene-05.webp', import.meta.url) : url,
       );
@@ -704,7 +693,7 @@ it('shows the Towada wooden map with the quiz and explains the geography after t
   };
   await visitAomoriStoryPlace(field, 'story.towada.40');
   const [lines, answers] = field.choose.mock.calls[0]!;
-  expect(lines.at(-1)?.illustration).toMatch(/40(?:-\w+)?\.webp$/);
+  expect(lines.at(-1)?.shot).toMatch(/^aomori\/40(?:\/iwate-\w+)?$/);
   expect(answers[0]).toBe('半島');
   expect(field.talk.mock.calls.at(-1)?.[0]).toEqual(
     expect.arrayContaining([expect.objectContaining({ text: expect.stringContaining('中湖') })]),
@@ -725,7 +714,7 @@ it('shows the growth cards and the keeper question before the Himemasu answer', 
   await visitAomoriStoryPlace(field, 'story.towada.41');
   const [lines, answers] = field.choose.mock.calls[0]!;
   expect(lines[0]?.text).toContain('その 次は');
-  expect(lines.at(-1)?.illustration).toMatch(/41(?:-\w+)?\.webp$/);
+  expect(lines.at(-1)?.shot).toMatch(/^aomori\/41(?:\/iwate-\w+)?$/);
   expect(answers[1]).toBe('小さな 魚');
   const after = field.talk.mock.calls
     .at(-1)?.[0]
@@ -749,7 +738,7 @@ it('shows the youth and dragon before asking about the legend', async () => {
   await visitAomoriStoryPlace(field, 'story.towada.42');
   const [lines] = field.choose.mock.calls[0]!;
   expect(lines[0]?.text).toContain('べつべつの 人だったかな');
-  expect(lines.at(-1)?.illustration).toMatch(/42(?:-\w+)?\.webp$/);
+  expect(lines.at(-1)?.shot).toMatch(/^aomori\/42(?:\/iwate-\w+)?$/);
   const after = field.talk.mock.calls
     .at(-1)?.[0]
     .map(({ text }) => text)
@@ -772,14 +761,12 @@ it.each([0, 1])(
     };
     expect(await aomoriChapterBefore(field, 'towada')).toBe(selected === 0);
     expect(field.talk.mock.calls[0]?.[0].at(-1)?.text).toContain('湖の 水が ゆれた');
-    expect(field.talk.mock.calls[0]?.[0].every(({ illustration }) => !illustration)).toBe(true);
-    expect(field.talk.mock.calls[1]?.[0][0]?.illustration).toMatch(/43(?:-\w+)?\.webp$/);
-    expect(field.choose.mock.calls[0]?.[0].every(({ illustration }) => !illustration?.includes('/45'))).toBe(
-      true,
-    );
+    expect(field.talk.mock.calls[0]?.[0].every(({ shot }) => !shot)).toBe(true);
+    expect(field.talk.mock.calls[1]?.[0][0]?.shot).toMatch(/^aomori\/43(?:\/iwate-\w+)?$/);
+    expect(field.choose.mock.calls[0]?.[0].every(({ shot }) => !shot?.includes('/45'))).toBe(true);
     expect(field.talk).toHaveBeenCalledTimes(selected === 0 ? 3 : 2);
     if (selected === 0) {
-      expect(field.talk.mock.calls[2]?.[0][0]?.illustration).toMatch(/45(?:-\w+)?\.webp$/);
+      expect(field.talk.mock.calls[2]?.[0][0]?.shot).toMatch(/^aomori\/45(?:\/iwate-\w+)?$/);
       expect(field.talk.mock.invocationCallOrder[2]!).toBeGreaterThan(
         field.choose.mock.invocationCallOrder[0]!,
       );
@@ -802,7 +789,7 @@ it('plays page 47 only on arrival at Nenokuchi after the boss, once', async () =
   game.progress.eventsDone.push('regionboss.aomori.towada');
   expect(
     aomoriChapterAfter(game, 'towada')
-      ?.map(({ illustration }) => illustration)
+      ?.map(({ shot }) => shot)
       .join(),
   ).not.toContain('/47');
   await visitAomoriStoryPlace(field, 'story.towada.47');
@@ -812,7 +799,7 @@ it('plays page 47 only on arrival at Nenokuchi after the boss, once', async () =
     expect.arrayContaining([
       expect.objectContaining({
         text: expect.stringContaining('ここが 子ノ口'),
-        illustration: expect.stringMatching(/47(?:-\w+)?\.webp$/),
+        shot: expect.stringMatching(/^aomori\/47(?:\/iwate-\w+)?$/),
       }),
     ]),
   );
@@ -831,7 +818,7 @@ it('shows the model and asks about the waterfall before the answer', async () =>
   await visitAomoriStoryPlace(field, 'story.oirase.49');
   const [lines, answers] = field.choose.mock.calls[0]!;
   expect(lines[0]?.text).toContain('横の 沢から');
-  expect(lines.at(-1)?.illustration).toMatch(/49(?:-\w+)?\.webp$/);
+  expect(lines.at(-1)?.shot).toMatch(/^aomori\/49(?:\/iwate-\w+)?$/);
   expect(answers[1]).toBe('湖から 渓流へ');
   expect(
     field.talk.mock.calls
@@ -855,7 +842,7 @@ it('shows the fallen log with the question and explains where moss grows after t
   await visitAomoriStoryPlace(field, 'story.oirase.50');
   const [lines, answers] = field.choose.mock.calls[0]!;
   expect(lines[0]?.text).toContain('その 木にも');
-  expect(lines.at(-1)?.illustration).toMatch(/50(?:-\w+)?\.webp$/);
+  expect(lines.at(-1)?.shot).toMatch(/^aomori\/50(?:\/iwate-\w+)?$/);
   expect(answers[0]).toBe('そのまま 見くらべる');
   const after = field.talk.mock.calls
     .at(-1)?.[0]

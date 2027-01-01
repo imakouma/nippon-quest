@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { finishHeroIntroduction } from './helpers/onboarding';
 
 test('旅立ち前に見た目を選び、物語の中で名前を決められる', async ({ page }) => {
   test.setTimeout(90_000);
@@ -43,12 +44,14 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   await expect(start).toBeFocused();
 
   await page.keyboard.press('z');
-  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
+  const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
+  await expect(scene.locator('.nq-cutscene-stage')).toHaveAttribute('data-rendered', 'true', {
+    timeout: 30_000,
+  });
+  const menu = page.getByRole('button', { name: 'メニュー' });
+  await expect(menu).toBeHidden();
   await expect(page.locator('.nq-fhud-controls')).toHaveCount(0);
-  await page
-    .getByRole('dialog', { name: 'ものがたりの シーン' })
-    .getByRole('button', { name: 'スキップ' })
-    .click();
+  await scene.getByRole('button', { name: 'スキップ' }).click();
 
   const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
   await expect(namePrompt).toBeVisible({ timeout: 30_000 });
@@ -62,5 +65,8 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   await expect(decide).toBeEnabled();
   await expect(namePrompt.locator('.nq-story-name-hint')).toHaveCount(0);
   await decide.click();
-  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toContainText('ハル');
+  await expect(scene).toContainText('ハル');
+  await finishHeroIntroduction(page);
+  await expect(scene).toHaveCount(0);
+  await expect(menu).toBeVisible({ timeout: 30_000 });
 });

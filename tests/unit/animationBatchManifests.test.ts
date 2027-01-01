@@ -1,7 +1,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import assignments from '../../tasks/animation-batch-assignments.json';
-import { monsterAnimationSpec, type MonsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+import {
+  monsterAnimationSpec,
+  type MonsterAnimationSpec,
+} from '../../scripts/animation-production/monsterAnimation';
 
 describe('並列制作の担当とmanifest', () => {
   it('551対象を5担当へ重複なく割り振る', () => {

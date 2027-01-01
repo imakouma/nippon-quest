@@ -6,16 +6,11 @@ import {
 } from '../../src/core/battle/musubiDama';
 import { castPortrait } from '../../src/ui/orchardBattle/castAtlas';
 import { iconUrl } from '../../src/rendering/icons';
-import { setAssetCatalog } from '../../src/rendering/assetCatalog';
 import { bundledFetchReader, loadContent } from '../../src/core/content/loader';
 import { itemIconUrl } from '../../src/rendering/itemIcons';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const [content, catalog] = await Promise.all([
-  loadContent(bundledFetchReader(base + '/content')),
-  fetch(base + '/assets/catalog.json').then((response) => response.json()),
-]);
-setAssetCatalog(catalog, base);
+const content = await loadContent(bundledFetchReader(base + '/content'));
 const elements = {
   hino: '炎',
   mizu: '水',

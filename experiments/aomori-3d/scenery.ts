@@ -489,20 +489,9 @@ export function* prepareVegetation(
 ) {
   const { id: regionId, background, fieldWidth, height, structureTiles, treeAt } = source;
   const plants = new PlantBatch();
-  const isRoad = (x: number, z: number) => {
-    const tile = source.tileAt(x, z);
-    return tile === ROAD_TILE || tile === STAIRS_TILE;
-  };
-  // Only check road clearance along path edges.
-  const roadEdges = new Set<number>();
-  background.forEach((tile, i) => {
-    if (tile !== ROAD_TILE && tile !== STAIRS_TILE) return;
-    for (let dz = -1; dz <= 1; dz++)
-      for (let dx = -1; dx <= 1; dx++) {
-        if ((i % fieldWidth) + dx >= 0 && (i % fieldWidth) + dx < fieldWidth)
-          roadEdges.add(i + dz * fieldWidth + dx);
-      }
-  });
+  // A plant must stay on its own terrace even if its rotated base or
+  // overhanging branches would otherwise cross the next tile.
+  const ground = background.map((_, i) => height(i % fieldWidth, Math.floor(i / fieldWidth)));
   // Reserve the standing space even when the map paints orchard terrain under a boss.
   const bossSpaces = source.objects
     .filter((o) => o.type === 'midboss' || o.type === 'regionBoss')
@@ -528,7 +517,7 @@ export function* prepareVegetation(
     if (i % 128 === 0) yield;
     const x = i % fieldWidth,
       z = Math.floor(i / fieldWidth),
-      y = height(x, z);
+      y = ground[i]!;
     const tree = treeAt(x, z);
     if (id === 3 || id === ROAD_TILE || id === STAIRS_TILE || structureTiles.has(i) || occupied.has(i))
       continue;
@@ -536,7 +525,6 @@ export function* prepareVegetation(
     const nearby = obstacleBounds.filter(
       ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
     );
-    const roadside = roadEdges.has(i);
     // As in the original orchard, Haru can stand in a tree tile. Set the trunk
     // against the back of its own cell to leave foot space at the centre.
     if (coastal && id === 148 && (x * 3 + z * 7) % 6 === 0) {
@@ -631,7 +619,12 @@ export function* prepareVegetation(
         i,
       );
     } else continue;
-    if (roadside) tilePlants = clearRoad(tilePlants, x, z, isRoad);
+    tilePlants = clearRoad(tilePlants, x, z, (col, row) => {
+      if (col < 0 || col >= fieldWidth) return false;
+      const index = row * fieldWidth + col;
+      const tile = background[index];
+      return tile !== undefined && (tile === ROAD_TILE || tile === STAIRS_TILE || ground[index] !== y);
+    });
     if (id !== RIDGE_TILE && id !== PREFECTURE_BORDER_TILE && tilePlants.intersects(bossSpaces)) {
       tilePlants = new Scenery();
       continue;

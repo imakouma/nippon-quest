@@ -1,5 +1,6 @@
-import type { HeroAppearance } from '../../rendering/characters';
+import type { HeroAppearance, HeroBattlePose } from '../../rendering/characters';
 import { render } from 'preact';
+import { isMusubiDama } from '../../shared/musubiDama';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
 import type { ContentIndex } from '../../core/content/loader';
 import type { BackdropKind } from '../../rendering/battle/pixelArt';
@@ -17,6 +18,7 @@ export function mountField(
   kind: BackdropKind,
   lost: () => void,
   appearance: HeroAppearance,
+  heroPose?: () => HeroBattlePose,
 ) {
   const { enemy, ally } = state();
   const layer = document.createElement('div');
@@ -33,6 +35,7 @@ export function mountField(
   const field = stage(canvas, undefined, {
     hud: plates,
     appearance,
+    heroPose,
     kind,
     enemy: enemy.refId,
     party: ally.monsters.map((m) => m.refId),
@@ -53,6 +56,7 @@ export function mountField(
     hp,
     maxHp: stats.hp,
   }));
+  let joined = false;
   const draw = () => {
     const { enemy, allies, menu, result, question, intro } = hud.get();
     const [player, hudPartner] = allies;
@@ -65,7 +69,7 @@ export function mountField(
     render(
       !result && !question ? (
         <>
-          {enemy && enemy.hp > 0 && <Status actor={enemy} side="enemy" />}
+          {!joined && enemy && enemy.hp > 0 && <Status actor={enemy} side="enemy" />}
           {!intro && player && <Status actor={player} side="player" />}
           {!intro && lead && lead.hp > 0 && <Status actor={lead} side="ally" />}
           {lineup && (
@@ -106,7 +110,36 @@ export function mountField(
       return point && { x: point.x, y: Math.max(72, point.y - 64) };
     },
     async play(e: BattleEvent) {
+      if (e.t === 'itemUsed' && e.side === 'enemy' && isMusubiDama(e.itemId)) {
+        return field.cue({ kind: 'throw', id: e.itemId });
+      }
+      if (e.t === 'recruitAttempt') {
+        return field.cue({
+          kind: 'resolve',
+          success: e.success,
+          shakes: 'shakes' in e ? (e.shakes ?? 0) : 0,
+        });
+      }
+      if (e.t === 'recruited') {
+        joined = true;
+        draw();
+        return field.cue({ kind: 'join' });
+      }
+      if (e.t === 'heal' || e.t === 'buff') {
+        const target =
+          e.side === 'enemy'
+            ? 'enemy'
+            : e.targetId === ally.hero.id
+              ? 'player'
+              : party.findIndex((member) => member.id === e.targetId);
+        const kind =
+          e.t === 'heal' ? 'heal' : e.mult < 1 ? 'weaken' : e.stat === 'atk' ? 'attackUp' : 'guardUp';
+        return field.cue({ kind, target });
+      }
+      if (e.t === 'status' || e.t === 'skipTurn') return field.cue({ kind: 'stop', target: 'enemy' });
+      if (e.t === 'weaknessRevealed') return field.cue({ kind: 'scan', target: 'enemy' });
       if (e.t === 'act') {
+        if (e.command === 'scan') return field.cue({ kind: 'scan', target: 'enemy' });
         const skill = e.skillId ? content.skills.get(e.skillId) : undefined;
         const hero = e.actorId === ally.hero.id || e.targetIds.includes(ally.hero.id);
         const hit = state().log.find((item) => item.t === 'damage' && item.actionId === e.actionId);
@@ -126,7 +159,7 @@ export function mountField(
           draw();
         });
       }
-      if (e.t === 'bossPhase') showPhase(e.phaseIndex);
+      if (e.t === 'bossPhase') return field.cue({ kind: 'phase', change: () => showPhase(e.phaseIndex) });
       if (e.t === 'ko') {
         if (e.side === 'enemy') await field.finish(true);
         else if (e.targetId !== ally.hero.id && !state().companion) field.hidePartner();

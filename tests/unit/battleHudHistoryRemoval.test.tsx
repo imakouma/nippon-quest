@@ -49,9 +49,7 @@ describe('BattleHud', () => {
       hp: 75,
       maxHp: 75,
       element: 'hikari',
-      weaknessRevealed: false,
       isBoss,
-      defMult: 1,
       effects: [],
     });
     const normalHost = document.createElement('div');

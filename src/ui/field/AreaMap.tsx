@@ -498,7 +498,7 @@ export function AreaMapOverlay({
               )}
             </div>
           </div>
-          {zoom > 1 && <span class="nq-amap-pan-hint">{t('field.areaMapPanHint')}</span>}
+          {mode === 'places' && zoom > 1 && <span class="nq-amap-pan-hint">{t('field.areaMapPanHint')}</span>}
           {mode === 'places' && (
             <button type="button" class="nq-opt nq-amap-world" onClick={onWorldMap}>
               <MenuIcon name="map" size={22} />

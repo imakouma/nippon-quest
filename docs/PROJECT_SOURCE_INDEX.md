@@ -5,6 +5,7 @@
 | 探す内容 | 最初に開く資料 | 確認先 |
 | --- | --- | --- |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
+| 3Dの物語・収集品・戦闘・環境 | [7項目の実装と検査](../tasks/3d-completion.md) | [青森の舞台](../src/rendering/storyStage.ts)・[収集品](../src/rendering/collection/)・[技](../src/rendering/orchardBattle/skillChoreography.ts)・[橋](../src/rendering/hirosakiBridge.ts)・[祭り](../src/rendering/festivalLighting.ts)・[噴気](../experiments/aomori-3d/dungeon/mist.ts) |
 | 旧描画と教材画像の整理 | [整理範囲・検査](../tasks/retire-2d-data.md)・[配信条件](../scripts/game-asset-policy.ts)・[同一教材の統一](../scripts/dedupe-question-images.ts) | [3D一覧順](../src/rendering/orchardBattle/portraitOrder.ts)・[教材画像と名所の検査](../tests/unit/gameAssetDistribution.test.ts) |
 | 本編の3D対応範囲と旧2D表示の廃止 | [2D専用データは不要・制作ルール](../README.md#3d表示と素材のルール)・[本番・ローカルの比較と削除範囲](../tasks/3d-inventory-20261229.md) | [関所108か所](../tasks/3d-gates-20261229.csv)・[出口141か所](../tasks/3d-exits-20261229.csv)・[交通18方向](../tasks/3d-transit-20261229.csv)・[形態変化162段階](../tasks/3d-phases-20261229.csv)・[旧画面への切り替え防止](../tests/e2e/field-3d.spec.ts) |
 | 本編の一時同行・船頭・看板の3D表示 | [対象と確認手順](../tasks/aomori-3d-walk.md#一時同行船頭看板) | [同行](../src/scenes/overworld/fieldPartner.ts)・[船頭](../experiments/aomori-3d/townResident.ts)・[看板](../experiments/aomori-3d/fieldSigns.ts) |

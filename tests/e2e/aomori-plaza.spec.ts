@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { seedFirstSaveSlot } from './newGame';
 
-for (const [hero, shiori, riku, variant, challenge] of [
-  ['カグラビ', 'コダマル', 'イズミコ', 'kagurabi', '6.webp'],
-  ['イズミコ', 'カグラビ', 'コダマル', 'izumiko', 'variants/6-izumiko.webp'],
-  ['コダマル', 'イズミコ', 'カグラビ', 'kodamaru', 'variants/6-kodamaru.webp'],
+for (const [hero, shiori, riku, variant] of [
+  ['カグラビ', 'コダマル', 'イズミコ', 'kagurabi'],
+  ['イズミコ', 'カグラビ', 'コダマル', 'izumiko'],
+  ['コダマル', 'イズミコ', 'カグラビ', 'kodamaru'],
 ] as const) {
   test(`広場の再会から ${hero} を選んでリク戦へ進む`, async ({ page }, testInfo) => {
     test.setTimeout(180_000);
@@ -36,7 +36,7 @@ for (const [hero, shiori, riku, variant, challenge] of [
 
     const dialog = page.locator('.nq-dlg');
     const text = dialog.locator('.nq-dlg-text');
-    const art = dialog.locator('.nq-dlg-illustration');
+    const art = dialog.locator('.nq-dlg-stage');
     const readLine = async () => {
       if ((await text.getAttribute('aria-live')) === 'off') await dialog.locator('.nq-dlg-box').click();
     };
@@ -46,13 +46,8 @@ for (const [hero, shiori, riku, variant, challenge] of [
     };
     const expectArt = async (path: string) => {
       await expect(art).toBeVisible();
-      expect(
-        await art.evaluate(async (image: HTMLImageElement) => {
-          await image.decode();
-          return image.naturalWidth;
-        }),
-      ).toBe(768);
-      expect(await art.getAttribute('src')).toContain(`/paper/${path}`);
+      await expect(art).toHaveAttribute('data-rendered', 'true');
+      await expect(art).toHaveAttribute('data-shot', `aomori/${path}`);
     };
 
     await page.keyboard.down('ArrowDown');
@@ -60,7 +55,7 @@ for (const [hero, shiori, riku, variant, challenge] of [
     await page.keyboard.up('ArrowDown');
     await readLine();
     await expect(text).toContainText(/ひろば|広場/);
-    await expectArt('23.webp');
+    await expectArt('23');
     await page.screenshot({ path: testInfo.outputPath('reunion.png') });
     for (let i = 0; i < 4; i++) await nextLine();
     await readLine();
@@ -74,18 +69,18 @@ for (const [hero, shiori, riku, variant, challenge] of [
     await picker.getByRole('button', { name: /むすぶ/ }).click();
     await readLine();
     await expect(text).toContainText(hero);
-    await expectArt(`variants/plaza-pairing-${variant}.webp`);
+    await expectArt(`5/iwate-${variant}`);
     await nextLine();
     await readLine();
     await expect(text).toContainText(`${shiori}は シオリ`);
     await expect(text).toContainText(`${riku}は リク`);
     await expect(text).toHaveCSS('word-break', 'keep-all');
-    await expectArt(`variants/plaza-pairing-${variant}.webp`);
+    await expectArt(`5/iwate-${variant}`);
     await page.screenshot({ path: testInfo.outputPath('chosen-partners.png') });
     await nextLine();
     await readLine();
     await expect(dialog.locator('.nq-dlg-name')).toContainText('リク');
-    await expectArt(challenge);
+    await expectArt(`6/iwate-${variant}`);
     await nextLine();
     await expect(page.locator('.nq-foe-name')).toContainText(riku, { timeout: 25_000 });
     await page.screenshot({ path: testInfo.outputPath('riku-battle.png') });

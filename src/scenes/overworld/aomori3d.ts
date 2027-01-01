@@ -346,10 +346,11 @@ function createLayer(
       else delete canvas.dataset.fieldPartner;
     }
     canvas.dataset.fieldTile = locomotion.tile().join(',');
+    const ground = elevation * 0.35 + relief(x, y);
     view.frame(now, {
       x,
       z: y,
-      y: elevation * 0.35 + relief(x, y),
+      y: ground,
       facing: locomotion.heading,
       phase: locomotion.walkPhase,
       moving: locomotion.phase === 'stepping',

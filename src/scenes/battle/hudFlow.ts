@@ -7,7 +7,6 @@ export class BattleHudFlow {
   private messageId = 0;
   private bannerId = 0;
   private popupId = 0;
-  private gainId = 0;
   private readonly messageWaiters = new Map<number, () => void>();
   private actionWaiter: ((action: UiAction) => void) | null = null;
 
@@ -78,9 +77,5 @@ export class BattleHudFlow {
     this.delay(1300, () =>
       this.hud.set((state) => ({ popups: state.popups.filter((popup) => popup.id !== id) })),
     );
-  }
-
-  nextGainId(): number {
-    return ++this.gainId;
   }
 }
