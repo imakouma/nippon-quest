@@ -22,7 +22,8 @@ test.beforeEach(async ({ page, isMobile }) => {
   test.setTimeout(90_000);
 });
 
-const usesWalkInDoors = (town: string) => ['iwate', 'miyagi', 'akita', 'yamagata'].includes(town);
+const usesWalkInDoors = (town: string) =>
+  ['iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'].includes(town);
 
 async function startAtDoor(
   page: Page,
@@ -142,6 +143,7 @@ for (const [city, town, x, y, door] of [
   ['仙台', 'miyagi', 21, 30, 'shop'],
   ['秋田', 'akita', 6, 19, 'inn'],
   ['山形', 'yamagata', 13, 19, 'shop'],
+  ['福島', 'fukushima', 13, 19, 'shop'],
 ] as const) {
   test(city + 'の玄関は横に通過でき、上を押すと一度だけ入り、離してからもう一度入れる', async ({ page }) => {
     await checkDoorMovement(page, town, x, y, door);
@@ -232,7 +234,7 @@ const shops = [
   ['hokkaido', 21, 30, 'shop', 'じゃがいもも'],
   ['fukushima', 13, 19, 'shop', 'あまい もも'],
   ['miyagi', 39, 18, 'barber', 'かみがたを かえて'],
-  ['hokkaido', 39, 30, 'house-39-28', null],
+  ['hokkaido', 39, 29, 'house-39-28', null],
 ] as const;
 
 // The first two shops cover both city and traditional town layouts on each phone.
@@ -253,6 +255,7 @@ for (const [city, town, x, y, greeting] of [
   ['仙台', 'miyagi', 21, 30, 'やきたての ささかまぼこ'],
   ['秋田', 'akita', 13, 19, 'きりたんぽなべ'],
   ['山形', 'yamagata', 13, 19, 'あまい さくらんぼ'],
+  ['福島', 'fukushima', 13, 19, 'あまい もも'],
 ] as const) {
   test(city + 'では上入力で店に入り、カウンターで店主に話しかけられる', async ({ page, hasTouch }, info) => {
     await visitDoors(page, hasTouch, info, [[town, x, y, 'shop', greeting]]);

@@ -28,7 +28,8 @@ describe('町の人の歩行候補', () => {
     expect(npcWanderTile(10, 11, 1)).toBe(11);
   });
 
-  it('全員の移動先を一度だけ照会し、既存・新規どちらの予約先も避ける', () => {
+  const roads = [5, 15, 164, 165, 302, 303, 304];
+  it.each(roads)('道 %i と既存・新規の予約先を一度の照会で避ける', (road) => {
     let reads = 0;
     const makeNpc = (x: number, moving = false, initialTarget?: number): WanderingNpc => {
       let targetTile = initialTarget;
@@ -66,7 +67,8 @@ describe('町の人の歩行候補', () => {
       stepMs: 100,
       inside: () => true,
       indexOf: (x, y) => y * 10 + x,
-      isBlocked: (x, y) => !(x === 2 && y === 1) && !(x === 3 && y === 2),
+      isBlocked: (x, y) => !(x === 2 && y === 1) && !((x === 1 || x === 3) && y === 2),
+      terrainAt: (x, y) => (x === 1 && y === 2 ? road : 1),
       isTransition: () => false,
       randomInt: (min) => min,
       frame: () => 0,

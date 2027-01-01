@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { CITY_ROAD_TILES } from '../../shared/cityRoadTiles';
 import type { DialogueLine } from '../../ui/dialogue';
 
 export type NpcWanderDir = 'down' | 'left' | 'right' | 'up';
@@ -52,6 +53,14 @@ export function npcCanWander(npc: Pick<WanderingNpc, 'role' | 'wanders'>): boole
   return npc.role === 'talk' && npc.wanders;
 }
 
+const cityStreets = new Set<number>([164, 165, ...Object.values(CITY_ROAD_TILES)]);
+
+/** 町人の散歩と再開で通りを空ける。石畳のうち11〜17行目は広場なので歩ける。 */
+export function isTownStreet(tile: number | undefined, y: number): boolean {
+  if (tile === 5 || tile === 15) return y < 11 || y > 17;
+  return tile !== undefined && cityStreets.has(tile);
+}
+
 export function isNpcDestinationReserved(npcs: Iterable<WanderingNpc>, tile: number): boolean {
   for (const npc of npcs) {
     if (npc.targetTile === tile) return true;
@@ -70,6 +79,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
   inside: (x: number, y: number) => boolean;
   indexOf: (x: number, y: number) => number;
   isBlocked: (x: number, y: number) => boolean;
+  terrainAt: (x: number, y: number) => number | undefined;
   isTransition: (index: number) => boolean;
   randomInt: (min: number, max: number) => number;
   frame: (dir: NpcWanderDir, step: 0 | 1 | 2) => number;
@@ -99,6 +109,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
           !input.isBlocked(x, y) &&
           !reservations.has(tileIndex) &&
           !input.isTransition(tileIndex) &&
+          !isTownStreet(input.terrainAt(x, y), y) &&
           (x !== input.player[0] || y !== input.player[1])
         );
       });

@@ -109,7 +109,12 @@ export function* prepareTownLandscape(world: Scenery, output = world, buildings:
         put(timber, 0x91603d, x, 0.29, z, 0.118, 0.62, 0.118);
         put(timber, 0xe9bd7c, x, 0.62, z, 0.145, 0.055, 0.145);
         for (const h of [0.2, 0.45]) put(timber, 0xba8351, x, h, z, 1.01, 0.092, 0.072, 0, yaw);
-        if (rng.chance(0.46)) wildflowers(x + (side ? (x === 1 ? 0.28 : -0.28) : 0), z - (end ? 0.3 : 0));
+        if (rng.chance(0.46)) {
+          // Keep flowers beside the fence when the stone lanes reach the town edge.
+          const inward = x === 1 ? 1 : -1;
+          const offset = townRoad(x + inward, z) ? 0.05 : 0.28;
+          wildflowers(x + (side ? inward * offset : 0), z - (end ? 0.3 : 0));
+        }
       } else if (x === 0 || x === width - 1 || z === height - 1) {
         if (i % 3 === 0 && (z < height - 1 || Math.abs(x - (width - 1) / 2) > 2.5)) {
           if (i % 5 === 0) apple(x, z, 0.68);
@@ -121,7 +126,7 @@ export function* prepareTownLandscape(world: Scenery, output = world, buildings:
             x,
             0.28,
             z,
-            1.22,
+            townRoad(x - 1, z) || townRoad(x + 1, z) ? 0.88 : 1.22,
             0.65 + rng.next() * 0.38,
             1.14,
           );

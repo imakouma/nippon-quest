@@ -1,7 +1,9 @@
 import type Phaser from 'phaser';
 import type { GameState, PersistedFieldObject } from '../../core/state/schema';
 import { walkFrame } from '../../rendering/characters';
+import { mapKind } from './geography';
 import { isSavedFieldTileWalkable } from './importedLocation';
+import { isTownStreet } from './npcWander';
 import type { MapEntryFacing, MapEntryObject } from './mapEntry';
 import {
   captureFieldResume,
@@ -66,6 +68,7 @@ export class FieldResumeRuntime {
     fieldGroundRequired: boolean;
     progress: GameState['progress'] | undefined;
   }): void {
+    const town = mapKind(input.mapKey) === 'town';
     const restored = resolveFieldResumeObjects(
       {
         key: input.mapKey,
@@ -74,6 +77,7 @@ export class FieldResumeRuntime {
         objects: input.objects,
         isWalkable: (x, y) =>
           input.collision?.getTileAt(x, y)?.index !== 3 &&
+          (!town || !isTownStreet(input.map.getTileAt(x, y, true, 'background')?.index, y)) &&
           (!input.fieldGroundRequired ||
             isSavedFieldTileWalkable(input.map.getTileAt(x, y, true, 'background')?.index)),
         tileSize: 16,
