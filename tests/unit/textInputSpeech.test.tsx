@@ -48,7 +48,9 @@ it('offers speech even when the equation replaces the repeated prompt', () => {
     }),
     document.body,
   );
-  document.querySelector<HTMLButtonElement>('button[aria-label="よみあげ"]')!.click();
+  const button = document.querySelector<HTMLButtonElement>('button[aria-label="よみあげ"]')!;
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+  button.click();
   expect(speak).toHaveBeenCalledExactlyOnceWith('3たす2はしかく');
 });
 

@@ -45,7 +45,8 @@ export function useTypewriter(key: string | number | null, text: string) {
       }
       iRef.current += 1;
       setProgress({ key, n: iRef.current });
-      if (iRef.current % 2 === 0) playSfx('blip');
+      // 最初の反応は2文字目のまま、続く音は約0.2秒に1回に抑える。
+      if ((iRef.current - 2) % 6 === 0) playSfx('blip');
       if (iRef.current >= total) clearInterval(id);
     }, TYPE_MS);
     return () => clearInterval(id);

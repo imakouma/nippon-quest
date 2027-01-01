@@ -2,7 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sources: { start: ReturnType<typeof vi.fn>; buffer?: unknown; connect: ReturnType<typeof vi.fn> }[] =
   [];
-const oscillatorStarts: unknown[] = [];
+const oscillatorStarts: string[] = [];
+const envelopes: ReturnType<typeof createEnvelope>[] = [];
+function createEnvelope() {
+  return {
+    value: 0,
+    setValueAtTime: vi.fn(),
+    linearRampToValueAtTime: vi.fn(),
+    exponentialRampToValueAtTime: vi.fn(),
+  };
+}
 class FakeAudioContext {
   state = 'running';
   sampleRate = 44100;
@@ -14,31 +23,34 @@ class FakeAudioContext {
   decodeAudioData = vi.fn(async () => ({ duration: 0.15 }));
   resume = vi.fn(async () => undefined);
   createGain() {
-    return {
-      gain: { value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
-      connect: vi.fn(),
-    };
+    const gain = createEnvelope();
+    envelopes.push(gain);
+    return { gain, connect: vi.fn() };
   }
   createOscillator() {
     return {
+      type: 'sine',
       frequency: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
       connect: vi.fn(),
-      start: () => oscillatorStarts.push(true),
+      start() {
+        oscillatorStarts.push(this.type);
+      },
       stop: vi.fn(),
     };
   }
   createBufferSource() {
-    const source = { buffer: undefined, start: vi.fn(), connect: vi.fn() };
+    const source = { buffer: undefined, start: vi.fn(), stop: vi.fn(), connect: vi.fn() };
     sources.push(source);
     return source;
   }
 }
 
-describe('ファイル効果音', () => {
+describe('効果音', () => {
   beforeEach(() => {
     vi.resetModules();
     sources.length = 0;
     oscillatorStarts.length = 0;
+    envelopes.length = 0;
     vi.stubGlobal('AudioContext', FakeAudioContext);
     vi.stubGlobal(
       'fetch',
@@ -46,6 +58,67 @@ describe('ファイル効果音', () => {
     );
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it('会話や操作、発見、戦闘の合成音を無音から滑らかに立ち上げて減衰させる', async () => {
+    const sfx = await import('../../src/ui/sfx');
+    for (const name of [
+      'blip',
+      'move',
+      'select',
+      'back',
+      'miss',
+      'combo',
+      'buff',
+      'scan',
+      'discover',
+      'stamp',
+      'warp',
+      'bump',
+      'run',
+      'ko',
+      'encounter',
+      'recruit',
+      'victory',
+      'defeat',
+    ] as const) {
+      const before = envelopes.length;
+      sfx.playSfx(name);
+      expect(envelopes.length, name).toBeGreaterThan(before);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    expect(new Set(oscillatorStarts)).toEqual(new Set(['sine']));
+    for (const gain of envelopes) {
+      const [initial, start] = gain.setValueAtTime.mock.calls[0]!;
+      const [peak, attack] = gain.linearRampToValueAtTime.mock.calls[0]!;
+      const [tail, end] = gain.exponentialRampToValueAtTime.mock.calls[0]!;
+      expect(initial).toBe(0);
+      expect(attack).toBeGreaterThan(start);
+      expect(peak).toBeGreaterThan(tail);
+      expect(end).toBeGreaterThan(attack);
+    }
+  });
+
+  it('連続カーソル移動の音が重ならず、決定音と消音はすぐに反映される', async () => {
+    const sfx = await import('../../src/ui/sfx');
+    sfx.playSfx('move');
+    const first = envelopes.length;
+    expect(first).toBeGreaterThan(0);
+    sfx.playSfx('move');
+    expect(envelopes).toHaveLength(first);
+    sfx.playSfx('select');
+    expect(envelopes.length).toBeGreaterThan(first);
+    const selected = envelopes.length;
+    sfx.setSfxMuted(true);
+    sfx.playSfx('back');
+    sfx.setSfxMuted(false);
+    sfx.setSfxVolume(0);
+    sfx.playSfx('warp');
+    expect(envelopes).toHaveLength(selected);
+    sfx.setSfxVolume(0.5);
+    Reflect.set(sfx.getGameAudioContext()!, 'currentTime', 0.1);
+    sfx.playSfx('move');
+    expect(envelopes).toHaveLength(selected + first);
+  });
 
   it('早い操作では出力を作らず、許可待ちや着信中断後は次の操作で再開を試す', async () => {
     const sfx = await import('../../src/ui/sfx');

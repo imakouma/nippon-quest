@@ -1,3 +1,4 @@
+import { MenuIcon } from '../../../ui/MenuIcon';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RendererContext } from '../../contracts';
 import { t } from '../../../ui/i18n';
@@ -128,7 +129,7 @@ export function PictureWordView({ ctx, payload, pictureSrc, order, onDone }: Pic
             aria-label={t('question.speak')}
             onClick={() => ctx.speak(stripRuby(prompt, 'kana'))}
           >
-            🔊
+            <MenuIcon name="sound" size={24} />
           </button>
         </QuestionHeaderPortal>
       </div>

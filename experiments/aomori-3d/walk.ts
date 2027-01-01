@@ -1,5 +1,5 @@
 import { canTraverseElevation, interpolateElevation } from '../../src/core/world/terrainElevation';
-import { STEP_DURATION_MS } from '../../src/core/world/playerLocomotion';
+import { STEP_DURATION_MS, diagonalStep, stepDuration } from '../../src/core/world/playerLocomotion';
 
 import { height, level, start, walkable, type Point } from './field';
 export type { Point } from './field';
@@ -12,6 +12,7 @@ export const directions = {
   west: { x: -1, z: 0 },
 } as const;
 export type Direction = keyof typeof directions;
+type WalkInput = Direction | [number, number];
 const clockwise: Direction[] = ['north', 'east', 'south', 'west'];
 
 export function worldDirection(input: Direction, turns: number) {
@@ -66,6 +67,8 @@ export class Walk {
     private readonly elevation: (x: number, z: number) => number = height,
   ) {}
   facing: Direction = 'south';
+  heading = 0;
+  private duration = STEP_DURATION_MS;
   private destination: Point | undefined;
   private elapsed = 0;
   private steps = 0;
@@ -74,28 +77,45 @@ export class Walk {
     return !!this.destination;
   }
   get phase() {
-    return Math.PI * (this.steps + this.elapsed / STEP_DURATION_MS);
+    return Math.PI * (this.steps + this.elapsed / this.duration);
   }
 
-  begin(direction: Direction) {
+  begin(direction: WalkInput) {
     if (this.moving) return;
-    this.facing = direction;
-    const to = nextTile(this.tile, direction);
-    if (this.passable(this.tile, to)) this.destination = to;
+    const [dx, dz] =
+      typeof direction === 'string'
+        ? ([directions[direction].x, directions[direction].z] as const)
+        : direction;
+    this.heading = Math.atan2(dx, dz);
+    this.facing = dz ? (dz > 0 ? 'south' : 'north') : dx > 0 ? 'east' : 'west';
+    const { x, z } = this.tile;
+    if (dx && dz) {
+      const next = diagonalStep({ x, y: z }, dx, dz, (a, b) =>
+        this.passable({ x: a.x, z: a.y }, { x: b.x, z: b.y }) ? 'open' : 'wall',
+      );
+      if (!next) return;
+      this.destination = { x: next.x, z: next.y };
+      this.heading = Math.atan2(next.x - x, next.y - z);
+    } else {
+      const to = nextTile(this.tile, this.facing);
+      if (!this.passable(this.tile, to)) return;
+      this.destination = to;
+    }
+    this.duration = stepDuration(this.destination.x - x, this.destination.z - z);
   }
 
-  advance(delta: number, next?: () => Direction | undefined) {
+  advance(delta: number, next?: () => WalkInput | undefined) {
     if (!this.destination) {
       const input = next?.();
       if (input) this.begin(input);
       return;
     }
     this.elapsed += delta;
-    while (this.destination && this.elapsed >= STEP_DURATION_MS) {
+    while (this.destination && this.elapsed >= this.duration) {
       this.tile = this.destination;
       this.destination = undefined;
       this.steps++;
-      this.elapsed -= STEP_DURATION_MS;
+      this.elapsed -= this.duration;
       const input = next?.();
       if (input) this.begin(input);
       if (!this.destination) this.elapsed = 0;
@@ -105,7 +125,7 @@ export class Walk {
   position() {
     const from = this.tile;
     const to = this.destination ?? from;
-    const t = this.elapsed / STEP_DURATION_MS;
+    const t = this.elapsed / this.duration;
     return {
       x: from.x + (to.x - from.x) * t,
       z: from.z + (to.z - from.z) * t,

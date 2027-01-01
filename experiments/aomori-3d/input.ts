@@ -6,6 +6,11 @@ const stickAxes: Record<VirtualStickDirection, Direction> = {
   right: 'east',
   up: 'north',
   down: 'south',
+  // The standalone four-way camera demos keep the original vertical tie-break.
+  'up-left': 'north',
+  'up-right': 'north',
+  'down-left': 'south',
+  'down-right': 'south',
 };
 const keys: Record<string, Direction> = {
   ArrowUp: 'north',

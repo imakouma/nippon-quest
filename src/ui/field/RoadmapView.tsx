@@ -1,3 +1,4 @@
+import { MenuIcon } from '../MenuIcon';
 import { useState } from 'preact/hooks';
 import { availableRoadmapSubjects, ROADMAP_SUBJECT_ORDER } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
@@ -247,7 +248,7 @@ export function RoadmapView({
                 <RubyLabel text={recommendation.name} />
               </span>
               <span class="nq-roadmap-recommendation-arrow" aria-hidden="true">
-                ▶
+                <MenuIcon name="chevron" size={22} />
               </span>
             </button>
           )}

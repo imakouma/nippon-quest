@@ -22,6 +22,15 @@ describe('field companion trail', () => {
     expect(companionTrail(undefined, [4, 4], 'right', () => false).partner).toEqual([4, 4]);
   });
 
+  it('斜め歩きもワープ扱いせず、通常の仲間と同行者は主人公の足跡をたどる', () => {
+    for (const guest of [true, false]) {
+      const start = companionTrail(undefined, [4, 4], 'down', open, guest);
+      const next = companionTrail(start, [5, 5], 'down', open, guest);
+      expect(next.partner).toEqual([4, 4]);
+      expect(companionTrail(next, [4, 6], 'down', open, guest).partner).toEqual([5, 5]);
+    }
+  });
+
   it('places the partner behind the new hero position after a teleport', () => {
     const start = companionTrail(undefined, [4, 4], 'right', open);
     expect(companionTrail(start, [9, 9], 'up', open).partner).toEqual([9, 10]);

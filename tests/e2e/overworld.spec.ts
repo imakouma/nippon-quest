@@ -1122,9 +1122,53 @@ async function resumeForControls(page: Page) {
   await seedFirstSaveSlot(page, state);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
+    timeout: 30_000,
+  });
   await expect(page.locator('#aomori-field-3d')).toHaveAttribute('data-field-tile', '61,69');
   await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible();
 }
+
+test.describe('8方向のフィールド操作', () => {
+  test.use({ hasTouch: true, viewport: { width: 960, height: 540 } });
+
+  test('斜め移動は同時押しとスティックの短いタップで各1歩だけ進む', async ({ page }, info) => {
+    await resumeForControls(page);
+    const field = page.locator('#game-root canvas');
+    const model = page.locator('#aomori-field-3d');
+    await expect(field).toHaveAttribute('data-input-ready', 'true');
+    // Deliver both keys in the same frame, then release as soon as one step begins.
+    await page.evaluate(() => {
+      const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+        playerLocomotion: { phase: string };
+      };
+      const keys = (type: string) => {
+        for (const [key, keyCode] of [
+          ['ArrowDown', 40],
+          ['ArrowRight', 39],
+        ] as const) {
+          window.dispatchEvent(new KeyboardEvent(type, { key, code: key, keyCode, bubbles: true }));
+        }
+      };
+      const release = () => {
+        if (scene.playerLocomotion.phase !== 'stepping') return;
+        keys('keyup');
+        scene.events.off('postupdate', release);
+      };
+      scene.events.on('postupdate', release);
+      keys('keydown');
+    });
+    await expect(field).toHaveAttribute('data-player-tile', '62,70');
+    await expect(model).toHaveAttribute('data-field-tile', '62,70');
+    await page.screenshot({ path: info.outputPath('field-diagonal.png') });
+    const stick = page.locator('.nq-fhud .nq-virtual-stick');
+    await expect(stick).toBeVisible();
+    const box = (await stick.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width * 0.26, box.y + box.height * 0.26);
+    await expect(field).toHaveAttribute('data-player-tile', '61,69');
+    await expect(model).toHaveAttribute('data-field-tile', '61,69');
+  });
+});
 
 test('フィールドでは右ボタンを長押ししても移動せず、左ボタンで移動する', async ({ page }) => {
   await resumeForControls(page);

@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'preact/hooks';
-import type { Dir, HeroAppearance } from '../../rendering/characters';
+import type { HeroAppearance } from '../../rendering/characters';
+import type { WalkDirection } from '../../shared/walkDirection';
 import { show3dError } from '../require3d';
 
 export interface PracticeInput {
-  direction: { current: Dir | null };
-  stepDirection: { current: Dir | null };
+  direction: { current: WalkDirection | null };
+  stepDirection: { current: WalkDirection | null };
 }
 
 export function SettingsPracticeField({

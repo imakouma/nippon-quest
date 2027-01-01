@@ -42,6 +42,28 @@ it('stops typing and playing blips after revealing an odd-length line', async ()
   }
 });
 
+it('長い会話は表示速度を保ち、文字音だけを間引く', async () => {
+  vi.useFakeTimers();
+  vi.mocked(playSfx).mockClear();
+  const container = document.createElement('div');
+  const line = 'あいうえおかきくけこさしすせそたちつてと';
+  const Probe = () => {
+    const { segments, n } = useTypewriter(1, line);
+    return h(TypedText, { segments, n });
+  };
+  try {
+    await act(() => render(h(Probe, null), container));
+    await act(() => {
+      vi.advanceTimersByTime(TYPE_MS * line.length);
+    });
+    expect(container.textContent).toBe(line);
+    expect(playSfx).toHaveBeenCalledTimes(4);
+  } finally {
+    await act(() => render(null, container));
+    vi.useRealTimers();
+  }
+});
+
 it('shares parsed ruby across ticks and updates the line when the kanji level changes', async () => {
   vi.useFakeTimers();
   const display = vi.spyOn(ruby, 'displayRuby');
