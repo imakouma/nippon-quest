@@ -1,51 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
-import { setAssetCatalog } from '../../src/rendering/assetCatalog';
-import { MOTIF_SCENES, motifArtUrl, motifScene } from '../../src/rendering/motifArt';
+import { geometryOf } from './collectionMeshes';
+import { MOTIF_SCENES, motifScene } from '../../src/rendering/motifArt';
+import { motifModel } from '../../src/rendering/motifArt/discovery';
+import { crestModel } from '../../src/rendering/collection/crests';
 
-const SPECIALTY = new Set(['food', 'craft']);
-
-describe('名所の絵（えはがき）', () => {
-  it('以前のカタログにPNGが残っていても、現在の絵はがきを使う', () => {
-    setAssetCatalog({ files: ['motifs/aomori/nebuta.png'] });
-    try {
-      expect(motifArtUrl('aomori', { id: 'nebuta' })).toMatch(/^data:image\/svg\+xml/);
-    } finally {
-      setAssetCatalog({});
-    }
-  });
-
-  it('全場面を自己完結した拡縮可能な絵として描く', () => {
-    for (const id of Object.keys(MOTIF_SCENES)) {
-      const url = motifArtUrl('test', { id });
-      expect(url, id).toMatch(/^data:image\/svg\+xml/);
-      const svg = decodeURIComponent(url!);
-      expect(svg, id).toContain('viewBox="0 0 128 128"');
-      expect(svg, id).not.toMatch(/<image|NaN|undefined|Infinity/);
-      expect(svg, id).toContain('<path');
-    }
-    expect(motifArtUrl('aomori', { id: 'nebuta' })).not.toBe(motifArtUrl('aomori', { id: 'hirosaki-jo' }));
-  });
-
-  it('名所（特産品 いがい）は ぜんぶ 場面が きまっていて、その 場面が ある', async () => {
+describe('発見時の立体模型', () => {
+  it('本編の全名所に専用の立体模型を割り当て、特産品と未定義の場所は除外する', async () => {
     const c = await content();
-    const missing: string[] = [];
-    for (const a of c.areas.values())
-      for (const m of a.motifs) if (!SPECIALTY.has(m.kind) && !motifScene(m)) missing.push(`${a.id}.${m.id}`);
-    expect(missing, missing.join(', ')).toEqual([]);
-  });
-
-  it('発見時の全イラストで額縁を描き、参照する色・切り抜き領域を定義する', async () => {
-    const c = await content();
-    for (const area of c.areas.values()) {
+    const ids: string[] = [];
+    const shapes = new Map<string, string>();
+    for (const area of c.areas.values())
       for (const motif of area.motifs) {
-        if (SPECIALTY.has(motif.kind)) continue;
-        const svg = decodeURIComponent(motifArtUrl(area.id, motif)!);
-        expect(svg, motif.id).toContain('clip-path="url(#crop)"');
-        expect(svg, motif.id).toContain('stroke="#ffe7ab"');
-        for (const id of new Set(Array.from(svg.matchAll(/url\(#([^)]+)\)/g), (m) => m[1])))
-          expect(svg, motif.id).toContain(`id="${id}"`);
+        if (['food', 'craft'].includes(motif.kind)) {
+          expect(motifScene(motif), motif.id).toBeNull();
+          continue;
+        }
+        ids.push(motif.id);
+        expect(motifScene(motif), motif.id).toBeTruthy();
+        const mesh = geometryOf(motifModel(motif.id), motif.id);
+        expect(shapes.get(mesh), motif.id).toBeUndefined();
+        shapes.set(mesh, motif.id);
       }
-    }
+    expect(ids).toHaveLength(296);
+    expect(Object.keys(MOTIF_SCENES).sort()).toEqual(ids.sort());
+    expect(motifModel('missing')).toBeUndefined();
+  }, 30000);
+  it('47都道府県のお宝紋章を、異なる立体装飾で造形する', async () => {
+    const c = await content();
+    const crests = new Set([...c.areas.keys()].map((id) => geometryOf(crestModel(id), id, false)));
+    expect(crests.size).toBe(47);
+    expect(crestModel('missing')).toBeUndefined();
   });
 });

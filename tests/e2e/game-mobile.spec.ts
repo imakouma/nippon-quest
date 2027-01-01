@@ -1407,9 +1407,9 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   const start = page.getByRole('button', { name: 'はじめる' });
   await start.tap();
   const opening = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-  const art = opening.locator('.nq-cutscene-illustration');
+  const art = opening.locator('.nq-cutscene-stage');
   await expect(art).toBeVisible({ timeout: 30_000 });
-  await expect.poll(() => art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(art).toHaveAttribute('data-rendered', 'true');
   await opening.getByRole('button', { name: 'オート ON' }).tap();
   await opening.getByRole('button', { name: 'つぎの せりふへ' }).tap();
   await page.screenshot({ path: info.outputPath('aomori-opening-landscape.png') });
@@ -1581,12 +1581,12 @@ test('青森のねぶた広場で最後の祭りを見届ける', async ({ page 
   await expect(canvas).toHaveAttribute('data-player-tile', '25,32');
   await page.locator('.nq-context-action').tap({ timeout: 15_000 });
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
-  const illustration = dialogue.locator('.nq-dlg-illustration');
+  const illustration = dialogue.locator('.nq-dlg-stage');
   await expect(illustration).toBeVisible();
   if ((await dialogue.locator('.nq-dlg-text').getAttribute('aria-live')) === 'off') await dialogue.tap();
   await expect(dialogue).toContainText(/たいこがなったら/);
-  await expect(illustration).toHaveAttribute('src', /184-kodamaru\.webp$/);
-  await illustration.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(illustration).toHaveAttribute('data-shot', 'aomori/184/iwate-kodamaru');
+  await expect(illustration).toHaveAttribute('data-rendered', 'true');
   const art = (await illustration.boundingBox())!;
   const speaker = (await dialogue.locator('.nq-dlg-name').boundingBox())!;
   const speech = (await dialogue.locator('.nq-dlg-box').boundingBox())!;
@@ -1595,14 +1595,14 @@ test('青森のねぶた広場で最後の祭りを見届ける', async ({ page 
   await page.screenshot({ path: info.outputPath('aomori-nebuta-ending-landscape.png') });
   const scenes = new Set<string>();
   for (let step = 0; step < 40 && (await dialogue.isVisible()); step++) {
-    if (await illustration.isVisible()) scenes.add((await illustration.getAttribute('src')) ?? '');
+    if (await illustration.isVisible()) scenes.add((await illustration.getAttribute('data-shot')) ?? '');
     await dialogue.tap();
   }
   await expect(dialogue).toBeHidden();
-  expect([...scenes].map((src) => src.split('/').at(-1))).toEqual([
-    '184-kodamaru.webp',
-    '89-kodamaru.webp',
-    '90-kodamaru.webp',
+  expect([...scenes]).toEqual([
+    'aomori/184/iwate-kodamaru',
+    'aomori/89/iwate-kodamaru',
+    'aomori/90/iwate-kodamaru',
   ]);
 });
 

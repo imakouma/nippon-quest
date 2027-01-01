@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from './i18n';
 import { createSpeaker } from './overlay';
+import type { HeroAppearance } from '../rendering/characters';
+import { StoryStage } from './cutscene/StoryStage';
 import { MichiruPortrait } from './MichiruPortrait';
 import { MenuIcon } from './MenuIcon';
 import { RubyLabel } from './RubyLabel';
@@ -15,12 +17,14 @@ import { useModalFocus } from './useModalFocus';
 
 export interface DialogueLine {
   speaker?: string;
-  illustration?: string;
+  shot?: string;
   text: string;
 }
 
 export interface DialogueProps {
   lines: DialogueLine[];
+  appearance?: HeroAppearance;
+  heroName?: string;
   /** 最後の行で出す選択肢（例：はい／いいえ）。onComplete に選んだ番号が返る */
   choices?: string[];
   /** 選択肢なしで読み終えたら -1 */
@@ -29,7 +33,7 @@ export interface DialogueProps {
 
 const speak = createSpeaker();
 
-export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
+export function DialogueOverlay({ lines, choices, onComplete, appearance, heroName }: DialogueProps) {
   const [index, setIndex] = useState(0);
   const [cursor, setCursor] = useState(0);
   const activeChoice = useRef(0);
@@ -134,21 +138,25 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
       tabindex={-1}
       onClick={advance}
     >
-      {line.illustration && (
+      {line.shot && (
         <div class="nq-dlg-art">
-          <img
-            key={line.illustration}
-            class="nq-dlg-illustration"
-            src={line.illustration}
-            alt=""
-            draggable={false}
-            onError={(event) => {
-              event.currentTarget.hidden = true;
-            }}
+          <StoryStage
+            className="nq-dlg-stage"
+            appearance={appearance}
+            shot={line.shot}
+            cue={
+              line.speaker === t('field.prologueFairy')
+                ? 'fairy'
+                : line.speaker && line.speaker === heroName
+                  ? 'hero'
+                  : 'both'
+            }
           />
         </div>
       )}
-      {line.speaker === t('field.prologueFairy') && <MichiruPortrait className="nq-dlg-speaking-portrait" />}
+      {!line.shot && line.speaker === t('field.prologueFairy') && (
+        <MichiruPortrait className="nq-dlg-speaking-portrait" />
+      )}
       {asking && choices && (
         <div
           class="nq-win nq-dlg-choices"

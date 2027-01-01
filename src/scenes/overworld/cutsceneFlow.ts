@@ -12,7 +12,6 @@ import { knowledgeLossPrelude, prologuePreludeLines } from './storyScenes';
 interface PresentCutsceneOptions {
   root: HTMLElement;
   lines: DialogueLine[];
-  illustrations?: readonly string[];
   kind: CutsceneKind;
   completionLabel?: string;
   game: GameState;
@@ -72,8 +71,7 @@ export async function askOpeningHeroName(
   const prelude = isAomoriFirstWildPending(game) ? knowledgeLossPrelude() : [];
   await presentCutscene({
     root,
-    lines: [...prelude.map(({ speaker, text }) => ({ speaker, text })), ...prologuePreludeLines()],
-    illustrations: prelude.map(({ image }) => image),
+    lines: [...prelude, ...prologuePreludeLines()],
     kind: 'opening',
     game,
     fairyName: t('field.prologueFairy'),

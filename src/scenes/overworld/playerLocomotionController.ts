@@ -32,7 +32,7 @@ export class PlayerLocomotionController {
     private readonly tileSize: number,
     facing: Dir,
     tile: TilePoint,
-    private textureKey: string,
+    private readonly textureKey: string,
     private readonly elevationAtTile: (x: number, y: number) => number = () => 0,
   ) {
     this.state = createLocomotionState(facing);
@@ -79,11 +79,6 @@ export class PlayerLocomotionController {
       }
     }
     return this.apply(result);
-  }
-
-  setTexture(textureKey: string): void {
-    this.textureKey = textureKey;
-    this.present();
   }
 
   present(): void {
