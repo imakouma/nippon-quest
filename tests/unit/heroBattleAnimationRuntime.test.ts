@@ -7,7 +7,7 @@ import {
 } from '../../src/scenes/battle/heroAnimation';
 
 describe('主人公のバトルアニメーション再生', () => {
-  it('見た目別テクスチャに全状態を登録し、待機を開始する', () => {
+  it('共通のポーズテクスチャに全状態を登録し、待機を開始する', () => {
     const created: Record<string, unknown>[] = [];
     const keys = new Set<string>();
     const sprite = {

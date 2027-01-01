@@ -339,7 +339,7 @@ export class BattleScene extends Phaser.Scene {
       .setData('targetBodyHeight', targetBodyHeight)
       .setData('visibleBodyBounds', bodyBounds);
 
-    const hk = prepareHeroBattleTexture(this.textures, this.gs.player);
+    const hk = prepareHeroBattleTexture(this.textures);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
@@ -456,23 +456,12 @@ export class BattleScene extends Phaser.Scene {
 
   /** 教科ゲージ：低学年は3教科、高学年は増えた教科も表示する。 */
   private gaugeViews(): SubjectGaugeView[] {
-    return buildGaugeViews(
-      this.state,
-      this.deps,
-      this.content,
-      this.hud.get().gauges,
-      this.gs.learning.grade,
-    );
+    return buildGaugeViews(this.state, this.deps, this.content, this.gs.learning.grade);
   }
 
-  /** 演出に あわせて 教科ゲージの 1 本を 書きかえる（gain = 「+n」を 出す） */
-  private patchGauge(subject: string, value: number, gain?: number): void {
+  private patchGauge(subject: string, value: number): void {
     this.hud.set((s) => ({
-      gauges: s.gauges.map((g) =>
-        g.subject === subject
-          ? { ...g, value, gain: gain ? { id: this.hudFlow.nextGainId(), amount: gain } : g.gain }
-          : g,
-      ),
+      gauges: s.gauges.map((g) => (g.subject === subject ? { ...g, value } : g)),
     }));
   }
 
@@ -481,8 +470,7 @@ export class BattleScene extends Phaser.Scene {
     const c = s.player.comboCount;
     this.hud.set({
       enemy: this.enemyView(),
-      turn: s.outcome === 'ongoing' ? s.turn : null,
-      allies: buildAllyViews(s, this.gs, this.content),
+      allies: buildAllyViews(s),
       gauges: this.gaugeViews(),
       combo: { count: c, percent: Math.round((comboBonus(c, this.content.settings) - 1) * 100) },
     });
@@ -592,7 +580,7 @@ export class BattleScene extends Phaser.Scene {
     }
     this.phase = 'over';
     this.setStep(false);
-    this.hud.set({ turn: null, menu: 'none', actorId: null });
+    this.hud.set({ menu: 'none' });
     await this.finish();
   }
 
@@ -687,7 +675,7 @@ export class BattleScene extends Phaser.Scene {
   private async waitTurn(): Promise<void> {
     if (this.busy || this.presentation.activeTaskCount > 0 || this.phase !== 'command') return;
     this.busy = true;
-    this.hud.set({ menu: 'none', actorId: null });
+    this.hud.set({ menu: 'none' });
     try {
       await this.executeCommand({ kind: 'wait' });
     } catch (e) {
@@ -703,11 +691,10 @@ export class BattleScene extends Phaser.Scene {
   private refreshPrompt(): void {
     const s = this.state;
     if (s.outcome !== 'ongoing' || this.phase !== 'command' || this.busy) return;
-    const hero = s.ally.hero;
     const ready = isHeroReady(s) && this.presentation.activeTaskCount === 0;
     const commands = this.commandOptions();
     this.setStep(ready);
-    this.hud.set({ actorId: ready ? hero.id : null, commands });
+    this.hud.set({ commands });
     if (this.presentation.activeTaskCount > 0) return;
     const text = ready ? battleCommandPrompt(s, commands, this.content, this.enemyDef) : null;
     const cur = this.hud.get().message;
@@ -779,7 +766,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async execute(intent: Intent): Promise<void> {
     // 「◯◯は どうする？」を消してから行動に移る
-    this.hud.set({ menu: 'none', message: null, actorId: null });
+    this.hud.set({ menu: 'none', message: null });
     this.setStep(false);
     await this.wait(130);
     let cmd: Command;
@@ -1025,8 +1012,7 @@ export class BattleScene extends Phaser.Scene {
         currentEnemy: () => this.hud.get().enemy,
         patchEnemy: (patch) => this.patchEnemy(patch),
         patchAllyHp: (id, delta) => this.patchAllyHp(id, delta),
-        patchGauge: (subject, value, gain) => this.patchGauge(subject, value, gain),
-        setTurn: (turn) => this.hud.set({ turn }),
+        patchGauge: (subject, value) => this.patchGauge(subject, value),
         showCombo: (count, powerPercent) =>
           this.showBanner(
             'combo',
@@ -1036,7 +1022,7 @@ export class BattleScene extends Phaser.Scene {
             800,
           ),
         swapPartner: (id, hp) =>
-          this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, this.deps, id, hp) })),
+          this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, id, hp) })),
       },
       audio: {
         play: (name) => playSfx(name),
@@ -1262,7 +1248,7 @@ export class BattleScene extends Phaser.Scene {
     this.phase = 'over';
     this.busy = true;
     this.abort?.abort();
-    this.hud.set({ result: null, message: null, menu: 'none', question: null, turn: null });
+    this.hud.set({ result: null, message: null, menu: 'none', question: null });
     try {
       const settled = this.syncGame().battle.active;
       const result = settled?.phase.kind === 'settled' ? settled.phase.result : null;
@@ -1436,7 +1422,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async leave(outcome: BattleEndPayload['outcome'], goldLost: number): Promise<void> {
-    this.hud.set({ result: null, message: null, menu: 'none', question: null, turn: null });
+    this.hud.set({ result: null, message: null, menu: 'none', question: null });
     await this.wait(300);
     this.scene.stop();
     this.game.events.emit('battle:end', {

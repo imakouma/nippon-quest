@@ -13,7 +13,7 @@ for (const viewport of [
   { width: 960, height: 540 },
   { width: 844, height: 390 },
 ]) {
-  test(`主人公は全バトル状態でドット絵を切り替える ${viewport.width}`, async ({ page }, testInfo) => {
+  test(`主人公は全バトル状態で3D用のポーズを切り替える ${viewport.width}`, async ({ page }, testInfo) => {
     test.setTimeout(90_000);
     await page.setViewportSize(viewport);
     const errors: string[] = [];
