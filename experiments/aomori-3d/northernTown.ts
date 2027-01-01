@@ -4,6 +4,7 @@ import { createCottage } from './cottage';
 import { sendaiShopfront } from './sendaiShopfronts';
 import { akitaShopfront } from './akitaShopfronts';
 import { yamagataShopfront } from './yamagataShopfronts';
+import { fukushimaShopfront } from './fukushimaShopfronts';
 import { moriokaShopfront } from './moriokaShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
@@ -12,6 +13,11 @@ import { northernGround, isCity, type NorthTown } from './northernTownGround';
 import { prepareNorthernTownScenery } from './northernTownScenery';
 import { finishBuild } from './finishBuild';
 
+const shopfronts: Partial<Record<NorthTown, typeof akitaShopfront>> = {
+  akita: akitaShopfront,
+  yamagata: yamagataShopfront,
+  fukushima: fukushimaShopfront,
+};
 const accents: Record<string, number> = { shop: 0xd75238, inn: 0x385a8c, smith: 0x343c4b, barber: 0x258d8b };
 // Glass, brick, white stucco and brushed steel follow the four tower tile sheets.
 const profiles: Record<number, readonly [number, number, number]> = {
@@ -145,7 +151,7 @@ function* prepareNorthernBuildings(scene: Scenery, id: NorthTown) {
   const bg = map.layers.find((l) => l.name === 'background')!.data!;
   const shops = townPlan(id).homes;
   const city = isCity(id);
-  const shopfront = id === 'akita' ? akitaShopfront : id === 'yamagata' ? yamagataShopfront : undefined;
+  const shopfront = shopfronts[id];
   const models = new Map<number, Scenery>();
   for (const house of shops) {
     yield;

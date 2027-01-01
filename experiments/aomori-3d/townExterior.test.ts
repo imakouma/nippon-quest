@@ -54,12 +54,12 @@ test.each(towns)('%s の全戸と広場、街路、農地に原図の立体が�
     else if (d || tile === 95 || tile === 112 || tile === 183) expect(levels[i], tag).toBeGreaterThan(0.06);
   }
   const centre = new Box3().setFromCenterAndSize(
-    id === 'miyagi' ? new Vector3(30.5, 0.5, 14) : new Vector3(25.5, 0.5, 13),
+    isCity(id) ? new Vector3(30.5, 0.5, 14) : new Vector3(25.5, 0.5, 13),
     new Vector3(1.9, 0.9, 2.9),
   );
   expect(world.intersects([centre]) || fixtures.intersects([centre])).toBe(true);
-  if (id === 'miyagi') {
-    // The old castle stood across all three lanes of the road through the square.
+  if (isCity(id)) {
+    // Landmarks must not obstruct any of the three lanes through the square.
     const avenue = new Box3(new Vector3(24.65, 0.05, 10.6), new Vector3(27.35, 1.6, 16.4));
     expect(world.intersects([avenue]) || fixtures.intersects([avenue])).toBe(false);
   }

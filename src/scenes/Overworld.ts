@@ -1853,6 +1853,7 @@ export class OverworldScene extends Phaser.Scene {
       indexOf: (x, y) => this.idx(x, y),
       isBlocked: (x, y) => this.isBlocked(x, y),
       isTransition: (index) => this.transitions.has(index),
+      terrainAt: (x, y) => this.map.getTileAt(x, y, true, 'background')?.index,
       randomInt: (min, max) => this.rng.int(min, max),
       frame: walkFrame,
       tweens: this.tweens,

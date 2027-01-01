@@ -65,13 +65,8 @@ import { orientLandBorderLinks } from './maps/landBorderDirections.js';
 import { paintGeneratedPrefectureBorders } from './maps/prefectureBoundary.js';
 import { syncInterPrefectureMapFile } from './maps/syncInterPrefectureMap.js';
 import { terrainLayers } from './maps/terrainLayers.js';
-import {
-  placeMoriokaTorii,
-  placeTownStreetDecor,
-  townStreetLayout,
-  townVillagers,
-  widenStoneStreets,
-} from './maps/townStreets.js';
+import { placeTownStreetDecor, townVillagers, widenStoneStreets } from './maps/townStreets.js';
+import { placeTownPlaza } from './maps/townPlaza.js';
 import { cityResidents } from './maps/cityResidents.js';
 import { mapGenerationOptions } from './maps/generationOptions.js';
 import { createRng } from '../src/core/rng.js';
@@ -123,6 +118,8 @@ interface Prop {
   type: 'string' | 'int' | 'bool';
   value: string | number | boolean;
 }
+
+type TownStoryPoint = { id: number; type: 'event'; name: string; x: number; y: number; point: true };
 
 interface MapObject {
   id: number;
@@ -215,7 +212,7 @@ function tiledMap(
   height: number,
   bg: number[],
   col: number[],
-  objects: MapObject[],
+  objects: (MapObject | TownStoryPoint)[],
   collisionVisible = true,
   decor?: number[],
   properties?: Prop[],
@@ -1878,9 +1875,9 @@ class Room {
   open = (x: number, y: number) =>
     this.inside(x, y) && !this.block[this.i(x, y)] && !this.decor[this.i(x, y)];
 
-  toMap(): object {
+  toMap(events: TownStoryPoint[] = []): object {
     const col = this.block.map((b) => (b ? BLOCK : 0));
-    return tiledMap(ROOM_W, ROOM_H, this.bg, col, toObjects(this.objects), false, this.decor);
+    return tiledMap(ROOM_W, ROOM_H, this.bg, col, [...toObjects(this.objects), ...events], false, this.decor);
   }
 }
 
@@ -1893,9 +1890,8 @@ class Room {
  */
 function townMap(prefId: string): object {
   const rng = createRng(`town:${prefId}`);
-  const sendai = prefId === 'miyagi';
-  const streets = townStreetLayout(prefId);
-  const { morioka, yamagata, akitaOrYamagata, wideStreets } = streets;
+  const morioka = prefId === 'iwate';
+  const appleTown = prefId === 'aomori';
   const theme = TOWN_THEMES[prefId] ?? DEFAULT_TOWN;
   const treeTile = TREE_TILES[theme.tree];
   const lampTile = LAMP_TILES[theme.lamp];
@@ -1924,72 +1920,9 @@ function townMap(prefId: string): object {
     for (let y = y0; y < y0 + h; y++)
       for (let x = x0; x < x0 + w; x++) room.ground(x, y, rng.chance(0.15) ? T.stone2 : T.stone);
   };
-  const fill = (x0: number, y0: number, w: number, h: number, tile: number) => {
-    for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) room.put(x, y, tile);
-  };
   /** 2×2 など 大きな絵（first から 行ごとの 番号） */
   const big = (x0: number, y0: number, w: number, h: number, first: number) => {
     for (let k = 0; k < w * h; k++) room.put(x0 + (k % w), y0 + Math.floor(k / w), first + k);
-  };
-  /** 広場の まん中：その県の 名所（お城・五重塔・神社・温泉・灯台・タワー・時計台・山車・恐竜）か ふんすい */
-  const plazaArt = () => {
-    switch (theme.plaza) {
-      case 'castle':
-      case 'redCastle': {
-        const red = theme.plaza === 'redCastle';
-        const roofTile = red ? T.roofRyukyu : T.castleRoof;
-        // 仙台の城は駅前広場の東半分。中央の大通りから正面を見渡せる。
-        const x = sendai ? 30 : 25;
-        const y = sendai ? 11 : 10;
-        fill(x, y, 2, 1, roofTile);
-        fill(x - 1, y + 1, 4, 1, roofTile);
-        fill(x - 1, y + 2, 4, 1, red ? T.redWall : T.castleWall);
-        fill(x - 2, y + 3, 6, 1, roofTile);
-        fill(x - 2, y + 4, 6, 1, red ? T.redWall : T.castleBase);
-        break;
-      }
-      case 'pagoda':
-        big(25, yamagata ? 11 : 10, 2, 5, T.pagoda);
-        room.put(23, 14, T.stoneLantern);
-        room.put(28, 14, T.stoneLantern);
-        break;
-      case 'shrine': {
-        const y = morioka ? 11 : 10;
-        fill(24, y, 4, 2, T.roofKawara);
-        fill(24, y + 2, 4, 1, T.shrineWall);
-        if (morioka) placeMoriokaTorii(room);
-        else big(25, 13, 2, 2, T.torii);
-        break;
-      }
-      case 'onsen':
-        for (let y = 12; y <= 14; y++) for (let x = 24; x <= 27; x++) room.solid(x, y, T.onsen);
-        for (const [x, y] of [
-          [24, 12],
-          [27, 13],
-          [25, 14],
-        ] as const)
-          room.put(x, y, T.steam);
-        room.put(23, 12, T.stoneLantern);
-        room.put(28, 12, T.stoneLantern);
-        break;
-      case 'lighthouse':
-        [T.lighthouseTop, T.lighthouseMid, T.lighthouseBase].forEach((tile, k) => room.put(25, 12 + k, tile));
-        break;
-      case 'tower':
-        big(25, 10, 2, 5, T.tower);
-        break;
-      case 'clock':
-        big(25, 12, 2, 3, T.clock);
-        break;
-      case 'float':
-        big(25, 13, 2, 2, T.float);
-        break;
-      case 'dino':
-        big(25, 13, 2, 2, T.dino);
-        break;
-      default:
-        big(25, 13, 2, 2, T.fountain);
-    }
   };
 
   // ───── 都会の 町（大きな 都市の 県。scripts/data/towns.ts の style: 'city'） ─────
@@ -2006,8 +1939,8 @@ function townMap(prefId: string): object {
     const neonOf: Record<CitySign, number> = { red: T.neonRed, blue: T.neonBlue, green: T.neonGreen };
     const towers = (look?.buildings ?? ['glass', 'white']).map((k) => towerOf[k]);
     const neon = neonOf[look?.sign ?? 'blue'];
-    const streetWidth = sendai ? 3 : 2;
-    const markedLane = sendai ? 1 : 0;
+    const streetWidth = 3;
+    const markedLane = 1;
     const aveX = [6, 16, 25, 34, 44];
     const aveY = [8, 18, 30, 36];
     const inPlaza = (x: number, y: number) => x >= 18 && x <= 33 && y >= 10 && y <= 17;
@@ -2021,7 +1954,6 @@ function townMap(prefId: string): object {
       for (let x = 0; x < ROOM_W; x++) room.ground(x, y, rng.chance(0.06) ? T.manhole : T.sidewalk);
     for (const x of aveX)
       for (let y = 4; y <= 37; y++) {
-        if (!sendai && inPlaza(x, y)) continue;
         for (let lane = 0; lane < streetWidth; lane++)
           road(x + lane, y, lane === markedLane ? T.roadLineV : T.road);
       }
@@ -2041,8 +1973,7 @@ function townMap(prefId: string): object {
         const cx = x - 2;
         if (cx >= 2) for (let lane = 0; lane < streetWidth; lane++) road(cx, y + lane, T.crossH);
         const cy = y + 3;
-        if (cy <= 37 && (sendai || !inPlaza(x, cy)))
-          for (let lane = 0; lane < streetWidth; lane++) road(x + lane, cy, T.crossV);
+        if (cy <= 37) for (let lane = 0; lane < streetWidth; lane++) road(x + lane, cy, T.crossV);
       }
     // 駅前の 広場（石だたみ）と、まん中の 名所
     for (let y = 10; y <= 17; y++)
@@ -2050,7 +1981,7 @@ function townMap(prefId: string): object {
         const tile = rng.chance(0.18) ? T.pavement2 : T.pavement;
         if (!roads.has(room.i(x, y))) room.ground(x, y, tile);
       }
-    plazaArt();
+    placeTownPlaza(room, theme, morioka, T, big);
     // 北は 駅：線路（通れない）・ホーム・駅の 建物・電車
     for (let x = 0; x < ROOM_W; x++) {
       room.solid(x, 0, T.cityWall);
@@ -2065,7 +1996,7 @@ function townMap(prefId: string): object {
       for (const x of [0, 1, ROOM_W - 2, ROOM_W - 1]) room.solid(x, y, y % 5 === 0 ? T.cityTop : T.cityWall);
     for (let x = 0; x < ROOM_W; x++)
       if (x < 25 || x >= 25 + streetWidth) {
-        if (!sendai || !roads.has(room.i(x, ROOM_H - 2))) room.solid(x, ROOM_H - 2, T.cityTop);
+        if (!roads.has(room.i(x, ROOM_H - 2))) room.solid(x, ROOM_H - 2, T.cityTop);
         room.solid(x, ROOM_H - 1, T.cityWall);
       }
     /** 都会の お店：いちばん上が ビルの 屋上、下が まどの かべ、1 階は ガラスの かべと とびら */
@@ -2096,14 +2027,13 @@ function townMap(prefId: string): object {
       [9, 32, 35],
       [37, 32, 35],
     ];
-    const boardY = sendai ? 16 : 12;
-    const approaches = new Set<number>();
-    if (sendai) approaches.add(room.i(31, boardY + 1));
-    // 仙台の床屋は初回公開後の追加。先に置いた住人・出口の Tiled ID を維持する。
+    const boardY = 16;
+    const approaches = new Set([room.i(31, boardY + 1)]);
+    // 床屋は初回公開後の追加。先に置いた住人・出口の Tiled ID を維持する。
     let addedBarber: ObjDef | undefined;
     citySlots.forEach(([sx, y0, y1], k) => {
       const [fx, fy] = cityShop(sx, y0 + 1, 4, y1 - y0 - 1);
-      if (sendai) approaches.add(room.i(fx, fy));
+      approaches.add(room.i(fx, fy));
       const role = shops[k];
       if (!role) return;
       const shopkeeper: ObjDef = {
@@ -2112,7 +2042,7 @@ function townMap(prefId: string): object {
         at: [fx, fy],
         properties: [str('role', role), int('signX', fx + 1), int('signY', fy - 2)],
       };
-      if (sendai && role === 'barber') addedBarber = shopkeeper;
+      if (role === 'barber') addedBarber = shopkeeper;
       else room.objects.push(shopkeeper);
     });
     // 区画の 中に 高い ビル（2 マスはば。屋上・かべ・1 階）。ところどころ 小さな 公園と 駐車場
@@ -2199,17 +2129,17 @@ function townMap(prefId: string): object {
         deco(x - 1, y, street[step++ % street.length]!);
         deco(x + streetWidth, y, street[step++ % street.length]!);
       }
-    // 交差点の 信号・歩道橋・地下鉄の 入口
+    // 交差点の 信号・地下鉄の 入口
     for (const x of aveX)
       for (const y of aveY) {
         deco(x - 1, y - 1, T.signal);
         deco(x + streetWidth, y + streetWidth, T.signal);
       }
-    for (const x of [24, 25 + streetWidth]) deco(x, 7, sendai ? T.signal : T.overpass);
-    for (const x of [20, sendai ? 32 : 31]) deco(x, 17, T.subway);
+    for (const x of [24, 25 + streetWidth]) deco(x, 7, T.signal);
+    for (const x of [20, 32]) deco(x, 17, T.subway);
     // 駅前の 広場の まわり：花だん・ベンチ・屋台・街灯・けいじばん・電光の 看板
     const plazaProp = (x: number, y: number, tile: number) => {
-      if (!sendai || (!roads.has(room.i(x, y)) && room.open(x, y))) room.put(x, y, tile);
+      if (!roads.has(room.i(x, y)) && room.open(x, y)) room.put(x, y, tile);
     };
     for (const [x, y] of [
       [19, 11],
@@ -2234,18 +2164,15 @@ function townMap(prefId: string): object {
     plazaProp(18, 13, neon);
     plazaProp(33, 13, neon);
     plazaProp(32, boardY, T.board);
-    for (const resident of cityResidents(npcs, sendai, boardY)) {
-      const properties = [str('role', resident.role)];
-      if (resident.persistState) properties.push(bool('persistState', true));
-      room.objects.push({ name: resident.name, type: 'npc', at: resident.at, properties });
-    }
+    for (const { name, at, role } of cityResidents(npcs, prefId, boardY))
+      room.objects.push({ name, type: 'npc', at, properties: [str('role', role)] });
     room.objects.push(
       { name: 'spawn', type: 'spawn', at: [25, 35] },
       { name: 'from_field', type: 'spawn', at: [25, 35] },
       {
         name: 'to_field',
         type: 'transition',
-        at: [25, sendai ? ROOM_H - 1 : ROOM_H - 2],
+        at: [25, ROOM_H - 1],
         w: streetWidth,
         properties: warp(`${prefId}-field`, 'from_town'),
       },
@@ -2291,13 +2218,13 @@ function townMap(prefId: string): object {
   }
   // 道：南北の大通り、東西の 2 本、北と南の 小道。広場
   pave(25, 18, 2, ROOM_H - 18);
-  pave(2, akitaOrYamagata ? 19 : 18, ROOM_W - 4, 2);
+  pave(2, 19, ROOM_W - 4, 2);
   pave(2, 30, ROOM_W - 4, 2);
   pave(2, 8, ROOM_W - 4, 2);
   pave(2, 36, ROOM_W - 4, 2);
   pave(19, 10, 14, 8);
   // 広場の まん中：その県の 名所（お城・五重塔・神社・温泉・灯台・タワー・時計台・山車・恐竜）か ふんすい
-  plazaArt();
+  placeTownPlaza(room, theme, morioka, T, big);
   // 広場の まわり：花だん・ベンチ・やたい・街灯・けいじばん
   for (const [x, y] of [
     [21, 11],
@@ -2311,8 +2238,8 @@ function townMap(prefId: string): object {
   room.put(20, 14, T.stall);
   room.put(31, 14, T.stall);
   for (const [x, y] of [
-    [19, wideStreets ? 11 : 10],
-    [32, wideStreets ? 11 : 10],
+    [19, 11],
+    [32, 11],
     [19, 17],
     [32, 17],
   ] as const)
@@ -2340,8 +2267,8 @@ function townMap(prefId: string): object {
   const shops = roles.filter((r) => r in SHOP_ROOF);
   /** お店の 屋根：町の 屋根に その色が あれば その色、無ければ 町の 屋根から（お店は かべの 看板で わかる） */
   const shopRoof = (role: string) => {
-    // 秋田と山形の床屋は後から民家を改装したので、屋根の抽選順と元の住人・出口のIDを保つ。
-    if (akitaOrYamagata && role === 'barber') return rng.pick(roofs);
+    // 床屋と交換所は既存の民家を改装した。元の屋根の抽選順を保つ。
+    if (role === 'review-exchange' || (!morioka && role === 'barber')) return rng.pick(roofs);
     if (morioka && role === 'smith') return T.roofKawara;
     const c = SHOP_ROOF[role]!;
     if (morioka) return c;
@@ -2357,9 +2284,12 @@ function townMap(prefId: string): object {
     [4, 25],
     [42, 25],
   ];
-  let addedBarber: ObjDef | undefined;
-  slots.forEach(([bx, by], k) => {
+  // 既存の住民と出口の Tiled ID を変えず、追加された施設は末尾に置く。
+  const addedShops: ObjDef[] = [];
+  if (appleTown) shops.push('review-exchange');
+  slots.forEach(([bx, y], k) => {
     const role = shops[k];
+    const by = appleTown && role && y === 25 ? 24 : y;
     const [fx, fy] = building(bx, by, 6, 5, role ? shopRoof(role) : rng.pick(roofs));
     if (!role) return;
     // 沖縄：お店の 入口の 両がわに シーサー
@@ -2368,42 +2298,55 @@ function townMap(prefId: string): object {
       room.put(fx + 2, fy, T.shisa);
     }
     const shopkeeper: ObjDef = {
-      name: npcs.find((n) => n.role === role)?.id ?? `npc_${role}`,
+      name:
+        role === 'review-exchange'
+          ? 'npc-review-exchange'
+          : (npcs.find((n) => n.role === role)?.id ?? `npc_${role}`),
       type: 'npc',
       at: [fx, fy],
-      properties: [str('role', role), int('signX', fx + 1), int('signY', fy - 2)],
+      properties: [
+        str('role', role),
+        ...(role === 'review-exchange' ? [bool('wander', false)] : []),
+        int('signX', fx + 1),
+        int('signY', fy - 2),
+      ],
     };
-    if (akitaOrYamagata && role === 'barber') addedBarber = shopkeeper;
+    if (role === 'barber' || role === 'review-exchange') addedShops.push(shopkeeper);
     else room.objects.push(shopkeeper);
     if (role === 'smith') {
       room.put(bx - 1, by + 4, T.barrel);
       room.put(bx + 6, by + 4, T.crate);
     }
   });
-  // 北の小道・南の小道ぞいの 家（5×4）と、家の うらの さく
+  // 北の小道・南の小道ぞいの 家（北は5×4、南は5×3）と、家の うらの さく
   for (const bx of [4, 11, 18, 28, 35, 42]) building(bx, 4, 5, 4, rng.pick(roofs));
-  for (const bx of [4, 11, 35, 42]) building(bx, 32, 5, 4, rng.pick(roofs));
+  for (const bx of [4, 11, 35, 42]) building(bx, 33, 5, 3, rng.pick(roofs));
   for (let x = 3; x < ROOM_W - 3; x++) room.put(x, 3, T.fence);
   // 南の 畑（特産品。実のなる木は 1 マスおき、田んぼ・茶畑・花畑などは しきつめる）
   theme.fields.forEach((kind, i) => {
     const { tile, tree } = FIELD_TILES[kind];
     const x0 = i === 0 ? 17 : 28;
-    for (let y = yamagata ? 33 : 32; y <= 35; y += tree ? 2 : 1)
+    for (let y = 33; y <= 35; y += tree ? 2 : 1)
       for (let x = x0; x <= x0 + 6; x += tree ? 2 : 1) room.put(x, y, tile);
   });
   // 大通りの あいだの 草原：町の木と 畑の 実のなる木・井戸・街灯
+  const shopApproach = (x: number, y: number) =>
+    prefId === 'fukushima' && y === 22 && [6, 13, 37, 44].includes(x);
   const fruit = theme.fields.map((k) => FIELD_TILES[k]).find((f) => f.tree)?.tile ?? treeTile;
   for (let y = 20; y <= 24; y++)
     for (let x = 3; x < ROOM_W - 3; x++)
-      if ((x < 24 || x > 27) && rng.chance(0.1)) room.put(x, y, rng.chance(0.3) ? fruit : treeTile);
+      if ((x < 24 || x > 27) && rng.chance(0.1)) {
+        const tile = rng.chance(0.3) ? fruit : treeTile;
+        if (y >= 22 && !shopApproach(x, y) && room.open(x, y)) room.put(x, y, tile);
+      }
   room.put(20, 22, T.well);
-  placeTownStreetDecor(room, lampTile, fruit, streets);
+  placeTownStreetDecor(room, lampTile, fruit, prefId);
   // 町に ちらばる 小物（雪だるま・シカ・湯けむり）。大通りの あいだの 草原の あいている マスに
   const scatter = (tile: number, n: number) => {
     for (let tries = 0, placed = 0; placed < n && tries < 300; tries++) {
       const x = 3 + Math.floor(rng.next() * (ROOM_W - 6));
       const y = 20 + Math.floor(rng.next() * 5);
-      if ((akitaOrYamagata && y <= 21) || (x >= 22 && x <= 29) || !room.open(x, y)) continue;
+      if (y <= 21 || shopApproach(x, y) || (x >= 22 && x <= 29) || !room.open(x, y)) continue;
       room.put(x, y, tile);
       placed++;
     }
@@ -2419,9 +2362,14 @@ function townMap(prefId: string): object {
       at: [31, 12],
       properties: [str('role', 'board')],
     });
-  for (const { name, at } of townVillagers(npcs, akitaOrYamagata)) {
+  for (const { name, at } of townVillagers(
+    npcs,
+    prefId,
+    theme.plaza === 'castle' || theme.plaza === 'redCastle',
+  )) {
     const properties = [str('role', 'talk')];
-    if (!akitaOrYamagata) properties.push(bool('persistState', true));
+    if (appleTown && name === 'npc_talk_1') properties.push(bool('persistState', true));
+    if (name === 'npc-iwate-musubi') properties.push(bool('wander', false));
     room.objects.push({ name, type: 'npc', at, properties });
   }
   room.objects.push(
@@ -2430,15 +2378,24 @@ function townMap(prefId: string): object {
     {
       name: 'to_field',
       type: 'transition',
-      at: [25, wideStreets ? ROOM_H - 1 : ROOM_H - 2],
-      w: wideStreets ? 3 : 2,
+      at: [25, ROOM_H - 1],
+      w: 3,
       properties: warp(`${prefId}-field`, 'from_town'),
     },
   );
-  if (addedBarber) room.objects.push(addedBarber);
-  if (wideStreets)
-    widenStoneStreets(room, ROOM_W, ROOM_H, akitaOrYamagata, () => (rng.chance(0.15) ? T.stone2 : T.stone));
-  return room.toMap();
+  room.objects.push(...addedShops);
+  widenStoneStreets(room, ROOM_W, ROOM_H, () => (rng.chance(0.15) ? T.stone2 : T.stone));
+  // りんごの町の物語イベントは通行を妨げない点。既存の座標とIDを保つ。
+  return room.toMap(
+    appleTown
+      ? [
+          { id: 16, type: 'event', name: 'story.final.85', x: 384, y: 544, point: true },
+          { id: 17, type: 'event', name: 'story.final.86', x: 416, y: 544, point: true },
+          { id: 18, type: 'event', name: 'story.final.87', x: 416, y: 576, point: true },
+          { id: 19, type: 'event', name: 'story.final.ending', x: 400, y: 528, point: true },
+        ]
+      : [],
+  );
 }
 
 /**
