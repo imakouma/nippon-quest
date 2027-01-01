@@ -109,26 +109,32 @@ test('青森の山地は津軽平野より高く、起伏は緩やかで海岸�
     for (let x = 0; x < fieldWidth; x++) {
       const rise = (a: number, b: number) => f.height(a, b) - f.level(a, b) * 0.35;
       if (f.tileAt(x, z) === 3) expect(rise(x, z)).toBe(0);
-      worst = Math.max(worst, Math.abs(rise(x, z) - rise(x + 1, z)), Math.abs(rise(x, z) - rise(x, z + 1)));
+      if (x + 1 < fieldWidth) worst = Math.max(worst, Math.abs(rise(x, z) - rise(x + 1, z)));
+      if (z + 1 < fieldHeight) worst = Math.max(worst, Math.abs(rise(x, z) - rise(x, z + 1)));
     }
-  expect(worst).toBeLessThanOrEqual(0.450001);
+  expect(worst).toBeLessThanOrEqual(0.50001);
 });
 
 test('青森の段差は踏み出しと着地で高さの変化が小さい', () => {
   const { relief } = createField('aomori');
-  const start = relief(80, 68);
-  const end = relief(79, 68);
-  expect(end - start).toBeCloseTo(0.45);
-  expect(relief(79.75, 68) - start).toBeLessThan((end - start) / 4);
-  expect(end - relief(79.25, 68)).toBeLessThan((end - start) / 4);
+  const start = relief(75, 67);
+  const end = relief(76, 67);
+  expect(end - start).toBeCloseTo(0.5);
+  expect(relief(75.25, 67) - start).toBeLessThan((end - start) / 4);
+  expect(end - relief(75.75, 67)).toBeLessThan((end - start) / 4);
 });
 
-test('ネブタムシャ前では段を上がっても下りても縦横4マスの平場が続く', () => {
+test('青森の山道の上下に縦横4マスの平場が続く', () => {
   const { relief } = createField('aomori');
-  for (const left of [76, 80]) {
-    const y = relief(left, 68);
+  for (const left of [88, 92]) {
+    const y = relief(left, 108);
     expect(y).toBeGreaterThan(0);
-    for (let z = 68; z < 72; z++)
-      for (let x = left; x < left + 4; x++) expect(relief(x, z)).toBe(y);
+    for (let z = 108; z < 112; z++) for (let x = left; x < left + 4; x++) expect(relief(x, z)).toBe(y);
   }
+});
+
+test('果樹園の階段の外に次の段差まで平らな道を残す', () => {
+  const { relief } = createField('aomori');
+  for (const x of [55, 56, 71, 72]) expect(relief(x, 67)).toBe(0);
+  for (const z of [77, 78]) expect(relief(65, z)).toBe(0);
 });
