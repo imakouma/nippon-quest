@@ -342,9 +342,10 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
     'fld.chest',
     'fld.chest.open',
     'fld.gate',
+    'fld.gate.closed',
+    'fld.gate.open',
     'fld.boss.q',
   ])
     addPoseTexture(tx, key, 16, 16);
   addPoseTexture(tx, 'fld.michiru', MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE, 12);
-  addPoseTexture(tx, 'fld.shadow', 12, 4);
 }

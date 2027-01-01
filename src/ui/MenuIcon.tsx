@@ -1,11 +1,28 @@
 import type { MenuHomeKey } from '../shared/menuModel';
 
-type MenuIconName = MenuHomeKey | 'start' | 'save' | 'parent' | 'controls' | 'sound' | 'menu';
+type MenuIconName =
+  | MenuHomeKey
+  | 'save'
+  | 'parent'
+  | 'controls'
+  | 'sound'
+  | 'menu'
+  | 'barber'
+  | 'talk'
+  | 'chest'
+  | 'coin'
+  | 'map'
+  | 'warp';
 
 const paths: Record<MenuIconName, string> = {
-  start: 'M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 3v3M4 6l2 2m12 0 2-2M2 11l1 .5m18 0 1-.5',
   roadmap: 'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14M16 5v7l2-1.5 2 1.5V5',
   menu: 'M3 6h18M3 12h18M3 18h18',
+  talk: 'M9 18H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-4l-5 4zM8 11h.1M12 11h.1M16 11h.1',
+  coin: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6l4.5 6-4.5 6-4.5-6z',
+  chest: 'M2 11V9a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v10H2zM2 11h8m4 0h8M6 6v13m12-13v13M10 10h4v4h-4z',
+  barber: 'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm0 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 8l13 12M8 16 21 4',
+  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
+  warp: 'M3 10 21 3l-7 18-3-8zM11 13 21 3',
   mistakes: 'M3 10a9 9 0 1 1 2 8M3 4v6h6M8.5 13l2.5 2.5 5-6',
   monsters: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6M7 10a3 3 0 0 1 3-3',
   party:

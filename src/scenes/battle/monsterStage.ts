@@ -10,7 +10,7 @@ import { monsterDisplaySize } from '../../rendering/menuArt';
 import {
   monsterBodyImageScale,
   monsterBodyOrigin,
-  visiblePixelBounds,
+  monsterPoseBounds,
   type PixelBounds,
 } from '../../rendering/monsterImageScale';
 import type { BattleLayout } from './layout';
@@ -44,56 +44,6 @@ export function companionBodyTargetHeight(
 /** 大型の敵だけ足元を下げ、身体上端がHUDの安全ラインを越えないようにする。 */
 export function monsterBodyGroundY(targetBodyHeight: number, layout: BattleLayout): number {
   return Math.max(layout.enemy.y, layout.enemy.minBodyTop + targetBodyHeight);
-}
-
-const boundsCache = new WeakMap<Phaser.Textures.TextureManager, Map<string, PixelBounds>>();
-
-/** ニュートラルフレームを一度だけ走査し、透明余白を除いた身体領域を返す。 */
-export function monsterFrameVisibleBounds(
-  textures: Phaser.Textures.TextureManager,
-  key: string,
-  frame: string | number,
-  width: number,
-  height: number,
-): PixelBounds {
-  let cache = boundsCache.get(textures);
-  if (!cache) {
-    cache = new Map();
-    boundsCache.set(textures, cache);
-  }
-  const cacheKey = `${key}:${String(frame)}`;
-  const cached = cache.get(cacheKey);
-  if (cached) return cached;
-  const textureFrame = textures.getFrame(key, frame);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  let pixels: Uint8ClampedArray | undefined;
-  const image = textureFrame?.source.image;
-  if (textureFrame && image && !(image instanceof Uint8Array) && context) {
-    try {
-      context.drawImage(
-        image,
-        textureFrame.cutX,
-        textureFrame.cutY,
-        textureFrame.cutWidth,
-        textureFrame.cutHeight,
-        textureFrame.x,
-        textureFrame.y,
-        textureFrame.cutWidth,
-        textureFrame.cutHeight,
-      );
-      pixels = context.getImageData(0, 0, width, height).data;
-    } catch {
-      // 読み取れない特殊なテクスチャは従来の Phaser 経路へ戻す。
-    }
-  }
-  const bounds = visiblePixelBounds(width, height, (x, y) =>
-    pixels ? pixels[(y * width + x) * 4 + 3]! : textures.getPixelAlpha(x, y, key, frame),
-  );
-  cache.set(cacheKey, bounds);
-  return bounds;
 }
 
 export function ensureMonsterTexture(
@@ -131,13 +81,7 @@ export function createStageCompanion(
 ): Phaser.GameObjects.Image {
   const key = ensureMonsterTexture(scene.textures, def, MONSTER_SIZE.normal);
   const sprite = createRearMonsterSprite(scene, x, layout.partner.y, key, hp).setDepth(11);
-  const bounds = monsterFrameVisibleBounds(
-    scene.textures,
-    sprite.texture.key,
-    sprite.frame.name,
-    sprite.width,
-    sprite.height,
-  );
+  const bounds = monsterPoseBounds(sprite);
   const height = companionBodyTargetHeight(resolveCharacterBodySize(def.id)?.heightCm ?? 100, layout, bounds);
   const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);
   const scale = monsterBodyImageScale(bounds, height);

@@ -63,10 +63,9 @@ function animateWalk<T extends WanderingNpc & ScriptedMapObject>(
       action();
     };
     const tween = scene.tweens.add({
-      targets: [input.object.sprite, input.object.shadow],
+      targets: input.object.sprite,
       x: input.toX,
-      y: (target: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image) =>
-        input.toY + (target === input.object.shadow ? 6 : 0),
+      y: input.toY,
       duration: stepMs * 2,
       onUpdate: (active) => input.onProgress(active.progress),
       onComplete: () => finish(resolve),

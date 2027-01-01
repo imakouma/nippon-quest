@@ -3,7 +3,7 @@ import {
   monsterBodyImageScale,
   monsterBodyOrigin,
   monsterImageScale,
-  visiblePixelBounds,
+  monsterPoseBounds,
 } from '../../src/rendering/monsterImageScale';
 
 describe('モンスター画像の表示倍率', () => {
@@ -13,21 +13,21 @@ describe('モンスター画像の表示倍率', () => {
     expect(1024 * scale).toBeLessThan(160);
   });
 
-  it('既存の通常・ボスのドット絵の表示を変えない', () => {
+  it('通常・ボスのポーズ枠の倍率を維持する', () => {
     expect(monsterImageScale(32, 32, 32, 4)).toBe(4);
     expect(monsterImageScale(56, 56, 56, 5)).toBe(5);
   });
 
-  it('透明余白を除いた身体領域を測る', () => {
-    const opaque = new Set(['1,1', '4,1', '2,2', '3,3']);
-    const bounds = visiblePixelBounds(6, 5, (x, y) => (opaque.has(`${x},${y}`) ? 255 : 0));
-
-    expect(bounds).toEqual({ x: 1, y: 1, width: 4, height: 3 });
+  it('原点と倍率には指定された身体領域を使う', () => {
+    const bounds = { x: 1, y: 1, width: 4, height: 3 };
     expect(monsterBodyImageScale(bounds, 96)).toBe(32);
     expect(monsterBodyOrigin(bounds, 6, 5)).toEqual({ x: 0.5, y: 0.8 });
   });
 
-  it('透明ピクセルしかない異常素材はフレーム全体へ安全に戻す', () => {
-    expect(visiblePixelBounds(8, 6, () => 0)).toEqual({ x: 0, y: 0, width: 8, height: 6 });
+  it.each([32, 40, 48, 56, 128])('透明なポーズ枠は%dpxの全体を使い、下中央で接地する', (size) => {
+    const bounds = monsterPoseBounds({ width: size, height: size });
+    expect(bounds).toEqual({ x: 0, y: 0, width: size, height: size });
+    expect(monsterBodyOrigin(bounds, size, size)).toEqual({ x: 0.5, y: 1 });
+    expect(monsterBodyImageScale(bounds, 96) * size).toBeCloseTo(96);
   });
 });

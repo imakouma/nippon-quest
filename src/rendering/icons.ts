@@ -1,5 +1,5 @@
 /**
- * 8×8 のドットアイコン（属性・教科・コマンド・フィールドの看板・名所の種類）。
+ * 8×8 のドットアイコン（属性・教科・持ち物・地図・名所の種類）。
  * 絵文字はドットの世界から浮くので使わない。フィールドでは ×1（カメラで ×2）、DOM では ×2〜×6 で表示する。
  * 'o' は輪郭線（ink）。ほかの文字は各アイコンの色表。
  */
@@ -17,13 +17,6 @@ const STAR = icon(
   ['...o....', '..oYo...', 'ooYYYoo.', 'oYYYYYo.', '.oYYYo..', '.oYoYo..', '.oo.oo..', '........'],
   {
     Y: NQ.gold,
-  },
-);
-const SWORD = icon(
-  ['......oo', '.....oWo', '....oWo.', '.o.oWo..', '.ooWo...', '..oBo...', '.oBoo...', 'oo..o...'],
-  {
-    W: NQ.cloud,
-    B: NQ.brown,
   },
 );
 const BAG = icon(
@@ -117,43 +110,14 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
       W: NQ.lavender,
     },
   ),
-  // ── バトルのコマンド
-  'cmd-attack': SWORD,
-  'cmd-skill': STAR,
+  // ── 持ち物
   'cmd-item': BAG,
-  'cmd-swap': icon(
-    ['....o...', 'oooooo..', 'oWWWWWo.', 'oooooo..', '..o.....', '..oooooo', '.oWWWWWo', '..oooooo'],
-    {
-      W: NQ.sky,
-    },
-  ),
-  'cmd-flee': icon(
-    ['...o....', '...oo...', 'ooooWo..', 'oWWWWWo.', 'oWWWWWo.', 'ooooWo..', '...oo...', '...o....'],
-    {
-      W: NQ.mint,
-    },
-  ),
-  'cmd-recruit': icon(
-    ['.oo..oo.', 'oRRooRRo', 'oRWRRRRo', 'oRRRRRRo', '.oRRRRo.', '..oRRo..', '...oo...', '........'],
-    {
-      R: NQ.blush,
-      W: NQ.white,
-    },
-  ),
   // ── バトルの窓
   hero: icon(
     ['..oooo..', '.oRRRRo.', 'oRRRRRRo', 'oooooooo', 'oSSSSSSo', 'oSoSSoSo', 'oSSSSSSo', '.oooooo.'],
     {
       R: NQ.red,
       S: NQ.skinLight,
-    },
-  ),
-  coin: icon(
-    ['..oooo..', '.oYYYYo.', 'oYWYYYOo', 'oYWYYYOo', 'oYYYYYOo', 'oYYYYOOo', '.oOOOOo.', '..oooo..'],
-    {
-      Y: NQ.gold,
-      W: NQ.cream,
-      O: NQ.ochre,
     },
   ),
   // ── フィールドの看板
@@ -206,52 +170,6 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
     {
       Y: NQ.gold,
       R: NQ.red,
-    },
-  ),
-  warp: icon(
-    ['..oooo..', '.oVVVVo.', 'oVLLLLVo', 'oVLWWLVo', 'oVLWWLVo', 'oVLLLLVo', '.oVVVVo.', '..oooo..'],
-    {
-      V: NQ.violet,
-      L: NQ.lavender,
-      W: NQ.white,
-    },
-  ),
-  map: icon(
-    ['oooooooo', 'oBBGGBBo', 'oBGGGGBo', 'oBBGGBBo', 'oBBBGBBo', 'oBBBBBBo', 'oBBBBBBo', 'oooooooo'],
-    {
-      B: NQ.sky,
-      G: NQ.leaf,
-    },
-  ),
-  speaker: icon(
-    ['....o...', '...oWo..', 'oooWWo.o', 'oWWWWo..', 'oWWWWo.o', 'oooWWo..', '...oWo.o', '....o...'],
-    {
-      W: NQ.white,
-    },
-  ),
-  // ── 町の人の役割
-  'role-barber': icon(
-    ['o......o', '.o....o.', '..o..o..', '...oo...', '..o..o..', '.o.oo.o.', 'o..oo..o', '........'],
-    { o: NQ.silver },
-  ),
-  'role-shop': BAG,
-  'role-smith': icon(
-    ['.ooooo..', 'oSSSSSo.', 'oSSSSSo.', '.oooBo..', '...oBo..', '...oBo..', '...oBo..', '...ooo..'],
-    {
-      S: NQ.silver,
-      B: NQ.brown,
-    },
-  ),
-  'role-board': icon(
-    ['oooooooo', 'oWWWWWWo', 'oWooooWo', 'oWWWWWWo', 'oWooooWo', 'oWWWWWWo', 'oWoooWWo', 'oooooooo'],
-    {
-      W: NQ.beige,
-    },
-  ),
-  'role-talk': icon(
-    ['.oooooo.', 'oWWWWWWo', 'oWoWWoWo', 'oWWWWWWo', '.ooWoooo', '..oWo...', '..oo....', '........'],
-    {
-      W: NQ.white,
     },
   ),
   // ── 名所の種類（カットインの絵が無いときの代わり）

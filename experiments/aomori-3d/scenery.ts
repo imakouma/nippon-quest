@@ -4,6 +4,7 @@ import { createRng, type Rng } from '../../src/core/rng';
 import { ROAD_TILE, STAIRS_TILE, RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
 import { field } from './field';
 import { travelGroup, type RegionId } from './regions';
+import { crown as canopy, needles as firBough, trunk } from './treeParts';
 
 const rock = new T.DodecahedronGeometry(0.5);
 const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
@@ -105,29 +106,6 @@ export class Scenery {
   }
 }
 
-// Widen and scallop the lower silhouette, then shade each clump from within.
-function foliage(conifer: boolean) {
-  const shape = new T.SphereGeometry(0.5, 12, 7);
-  const points = shape.getAttribute('position');
-  const colors = [];
-  for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i),
-      y = points.getY(i),
-      z = points.getZ(i);
-    const angle = Math.atan2(z, x);
-    const wave = Math.sin(5 * angle + 3 * y) * Math.cos(y * Math.PI);
-    const radius = (1 + 0.11 * wave) * (conifer ? 0.75 - 1.35 * y : 1 - 0.21 * y);
-    points.setXYZ(i, x * radius, y + wave * 0.035, z * radius);
-    const sun = y + 0.5;
-    colors.push(0.28 + 0.72 * sun, 0.42 + 0.58 * sun, 0.59 + 0.41 * sun);
-  }
-  shape.computeVertexNormals();
-  shape.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-  return shape;
-}
-
-const canopy = foliage(false);
-const firBough = foliage(true);
 const branch = new T.CylinderGeometry(0.25, 0.5, 1, 8);
 const leaf = new T.OctahedronGeometry(0.5, 0);
 const apple = new T.LatheGeometry(
@@ -206,7 +184,7 @@ function appleTree(tree: Scenery, rng: Rng, variant: number, regionId: RegionId)
     [0x257655, 0x369e4c, 0x73be38, 0xbce753],
     [0x45882e, 0x7bb636, 0x9dd436, 0xe4ef70],
   ] as const);
-  tree.put(canopy, leaves[0], 0, 1.74, 0, 1.85, 1.38, 1.79);
+  tree.put(canopy, leaves[0], 0, 1.8, 0, 1.85, 1.21, 1.79);
   const turn = rng.next() * Math.PI * 2;
   const tiers = [5, 3, 1];
   tiers.forEach((count, tier) => {
@@ -215,10 +193,21 @@ function appleTree(tree: Scenery, rng: Rng, variant: number, regionId: RegionId)
       const reach = 0.63 - tier * 0.28 + rng.next() * 0.115;
       const x = Math.cos(angle) * reach,
         z = Math.sin(angle) * reach;
-      const y = 1.52 + tier * 0.47 + rng.next() * 0.28;
+      const y = 1.62 + tier * 0.39 + rng.next() * 0.35 + 0.085 * Math.sin(angle * 3);
       const width = 0.95 + rng.next() * 0.33;
       if (!tier) tree.put(branch, 0x955031, x * 0.48, 1.03, z * 0.48, 0.24, 1.05, 0.24, -0.79, -angle);
-      tree.put(canopy, leaves[tier + 1]!, x, y, z, width, width * 0.9, width, 0, angle);
+      tree.put(
+        canopy,
+        leaves[tier + 1]!,
+        x,
+        y,
+        z,
+        width,
+        width * 0.78,
+        width,
+        0.17 * Math.sin(angle),
+        -angle,
+      );
       // Paired leaf tips hug the sunlit arc of their own lobe.
       for (let tip = 0; tip < 2; tip++) {
         const a = angle + tip * 1.78;
@@ -246,7 +235,7 @@ function appleTree(tree: Scenery, rng: Rng, variant: number, regionId: RegionId)
       addApple(
         tree,
         x + Math.cos(fruitAngle) * offset,
-        y + width * 0.14,
+        y + width * 0.036,
         z + Math.sin(fruitAngle) * offset,
         0.33 + rng.next() * 0.055,
         rng,
@@ -276,31 +265,15 @@ export function orchardTree(variant: number) {
 function regionalOrchardTree(variant: number, regionId: RegionId) {
   const rng = createRng('aomori:apple:' + variant);
   const tree = new Scenery();
-  const lean = variant === 1 ? 0.31 : variant === 3 ? -0.18 : 0.07;
-  tree.put(branch, 0x8a4829, -lean * 0.5, 0.81, 0, 0.41, 1.75, 0.41, -lean);
-  for (let i = 0; i < 5; i++) {
-    const a = (2 * Math.PI * i) / 5;
-    tree.put(
-      branch,
-      0x98502c,
-      Math.cos(a) * 0.18 - lean,
-      0.16,
-      Math.sin(a) * 0.18,
-      0.2,
-      0.52,
-      0.21,
-      0.71,
-      -a,
-    );
-  }
+  tree.put(trunk, 0x965331, 0, 0.96, 0, 1.42, 1.95, 1.42, 0, variant * 2.4);
   appleTree(tree, rng, variant, regionId);
   return tree;
 }
 
 function blossomTree(tree: Scenery, x: number, y: number, z: number) {
-  tree.put(branch, 0x723c31, x, y + 0.52, z, 0.22, 1.1, 0.22, 0.12);
+  tree.put(trunk, 0x83433e, x, y + 0.56, z, 0.73, 1.14, 0.73, 0, x + z);
   for (let i = 0; i < 6; i++) {
-    const a = i * 2.4;
+    const a = i * 2.4 + x * 0.42 + z;
     const dx = Math.sin(a) * (i === 5 ? 0 : 0.34),
       dz = Math.cos(a) * (i === 5 ? 0 : 0.34);
     tree.put(branch, 0x894735, x + dx * 0.5, y + 0.79, z + dz * 0.5, 0.12, 0.58, 0.12, -0.7, a - Math.PI / 2);
@@ -308,7 +281,7 @@ function blossomTree(tree: Scenery, x: number, y: number, z: number) {
       canopy,
       i === 5 ? 0xffcedd : i % 2 ? 0xfc91b2 : 0xffadc8,
       x + dx,
-      y + (i === 5 ? 1.42 : 1.1) + i * 0.017,
+      y + (i === 5 ? 1.42 : 1.16 + Math.sin(a * 3) * 0.1),
       z + dz,
       0.79,
       0.65,
@@ -610,25 +583,28 @@ export function* prepareVegetation(
     } else if (tree?.kind === 'forest') {
       const spruce = (regionId === 'hokkaido' || alpine || cedar) && tree.variant === 1;
       const h = rng.next() * 0.28 + (spruce ? (cedar ? 1.11 : 0.94) : 0.62);
-      tilePlants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
+      const angle = i * 2.4;
+      tilePlants.put(trunk, 0x865034, x, y + h * 0.34, z - 0.24, 0.64, h * 0.69, 0.64, 0, angle);
       const tone = spruce
         ? [0x175947, 0x217b5c, 0x51a477]
         : tree.variant === 0
           ? [0x287447, 0x549f3a, 0x88ba37]
           : [0x14614a, 0x2d904f, 0x63b747];
       for (let k = 0; k < 3; k++) {
-        const w = 1 - k * 0.16;
+        const turn = rng.next() * Math.PI;
+        const spread = spruce ? 0.018 : (2 - k) * 0.051;
+        const w = spruce ? 1 - k * 0.18 : 0.91 - k * 0.085;
         tilePlants.put(
-          tree.variant === 0 ? canopy : firBough,
+          spruce ? firBough : canopy,
           tone[k]!,
-          x,
-          y + (0.49 + k * 0.28) * h,
-          z - 0.24,
+          x + Math.cos(angle + k * 2.4) * spread,
+          y + (0.62 + k * (spruce ? 0.275 : 0.215)) * h,
+          z - 0.24 + Math.sin(angle + k * 2.4) * spread,
           w,
-          0.75 * h,
+          (spruce ? 0.69 : 0.56) * h,
           w,
-          0,
-          rng.next() * Math.PI,
+          0.092 * Math.sin(angle + k),
+          turn,
         );
       }
     } else if (alpine && id === 12) {

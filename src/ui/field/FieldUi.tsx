@@ -137,7 +137,7 @@ export function FieldHud({
             aria-pressed={dev.on}
             onClick={dev.onToggle}
           >
-            <PixelIcon name="warp" scale={3} />
+            <MenuIcon name="warp" size={24} />
             {dev.label}
           </button>
         )}

@@ -1,6 +1,7 @@
 import { ModelViewer } from '../orchardBattle/ModelViewer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -182,7 +183,7 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
               </dd>
             )}
             <dt>
-              <PixelIcon name="coin" scale={3} />
+              <MenuIcon name="coin" size={24} />
               {t('battle.gotGold')}
             </dt>
             <dd>+{r.gold}G</dd>

@@ -133,6 +133,26 @@ function house(m: Model, x: number, z: number) {
   m.ell('#ffc55a', x + 0.34, 0.89, z + 0.08, 0.07, 0.07, 0.07);
   m.rod('#ad674b', [x + 1.44, 2.7, z - 1], [x + 1.44, 4.1, z - 1], 0.28, 0.28, 4);
 }
+/** Split the main bough before the leaf mass, exposing a fork under each crown. */
+export function bough(m: Model, color: string, base: Vec, tip: Vec, s: number, a: number) {
+  const [x, y, z] = base;
+  const elbow: Vec = [
+    x + (tip[0] - x) * 0.64 + 0.18 * s * sin(a),
+    y + (tip[1] - y) * 0.4,
+    z + (tip[2] - z) * 0.64 - 0.18 * s * cos(a),
+  ];
+  m.rod(color, base, elbow, 0.154 * s, 0.105 * s, 6);
+  m.rod(color, elbow, tip, 0.109 * s, 0.045 * s, 6);
+  m.rod(
+    color,
+    elbow,
+    [tip[0] - 0.59 * s * sin(a), tip[1] - 0.43 * s, tip[2] + 0.59 * s * cos(a)],
+    0.078 * s,
+    0.026 * s,
+    5,
+  );
+}
+
 export function orchard() {
   const m = model(),
     r = createRng('fuji-orchard'),
@@ -140,14 +160,27 @@ export function orchard() {
   function tree(x: number, z: number, s: number) {
     const ground = slope(x, z);
     const y = 3.5 * s + ground;
-    m.rod('#70402b', [x, ground - 0.2, z], [x - 0.14, y, z], 0.32 * s, 0.145 * s, 9);
+    const fork: Vec = [x - 0.13 * s, ground + 1.29 * s, z + 0.08 * s];
+    m.rod('#684130', [x, ground - 0.19, z], fork, 0.36 * s, 0.215 * s, 8);
+    m.rod('#78503c', fork, [x + 0.23 * s, y, z], 0.228 * s, 0.084 * s, 7);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4;
+      m.rod(
+        '#724733',
+        [x, ground + 0.47 * s, z],
+        [x + 0.66 * s * cos(a), ground - 0.05, z + 0.66 * s * sin(a)],
+        0.175 * s,
+        0.045 * s,
+        5,
+      );
+    }
     for (let i = 0; i < 7; i++) {
       const a = (i * PI * 2) / 7 + sin(x),
         reach = (0.84 + rand() * 0.8) * s;
       const b = x + reach * cos(a),
         d = z + reach * sin(a),
         h = y + rand() * 0.97 * s;
-      m.rod('#65402b', [x - 0.06, ground + 1.12 * s, z], [b, h, d], 0.155 * s, 0.056 * s, 7);
+      bough(m, '#694232', fork, [b, h, d], s, a);
       for (let j = 0; j < 6; j++) {
         const t = a + j * 1.1,
           q = rand() * 0.42 + 0.64;

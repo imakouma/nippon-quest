@@ -1035,7 +1035,6 @@
         "public/story/aomori/paper/47.webp",
         "public/story/aomori/paper/48.webp",
         "public/story/aomori/paper/49.webp",
-        "public/story/aomori/paper/5.webp",
         "public/story/aomori/paper/50.webp",
         "public/story/aomori/paper/51.webp",
         "public/story/aomori/paper/52.webp",
@@ -1226,7 +1225,7 @@
         "public/story/aomori/paper/variants/90-kodamaru.webp"
       ],
       "status": "hold",
-      "origin": "青森の紙芝居用イラスト",
+      "origin": "青森の紙芝居用イラスト。場面5の原画は docs/story/scene-05.webp に保管し、配信対象外とする。",
       "author": "個別確認待ち",
       "source": "docs/story/PAPER_THEATER_V92.json",
       "license": "個別確認待ち",

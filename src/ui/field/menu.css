@@ -857,41 +857,6 @@
 .nq-roadmap-node:focus-visible .nq-roadmap-node-name {
   visibility: visible;
 }
-.nq-roadmap-node-tags {
-  display: none;
-  min-height: 22px;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-}
-.nq-roadmap-node-term,
-.nq-roadmap-node-extra {
-  min-height: 18px;
-  padding: 0 4px;
-  color: #18223b;
-  font-size: 13px;
-  line-height: 18px;
-  border: 2px solid #513b2b;
-  background: #fff1b8;
-}
-.nq-roadmap-node-extra {
-  color: #fff;
-  border-color: #28586e;
-  background: #26778e;
-}
-.nq-roadmap-meter {
-  display: none;
-  width: 64px;
-  height: 10px;
-  overflow: hidden;
-  background: #20253d;
-  border: 2px solid #111525;
-}
-.nq-roadmap-meter > span {
-  display: block;
-  height: 100%;
-  background: var(--nq-roadmap-subject);
-}
 .nq-roadmap-selection {
   position: relative;
   z-index: 6;
@@ -1047,9 +1012,7 @@
   outline-offset: 2px;
   background: #fff1a8;
 }
-.nq-roadmap-map-shell[data-zoom-detail='overview'] .nq-roadmap-node-name,
-.nq-roadmap-map-shell[data-zoom-detail='overview'] .nq-roadmap-node-tags,
-.nq-roadmap-map-shell[data-zoom-detail='overview'] .nq-roadmap-meter {
+.nq-roadmap-map-shell[data-zoom-detail='overview'] .nq-roadmap-node-name {
   visibility: hidden;
 }
 .nq-roadmap-map-shell[data-zoom-detail='overview'] .nq-roadmap-step {
@@ -1589,9 +1552,6 @@
   border: 4px solid #52658d;
   background: #10162a !important;
   box-shadow: inset 0 0 0 4px #18233e;
-}
-.nq-mistake-info .nq-party-art {
-  display: none;
 }
 .nq-mistake-info .nq-party-head {
   min-height: 0;

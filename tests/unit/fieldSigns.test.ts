@@ -66,7 +66,7 @@ test('a static sign gets one raised alert when pending and none when complete', 
   scene.add(props.finish());
   const signs = mountFieldSigns(scene, source.height, false, vi.fn());
   signs.show(41, 87, 'fld.sign.todo');
-  signs.show(41, 86.5, 'fld.sign.mark');
+  signs.show(41, 86.5, 'fld.chest');
   signs.finish(0);
   expect(scene.children).toHaveLength(2);
   const alert = scene.children[1]!;

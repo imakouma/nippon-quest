@@ -14,7 +14,6 @@ export interface RuntimeFieldNpc {
   key: string;
   persistState: boolean;
   sprite: Phaser.GameObjects.Sprite;
-  shadow: Phaser.GameObjects.Image;
   tile: number;
   facing: MapEntryFacing;
 }
@@ -142,7 +141,6 @@ export class FieldResumeRuntime {
     const x = saved.tileX * 16 + 8;
     const y = saved.tileY * 16 + 8;
     npc.sprite.setPosition(x, y).setDepth(y).setVisible(saved.visible).setFrame(walkFrame(saved.facing, 1));
-    npc.shadow.setPosition(x, y + 6).setVisible(saved.visible);
     if (!saved.visible) return;
     input.npcs.set(target, npc);
     input.blocked.add(target);

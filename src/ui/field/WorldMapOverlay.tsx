@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -374,7 +375,7 @@ function RegionWorldMapOverlay({
               ← {t('field.mapNationBack')}
             </button>
             <span class="nq-wmap-title">
-              <PixelIcon name="map" scale={3} />
+              <MenuIcon name="map" size={24} />
               {t('field.worldMap')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
@@ -456,7 +457,7 @@ function RegionWorldMapOverlay({
               disabled={region?.status !== 'playable' || !area?.visited}
               onClick={go}
             >
-              <PixelIcon name="warp" scale={3} />
+              <MenuIcon name="warp" size={24} />
               {t('field.mapGo')}
             </button>
             <span class="nq-wmap-keys">{t('field.mapKeys')}</span>

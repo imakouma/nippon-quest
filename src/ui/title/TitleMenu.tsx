@@ -4,7 +4,6 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RubyLabel } from '../RubyLabel';
-import { MenuIcon } from '../MenuIcon';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import './title.css';
@@ -139,7 +138,6 @@ export function TitleMenu({
               choose(i);
             }}
           >
-            <MenuIcon name={i === 0 ? 'start' : 'roadmap'} size={30} />
             <RubyLabel text={it.label} />
           </button>
         ))}

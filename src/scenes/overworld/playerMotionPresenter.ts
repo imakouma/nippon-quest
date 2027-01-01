@@ -11,14 +11,8 @@ interface MotionSprite {
   setPosition(x: number, y: number): unknown;
 }
 
-interface MotionShadow {
-  setPosition(x: number, y: number): unknown;
-  setScale(x: number, y: number): unknown;
-}
-
 export function presentPlayerMotion(input: {
   sprite: MotionSprite;
-  shadow: MotionShadow;
   textureKey: string;
   state: PlayerMotionState;
   anchorX: number;
@@ -28,7 +22,5 @@ export function presentPlayerMotion(input: {
   if (input.sprite.texture.key !== input.textureKey) input.sprite.setTexture(input.textureKey);
   input.sprite.setFrame(pose.frame);
   input.sprite.setPosition(input.anchorX + pose.offsetX, input.anchorY + pose.offsetY);
-  input.shadow.setPosition(input.anchorX, input.anchorY + 6);
-  input.shadow.setScale(pose.shadowScale, pose.shadowScale);
   return pose;
 }

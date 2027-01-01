@@ -73,7 +73,6 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
           home: [number, number];
           facing: 'down' | 'left' | 'right' | 'up';
           sprite: Phaser.GameObjects.Sprite;
-          shadow: Phaser.GameObjects.Image;
         }
       >;
       blocked: Set<number>;
@@ -113,7 +112,6 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
       .setPosition(target[0] * 16 + 8, target[1] * 16 + 8)
       .setFrame(4)
       .setVisible(false);
-    npc.shadow.setPosition(target[0] * 16 + 8, target[1] * 16 + 14).setVisible(false);
     field.face('right');
     const objects = field.fieldResume.objects;
     let reads = 0;

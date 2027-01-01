@@ -1,11 +1,13 @@
-import type Phaser from 'phaser';
 import { equippedAppearance } from '../../core/progression/bag';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import type { DialogueLine } from '../../ui/dialogue';
 import type { MapTransitionRequest } from './mapTransitionPipeline';
-import type { InterPrefectureLink, InterPrefectureLinkObjectSource } from './interPrefectureLink';
-import { registerInterPrefectureMarker, syncInterPrefectureMarkers } from './interPrefectureMarker';
+import {
+  parseInterPrefectureLinkObject,
+  type InterPrefectureLink,
+  type InterPrefectureLinkObjectSource,
+} from './interPrefectureLink';
 import { interactWithInterPrefectureLink, interPrefectureIsOpen } from './interPrefectureSceneFlow';
 
 export interface PhaserInterPrefectureHost {
@@ -20,16 +22,14 @@ export interface PhaserInterPrefectureHost {
   switchMap(request: MapTransitionRequest): void;
 }
 
-/** Phaser固有の県境マーカーとScene遷移だけをまとめ、Overworldを進行ルールから分離する。 */
+/** 県境のマスとScene遷移だけをまとめ、Overworldを進行ルールから分離する。 */
 export class PhaserInterPrefectureController {
   private readonly links = new Map<number, InterPrefectureLink>();
-  private readonly icons = new Map<number, Phaser.GameObjects.Image>();
 
-  constructor(private readonly host: Phaser.Scene & PhaserInterPrefectureHost) {}
+  constructor(private readonly host: PhaserInterPrefectureHost) {}
 
   reset(): void {
     this.links.clear();
-    this.icons.clear();
   }
 
   at(index: number): InterPrefectureLink | undefined {
@@ -44,24 +44,9 @@ export class PhaserInterPrefectureController {
     return this.links.entries();
   }
 
-  register(
-    object: InterPrefectureLinkObjectSource,
-    x: number,
-    y: number,
-    mapWidth: number,
-    tileSize: number,
-  ): void {
-    registerInterPrefectureMarker({
-      scene: this.host,
-      currentArea: this.host.areaId(),
-      object,
-      tile: [x, y],
-      mapWidth,
-      tileSize,
-      links: this.links,
-      icons: this.icons,
-      isOpen: (link) => this.isOpen(link),
-    });
+  register(object: InterPrefectureLinkObjectSource, x: number, y: number, mapWidth: number): void {
+    const link = parseInterPrefectureLinkObject(this.host.areaId(), object);
+    if (link) this.links.set(y * mapWidth + x, link);
   }
 
   isOpen(link: InterPrefectureLink): boolean {
@@ -70,10 +55,6 @@ export class PhaserInterPrefectureController {
     return content && game
       ? interPrefectureIsOpen(content.world, link, game.progress, this.host.devAll())
       : false;
-  }
-
-  sync(): void {
-    syncInterPrefectureMarkers(this.links, this.icons, (link) => this.isOpen(link));
   }
 
   async enter(link: InterPrefectureLink): Promise<void> {

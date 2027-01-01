@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
-import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
-import { viewTileAt, VIEW } from '../../src/rendering/overworld/overworldView';
+import { ROAD_TILE } from '../../src/core/world/ground';
+import { isPath as path, roadConnections } from '../../src/rendering/overworld/overworldView';
 import { field } from './field';
 
 export const cardinal = [
@@ -10,7 +10,7 @@ export const cardinal = [
   [0, 1],
   [-1, 0],
 ] as const;
-export const path = (id: number) => id === ROAD_TILE || id === STAIRS_TILE;
+export { path };
 export const sand = (id: number) => id === 147 || id === 148;
 export const crops = (id: number) => id === 155 || id === 156;
 
@@ -210,9 +210,7 @@ export function* paintGround(occupied: ReadonlySet<number>, source = field) {
     }
     const road = path(id);
     if (road || sand(id)) {
-      const mask = road
-        ? (viewTileAt(background, fieldWidth, fieldHeight, i, true, true) - VIEW.GRASS_ROAD) & 15
-        : 0;
+      const mask = road ? roadConnections(background, fieldWidth, fieldHeight, i) : 0;
       const borders = cardinal.map(([dx, dz], side) => {
         const other = tileAt(x + dx, z + dz);
         const joined = road ? mask & (1 << side) : sand(other) || other === 3;

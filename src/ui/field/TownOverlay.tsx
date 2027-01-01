@@ -7,6 +7,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BARBER_HAIR, HERO_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../../rendering/characters';
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -39,7 +40,7 @@ export interface TownRow {
 
 export interface TownOverlayProps {
   title: string;
-  /** タイトルの アイコン（PixelIcon の名前：role-shop など） */
+  /** 施設の種類（role-shop など） */
   icon: string;
   gold: number;
   balanceLabel?: string;
@@ -212,7 +213,7 @@ export function TownOverlay({
         <div class="nq-win nq-barber" onClick={(e) => e.stopPropagation()}>
           <header class="nq-barber-head">
             <span class="nq-wmap-title">
-              <PixelIcon name={icon} scale={3} />
+              <MenuIcon name="barber" />
               <RubyLabel text={title} />
             </span>
             <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
@@ -297,6 +298,7 @@ export function TownOverlay({
     );
   }
 
+  const townIcon = icon === 'role-smith' ? 'equip' : icon === 'role-board' ? 'roadmap' : 'bag';
   return (
     <div
       ref={dialogRef}
@@ -310,7 +312,7 @@ export function TownOverlay({
         <div class="nq-wmap-left">
           <div class="nq-wmap-region">
             <span class="nq-wmap-title">
-              <PixelIcon name={icon} scale={3} />
+              <MenuIcon name={townIcon} />
               <RubyLabel text={title} />
             </span>
             <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
@@ -392,7 +394,7 @@ export function TownOverlay({
                 disabled={!row.action.ok}
                 onClick={act}
               >
-                <PixelIcon name={icon} scale={3} />
+                <MenuIcon name={townIcon} size={22} />
                 <RubyLabel text={row.action.label} />
               </button>
             </div>

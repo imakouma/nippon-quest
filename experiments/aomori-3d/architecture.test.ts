@@ -164,7 +164,7 @@ test('立体看板のあるマスだけ星の色を同期し、未挑戦の！�
   const group = ground.finish();
   const sync = bindSignStars(group);
   expect(sync(41, 87, 'fld.sign')).toBe(true);
-  expect(sync(41, 87, 'fld.sign.mark')).toBe(false);
+  expect(sync(41, 87, 'fld.chest')).toBe(false);
   expect(sync(-1, -1, 'fld.sign')).toBe(false);
   const versions = () =>
     group.children
