@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { buildFieldTextures } from '../../src/rendering/overworld/fieldArt';
-import { iconUrl } from '../../src/rendering/icons';
+import { ICONS, iconUrl } from '../../src/rendering/icons';
 import { addImage, addPoseTexture } from '../../src/rendering/sheet';
 
 it('完成済みの Canvas を読み戻さず登録し、通常の追加イベントを送る', () => {
@@ -85,8 +85,8 @@ it('フィールドは判定・位置用の透明な領域だけを用意し、�
     });
     expect(Object.keys(shapes).some((key) => key.startsWith('ico.'))).toBe(false);
     expect(toDataURL).not.toHaveBeenCalled();
-    expect(iconUrl('cmd-skill')).toBe('data:image/png;base64,command');
-    expect(iconUrl('cmd-skill')).toBe('data:image/png;base64,command');
+    expect(iconUrl('star')).toBe('data:image/png;base64,command');
+    expect(iconUrl('star')).toBe('data:image/png;base64,command');
     expect(toDataURL).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();
@@ -110,4 +110,11 @@ it('歩行と攻撃は透明な領域を共有し、コマの時間と寸法だ�
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('戦闘と音声の旧記号を持たず、名所と道具の共通記号は残す', () => {
+  for (const key of ['cmd-attack', 'cmd-skill', 'cmd-flee', 'cmd-recruit', 'speaker'])
+    expect(ICONS[key], key).toBeUndefined();
+  expect(ICONS.star).toBeDefined();
+  expect(ICONS['cmd-item']).toBeDefined();
 });

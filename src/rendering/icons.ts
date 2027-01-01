@@ -19,13 +19,6 @@ const STAR = icon(
     Y: NQ.gold,
   },
 );
-const SWORD = icon(
-  ['......oo', '.....oWo', '....oWo.', '.o.oWo..', '.ooWo...', '..oBo...', '.oBoo...', 'oo..o...'],
-  {
-    W: NQ.cloud,
-    B: NQ.brown,
-  },
-);
 const BAG = icon(
   ['..oooo..', '.oBooBo.', 'oooooooo', 'oTTTTTTo', 'oTTooTTo', 'oTTTTTTo', 'oTTTTTTo', '.oooooo.'],
   {
@@ -118,26 +111,11 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
     },
   ),
   // ── バトルのコマンド
-  'cmd-attack': SWORD,
-  'cmd-skill': STAR,
   'cmd-item': BAG,
   'cmd-swap': icon(
     ['....o...', 'oooooo..', 'oWWWWWo.', 'oooooo..', '..o.....', '..oooooo', '.oWWWWWo', '..oooooo'],
     {
       W: NQ.sky,
-    },
-  ),
-  'cmd-flee': icon(
-    ['...o....', '...oo...', 'ooooWo..', 'oWWWWWo.', 'oWWWWWo.', 'ooooWo..', '...oo...', '...o....'],
-    {
-      W: NQ.mint,
-    },
-  ),
-  'cmd-recruit': icon(
-    ['.oo..oo.', 'oRRooRRo', 'oRWRRRRo', 'oRRRRRRo', '.oRRRRo.', '..oRRo..', '...oo...', '........'],
-    {
-      R: NQ.blush,
-      W: NQ.white,
     },
   ),
   // ── バトルの窓
@@ -221,12 +199,6 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
     {
       B: NQ.sky,
       G: NQ.leaf,
-    },
-  ),
-  speaker: icon(
-    ['....o...', '...oWo..', 'oooWWo.o', 'oWWWWo..', 'oWWWWo.o', 'oooWWo..', '...oWo.o', '....o...'],
-    {
-      W: NQ.white,
     },
   ),
   // ── 町の人の役割

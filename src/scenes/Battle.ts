@@ -74,7 +74,7 @@ import { preloadBattleQuestionImages, runBattleQuestion } from './battle/questio
 import { BattleHudFlow } from './battle/hudFlow';
 import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
-import { monsterBodyImageScale, monsterBodyOrigin } from '../rendering/monsterImageScale';
+import { monsterBodyImageScale, monsterBodyOrigin, monsterPoseBounds } from '../rendering/monsterImageScale';
 import * as opening from './battle/aomoriOpeningEncounter';
 import { playMonsterAttack, startMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import { BattleIdleMotion } from './battle/idleMotion';
@@ -103,7 +103,6 @@ import {
   monsterBodyGroundY,
   monsterBodyTargetHeight,
   createStageCompanion,
-  monsterFrameVisibleBounds,
   monsterStageSize,
   hasMonsterMotif,
 } from './battle/monsterStage';
@@ -339,13 +338,7 @@ export class BattleScene extends Phaser.Scene {
     const enemyGroundY = monsterBodyGroundY(targetBodyHeight, this.layout);
     const { x } = this.layout.enemy;
     this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, x, enemyGroundY);
-    const bodyBounds = monsterFrameVisibleBounds(
-      this.textures,
-      this.enemySprite.texture.key,
-      this.enemySprite.frame.name,
-      this.enemySprite.width,
-      this.enemySprite.height,
-    );
+    const bodyBounds = monsterPoseBounds(this.enemySprite);
     const bodyOrigin = monsterBodyOrigin(bodyBounds, this.enemySprite.width, this.enemySprite.height);
     const imageScale = monsterBodyImageScale(bodyBounds, targetBodyHeight);
     this.enemySprite
