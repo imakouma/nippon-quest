@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayText } from '../ruby';
 import type { RegionGrid } from './worldMapModel';
-import { areaMapTerrainColor } from './areaMapTerrain';
+import { drawFieldTerrain } from './drawFieldTerrain';
 import { drawRegionContext } from './regionContext';
 
 export interface RegionMiniView extends RegionGrid {
@@ -24,16 +24,13 @@ const MINI_MAX_CELL = 24;
 
 function drawDetail(canvas: HTMLCanvasElement, detail: NonNullable<RegionMiniView['detail']>): void {
   const [x0, y0, x1, y1] = detail.land;
-  canvas.width = x1 - x0 + 1;
-  canvas.height = y1 - y0 + 1;
-  const ctx = canvas.getContext('2d')!;
-  for (let y = y0; y <= y1; y++)
-    for (let x = x0; x <= x1; x++) {
-      const tile = detail.tiles[y * detail.width + x] ?? 3;
-      if (tile === 3) continue;
-      ctx.fillStyle = areaMapTerrainColor(tile);
-      ctx.fillRect(x - x0, y - y0, 1, 1);
-    }
+  drawFieldTerrain(
+    canvas,
+    x1 - x0 + 1,
+    y1 - y0 + 1,
+    3,
+    (x, y) => detail.tiles[(y + y0) * detail.width + x + x0] ?? 3,
+  );
 }
 
 /** HUD の左上に表示する、主人公を中心にした地方ミニ地図。 */

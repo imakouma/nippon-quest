@@ -1,7 +1,7 @@
 import { iconUrl } from '../rendering/icons';
 
-/** 8×8 のドットアイコンを整数倍で表示する（絵文字の代わり） */
-export function PixelIcon({ name, scale = 3, class: cls }: { name: string; scale?: number; class?: string }) {
+/** 一覧・地図・バトルで共有する、文字と併用するイラスト。 */
+export function GameIcon({ name, scale = 3, class: cls }: { name: string; scale?: number; class?: string }) {
   const url = iconUrl(name);
   if (!url) return null;
   return (

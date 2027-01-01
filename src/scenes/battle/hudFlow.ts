@@ -1,11 +1,4 @@
-import type {
-  BannerView,
-  BannerKind,
-  HudStore,
-  PopupView,
-  StripPopView,
-  UiAction,
-} from '../../ui/battle/store';
+import type { BannerView, BannerKind, HudStore, PopupView, UiAction } from '../../ui/battle/store';
 
 type Delay = (ms: number, done: () => void) => void;
 
@@ -14,7 +7,6 @@ export class BattleHudFlow {
   private messageId = 0;
   private bannerId = 0;
   private popupId = 0;
-  private stripId = 0;
   private gainId = 0;
   private readonly messageWaiters = new Map<number, () => void>();
   private actionWaiter: ((action: UiAction) => void) | null = null;
@@ -85,14 +77,6 @@ export class BattleHudFlow {
     this.hud.set((state) => ({ popups: [...state.popups, { id, x, y, text, kind }] }));
     this.delay(1300, () =>
       this.hud.set((state) => ({ popups: state.popups.filter((popup) => popup.id !== id) })),
-    );
-  }
-
-  stripPop(text: string, kind: StripPopView['kind']): void {
-    const id = ++this.stripId;
-    this.hud.set((state) => ({ stripPops: [...state.stripPops.slice(-2), { id, text, kind }] }));
-    this.delay(1200, () =>
-      this.hud.set((state) => ({ stripPops: state.stripPops.filter((popup) => popup.id !== id) })),
     );
   }
 

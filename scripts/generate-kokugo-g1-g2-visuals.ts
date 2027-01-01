@@ -1,4 +1,5 @@
 /** 文の意味を絵で支え、正しい表記・文法上の役割は学習者が選ぶ。 */
+import { sharedQuestionImages } from './dedupe-question-images';
 import { strict as assert } from 'node:assert';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { circle, group, path, rect, text, xml, ink, arrow, cloud, leaf } from './rika-visuals/drawing';
@@ -227,9 +228,10 @@ draw(
 );
 // Reading questions keep their evidence in the passage; pictures must not supply its answer.
 assert.equal(signature(), before);
+const shareImage = sharedQuestionImages(all);
 for (const s of sets)
   if (s.questions.some((q) => changed.has(q.id)))
-    writeFileSync(s.file, JSON.stringify(s.questions, null, 2) + '\n');
+    writeFileSync(s.file, JSON.stringify(s.questions, shareImage, 2) + '\n');
 const review = all.map((q) => ({
   id: q.id,
   decision: changed.has(q.id) ? 'illustrated' : q.payload.promptImage ? 'existing-visual' : 'text-sufficient',

@@ -187,47 +187,6 @@ if (content) {
       );
   }
 
-  // imageKey / spriteKey は絵の識別子であり、外部 PNG の必須パスではない。
-  // 人物やマナビモノのモデルは別途検査し、旧スプライトは配布対象に数えない。
-  const keyToPath = (key: string): string | null => {
-    const [prefix, ...rest] = key.split('.');
-    const id = rest.join('.');
-    switch (prefix) {
-      case 'char':
-      case 'mon':
-        return null;
-      case 'face':
-        return `assets/portraits/${id}.png`;
-      case 'item':
-        return null;
-      case 'motif': {
-        const [area, ...m] = id.split('.');
-        return `assets/motifs/${area}/${m.join('.')}.png`;
-      }
-      default:
-        return null;
-    }
-  };
-  const keys = new Set<string>();
-  for (const m of content.monsters.values()) keys.add(m.spriteKey);
-  for (const it of content.items.values()) keys.add(it.iconKey);
-  for (const a of content.areas.values()) {
-    for (const m of a.motifs) keys.add(m.imageKey);
-    for (const n of a.town?.npcs ?? []) {
-      keys.add(n.spriteKey);
-      if (n.face) keys.add(n.face);
-    }
-  }
-  let optionalImageOverridesMissing = 0;
-  for (const k of keys) {
-    const p = keyToPath(k);
-    if (p && !existsSync(ROOT + p)) optionalImageOverridesMissing += 1;
-  }
-  if (optionalImageOverridesMissing > 0)
-    information.push(
-      `任意の外部画像差し替え: ${optionalImageOverridesMissing} 件は未配置（ゲーム内生成絵があるため欠損ではありません）`,
-    );
-
   console.log(
     `content: ${content.areas.size} areas / ${content.monsters.size} monsters / ${content.items.size} items / ${content.skills.size} skills / questions in ${content.questionFiles.length} files`,
   );

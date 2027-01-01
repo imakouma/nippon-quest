@@ -119,7 +119,6 @@ export const motifSchema = z.object({
   name: rubyTextSchema,
   kind: z.enum(['landmark', 'food', 'craft', 'nature', 'festival', 'history']),
   blurb: rubyTextSchema,
-  imageKey: z.string(),
 });
 
 export const encounterTableSchema = z.object({
@@ -146,7 +145,6 @@ export const rewardSchema = z.object({
 
 export const dialogueLineSchema = z.object({
   speaker: rubyTextSchema.optional(),
-  face: z.string().optional(),
   text: rubyTextSchema,
 });
 
@@ -196,8 +194,6 @@ export const missionSchema = z.object({
 export const npcSchema = z.object({
   id: idSchema,
   name: rubyTextSchema,
-  spriteKey: z.string(),
-  face: z.string().optional(),
   role: z.enum(['shop', 'smith', 'inn', 'board', 'arena', 'dex', 'talk']),
   dialogue: z.array(dialogueLineSchema).min(1),
 });
@@ -345,7 +341,6 @@ export const itemSchema = z.object({
       'heal / mp / recruit のいずれかが必要です',
     )
     .optional(),
-  iconKey: z.string(),
   blurb: rubyTextSchema,
   areaOrigin: idSchema.optional(),
 });
@@ -591,7 +586,6 @@ export const unitSchema = z.object({
 export const arenaRivalSchema = z.object({
   id: idSchema,
   name: rubyTextSchema,
-  face: z.string().optional(),
   heroLevel: safePositiveIntegerSchema,
   monsters: z.array(z.object({ monsterId: idSchema, level: safePositiveIntegerSchema })).max(3),
   equipment: z

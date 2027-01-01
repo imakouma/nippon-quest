@@ -5,7 +5,6 @@ import type { Grade } from '../../questions/contracts';
 
 interface MutableDialogueLine {
   speaker?: string;
-  face?: string;
   text: string;
 }
 

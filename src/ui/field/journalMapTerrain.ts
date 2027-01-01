@@ -1,43 +1,24 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { NQ } from '../../rendering/palette';
-import { areaMapTiles } from '../../rendering/overworld/fieldArt';
+import { contourPath, gridOutlines } from './mapContours';
 import { LOCKED_REGION_TILE } from '../../shared/regionVisibility';
-import { areaMapTerrainColor } from './areaMapTerrain';
+import { drawFieldTerrain } from './drawFieldTerrain';
 import { tOpt } from '../i18n';
 import type { AreaMapView } from './areaMapTypes';
 
 function drawTerrain(
   canvas: HTMLCanvasElement,
   map: AreaMapView,
-  detailScale: 1 | 4 | 8,
+  detailScale: number,
   journal = false,
 ): void {
-  canvas.width = map.width * detailScale;
-  canvas.height = map.height * detailScale;
-  const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
-  const tileset = !journal && detailScale > 1 ? areaMapTiles() : null;
-  for (let y = 0; y < map.height; y++)
-    for (let x = 0; x < map.width; x++) {
-      const tile = map.tiles[y * map.width + x] ?? 0;
-      if (tile === 3) continue;
-      if (journal) {
-        ctx.fillStyle =
-          tile === LOCKED_REGION_TILE ? '#36404c' : tile === 153 || tile === 154 ? '#4e87d7' : '#cfe3a0';
-        ctx.fillRect(x * detailScale, y * detailScale, detailScale, detailScale);
-        continue;
-      }
-      const left = x * detailScale;
-      const top = y * detailScale;
-      const sourceX = tileset?.offsets.get(tile);
-      if (tileset && sourceX !== undefined) {
-        ctx.drawImage(tileset.canvas, sourceX, 0, 16, 16, left, top, detailScale, detailScale);
-        continue;
-      }
-      ctx.fillStyle =
-        tile === LOCKED_REGION_TILE && (x * 5 + y * 3) % 7 === 0 ? NQ.night : areaMapTerrainColor(tile);
-      ctx.fillRect(left, top, detailScale, detailScale);
-    }
+  const ctx = drawFieldTerrain(
+    canvas,
+    map.width,
+    map.height,
+    detailScale,
+    (x, y) => map.tiles[y * map.width + x] ?? 3,
+    journal,
+  );
   if (journal && map.journalRegions) {
     const owners: string[] = Array(map.width * map.height).fill('');
     const queue: number[] = [];
@@ -83,22 +64,14 @@ function drawTerrain(
         }
       }
     }
-    ctx.fillStyle = '#59835c';
-    for (let y = 0; y < map.height; y++)
-      for (let x = 0; x < map.width; x++) {
-        const i = y * map.width + x,
-          owner = owners[i];
-        if (
-          owner &&
-          ((x + 1 < map.width && owners[i + 1] && owners[i + 1] !== owner) ||
-            (y + 1 < map.height && owners[i + map.width] && owners[i + map.width] !== owner))
-        )
-          ctx.fillRect(x * detailScale, y * detailScale, detailScale, detailScale);
-      }
+    const regions = gridOutlines(map.width, map.height, (x, y) => owners[y * map.width + x] || -1);
+    ctx.lineWidth = 0.42;
+    ctx.strokeStyle = '#527660';
+    for (const rings of regions.values()) ctx.stroke(contourPath(rings));
   }
 }
 
-export function useTerrain(map: AreaMapView, detailScale: 1 | 4 | 8, journal = false) {
+export function useTerrain(map: AreaMapView, detailScale: number, journal = false) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (ref.current) drawTerrain(ref.current, map, detailScale, journal);

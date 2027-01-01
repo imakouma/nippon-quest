@@ -15,84 +15,72 @@
       "id": "ringo",
       "name": "りんご",
       "kind": "food",
-      "imageKey": "motif.aomori.ringo",
       "blurb": "青森県[あおもりけん]は りんごの 生産量[せいさんりょう]が 日本[にほん]で いちばん 多[おお]い。"
     },
     {
       "id": "sannai-maruyama",
       "name": "三内丸山遺跡[さんないまるやまいせき]",
       "kind": "history",
-      "imageKey": "motif.aomori.sannai-maruyama",
       "blurb": "5000年[ねん]ほど 前[まえ]の 縄文時代[じょうもんじだい]の 大[おお]きな 村[むら]のあと。大[おお]きな 柱[はしら]の 建物[たてもの]が 有名[ゆうめい]。"
     },
     {
       "id": "tsugaru-kaikyo",
       "name": "津軽海峡[つがるかいきょう]",
       "kind": "nature",
-      "imageKey": "motif.aomori.tsugaru-kaikyo",
       "blurb": "本州[ほんしゅう]と 北海道[ほっかいどう]の 間[あいだ]の 海[うみ]。海[うみ]の 下[した]を 青函[せいかん]トンネルが 通[とお]っている。"
     },
     {
       "id": "towada-ko",
       "name": "十和田湖[とわだこ]",
       "kind": "nature",
-      "imageKey": "motif.aomori.towada-ko",
       "blurb": "火山[かざん]の あとに 水[みず]が たまって できた 湖[みずうみ]。青森[あおもり]と 秋田[あきた]に またがる。"
     },
     {
       "id": "osorezan",
       "name": "恐山[おそれざん]",
       "kind": "landmark",
-      "imageKey": "motif.aomori.osorezan",
       "blurb": "日本[にほん]で 有名[ゆうめい]な 霊場[れいじょう]の ひとつ。カラカラ 回[まわ]る 風車[かざぐるま]が たくさん。"
     },
     {
       "id": "nebuta",
       "name": "ねぶた祭[まつり]",
       "kind": "festival",
-      "imageKey": "motif.aomori.nebuta",
       "blurb": "夏[なつ]の 夜[よる]、光[ひか]る 大[おお]きな 人形[にんぎょう]の 山車[だし]が 町[まち]を ねり歩[ある]く。"
     },
     {
       "id": "oma-maguro",
       "name": "大間[おおま]のマグロ",
       "kind": "food",
-      "imageKey": "motif.aomori.oma-maguro",
       "blurb": "津軽海峡[つがるかいきょう]で とれる 大[おお]きな クロマグロ。"
     },
     {
       "id": "shirakami",
       "name": "白神山地[しらかみさんち]",
       "kind": "nature",
-      "imageKey": "motif.aomori.shirakami",
       "blurb": "ブナの 森[もり]が 広[ひろ]がる 世界自然遺産[せかいしぜんいさん]。秋田[あきた]との さかいに ある。"
     },
     {
       "id": "hirosaki-jo",
       "name": "弘前城[ひろさきじょう]",
       "kind": "landmark",
-      "imageKey": "motif.aomori.hirosaki-jo",
       "blurb": "春[はる]の さくらが とても きれいな お城[しろ]。"
     },
     {
       "id": "tsugaru-nuri",
       "name": "津軽塗[つがるぬり]",
       "kind": "craft",
-      "imageKey": "motif.aomori.tsugaru-nuri",
       "blurb": "何回[なんかい]も うるしを ぬって みがく、まだら模様[もよう]の 工芸品[こうげいひん]。"
     },
     {
       "id": "oirase",
       "name": "奥入瀬渓流[おいらせけいりゅう]",
       "kind": "nature",
-      "imageKey": "motif.aomori.oirase",
       "blurb": "十和田湖[とわだこ]から 流[なが]れ出[で]る 川[かわ]ぞいの 谷[たに]。こけむした 岩[いわ]の あいだに いくつもの 滝[たき]が ある。"
     },
     {
       "id": "senbeijiru",
       "name": "八戸[はちのへ]の せんべい汁[じる]",
       "kind": "food",
-      "imageKey": "motif.aomori.senbeijiru",
       "blurb": "おなべ用[よう]の かたい せんべいを、肉[にく]や 野菜[やさい]と いっしょに にこむ 八戸[はちのへ]の 郷土料理[きょうどりょうり]。"
     }
   ],
@@ -479,7 +467,6 @@
           "lines": [
             {
               "speaker": "りんご屋[や]の おばあちゃん",
-              "face": "face.npc-aomori-shop",
               "text": "りんごの 数[かず]と、どの 木[き]から とったのかを みんな 忘[わす]れてしまってね。しゅうかくを 手伝[てつだ]って くれるかい？"
             },
             {
@@ -965,8 +952,6 @@
       {
         "id": "npc-aomori-shop",
         "name": "りんご屋[や]の おばあちゃん",
-        "spriteKey": "char.npc-aomori-shop",
-        "face": "face.npc-aomori-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -977,7 +962,6 @@
       {
         "id": "npc-aomori-smith",
         "name": "ひばの かじ屋[や]",
-        "spriteKey": "char.npc-aomori-smith",
         "role": "smith",
         "dialogue": [
           {
@@ -988,7 +972,6 @@
       {
         "id": "npc-aomori-inn",
         "name": "宿屋[やどや]の 兄[にい]ちゃん",
-        "spriteKey": "char.npc-aomori-inn",
         "role": "inn",
         "dialogue": [
           {
@@ -999,7 +982,6 @@
       {
         "id": "npc-aomori-board",
         "name": "掲示板[けいじばん]の ねぶた職人[しょくにん]",
-        "spriteKey": "char.npc-aomori-board",
         "role": "board",
         "dialogue": [
           {
@@ -1010,7 +992,6 @@
       {
         "id": "npc-aomori-dex",
         "name": "図鑑係[ずかんがかり]の 学芸員[がくげいいん]",
-        "spriteKey": "char.npc-aomori-dex",
         "role": "dex",
         "dialogue": [
           {
@@ -1021,7 +1002,6 @@
       {
         "id": "npc-aomori-arena",
         "name": "たいせんじょうの 船長[せんちょう]",
-        "spriteKey": "char.npc-aomori-arena",
         "role": "arena",
         "dialogue": [
           {
@@ -1032,7 +1012,6 @@
       {
         "id": "npc-aomori-haru",
         "name": "見聞帳[けんぶんちょう]の シオリ",
-        "spriteKey": "char.npc-aomori-dex",
         "role": "talk",
         "dialogue": [
           {

@@ -15,70 +15,60 @@
       "id": "beppu-onsen",
       "name": "別府温泉[べっぷおんせん]",
       "kind": "landmark",
-      "imageKey": "motif.oita.beppu-onsen",
       "blurb": "町[まち]の あちこちから 湯[ゆ]けむりが 上[あ]がる 温泉[おんせん]の 町[まち]。大分県[おおいたけん]は 温泉[おんせん]の 数[かず]が 日本[にほん]で いちばん。"
     },
     {
       "id": "yufuin",
       "name": "湯布院[ゆふいん]",
       "kind": "landmark",
-      "imageKey": "motif.oita.yufuin",
       "blurb": "由布岳[ゆふだけ]の ふもとに ある 温泉[おんせん]の 町[まち]。朝[あさ]は きりに つつまれる ことが ある。"
     },
     {
       "id": "yabakei",
       "name": "耶馬渓[やばけい]",
       "kind": "nature",
-      "imageKey": "motif.oita.yabakei",
       "blurb": "山国川[やまくにがわ]ぞいに、ごつごつした 岩[いわ]の 山[やま]が つづく 谷[たに]。"
     },
     {
       "id": "usuki-sekibutsu",
       "name": "臼杵石仏[うすきせきぶつ]",
       "kind": "history",
-      "imageKey": "motif.oita.usuki-sekibutsu",
       "blurb": "岩[いわ]の かべに ほられた、たくさんの 古[ふる]い 仏像[ぶつぞう]。国宝[こくほう]に なっている。"
     },
     {
       "id": "kunisaki",
       "name": "国東半島[くにさきはんとう]",
       "kind": "history",
-      "imageKey": "motif.oita.kunisaki",
       "blurb": "古[ふる]い お寺[てら]や 石[いし]の 仏像[ぶつぞう]が たくさん のこる、まるい 形[かたち]の 半島[はんとう]。"
     },
     {
       "id": "kuju",
       "name": "くじゅう連山[れんざん]",
       "kind": "nature",
-      "imageKey": "motif.oita.kuju",
       "blurb": "九州[きゅうしゅう]本土[ほんど]で いちばん 高[たか]い 山[やま]が ある 山々[やまやま]。"
     },
     {
       "id": "seki-aji",
       "name": "関[せき]あじ・関[せき]さば",
       "kind": "food",
-      "imageKey": "motif.oita.seki-aji",
       "blurb": "佐賀関[さがのせき]の 海[うみ]で とれる あじと さば。身[み]が しまって おいしい。"
     },
     {
       "id": "kabosu",
       "name": "かぼす",
       "kind": "food",
-      "imageKey": "motif.oita.kabosu",
       "blurb": "ほとんどが 大分県[おおいたけん]で 作[つく]られる、すっぱくて いい かおりの みどりの 実[み]。"
     },
     {
       "id": "oita-shiitake",
       "name": "大分[おおいた]の しいたけ",
       "kind": "food",
-      "imageKey": "motif.oita.oita-shiitake",
       "blurb": "大分県[おおいたけん]は、ほした しいたけの 生産量[せいさんりょう]が 日本[にほん]で いちばん。"
     },
     {
       "id": "ontayaki",
       "name": "小鹿田焼[おんたやき]",
       "kind": "craft",
-      "imageKey": "motif.oita.ontayaki",
       "blurb": "日田市[ひたし]の 山[やま]あいの 里[さと]で 作[つく]られる、はけで もようを つけた やきもの。"
     }
   ],
@@ -392,7 +382,6 @@
       {
         "id": "npc-oita-shop",
         "name": "かぼす屋[や]の おばあちゃん",
-        "spriteKey": "char.npc-oita-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -403,7 +392,6 @@
       {
         "id": "npc-oita-smith",
         "name": "小鹿田焼[おんたやき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-oita-smith",
         "role": "smith",
         "dialogue": [
           {
@@ -414,7 +402,6 @@
       {
         "id": "npc-oita-inn",
         "name": "温泉宿[おんせんやど]の おかみさん",
-        "spriteKey": "char.npc-oita-inn",
         "role": "inn",
         "dialogue": [
           {

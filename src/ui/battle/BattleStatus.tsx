@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import type { AllyView, EnemyView, HudState, StatusEffectView } from './store';
 
@@ -59,13 +59,13 @@ export function EnemyWindow({ e }: { e: EnemyView }) {
       <div class="nq-win nq-foe">
         <div class="nq-foe-heading">
           <span class="nq-foe-element" role="img" aria-label={t('elements.' + e.element)}>
-            <PixelIcon name={`el-${e.element}`} scale={2} />
+            <GameIcon name={`el-${e.element}`} scale={2} />
           </span>
           <RubyLabel text={e.name} class="nq-foe-name" />
         </div>
         {e.isBoss && (
           <span class="nq-boss-tag">
-            <PixelIcon name="boss" scale={2} />
+            <GameIcon name="boss" scale={2} />
             <RubyLabel text={t('battle.boss')} />
           </span>
         )}
@@ -83,7 +83,7 @@ export function AllyRow({ a, active }: { a: AllyView; active: boolean }) {
       class={`nq-ally ${a.isHero ? 'nq-ally-hero' : ''} ${active ? 'nq-ally-active' : ''} ${down ? 'nq-ally-down' : ''}`}
     >
       <div class="nq-ally-heading">
-        <PixelIcon name={a.isHero ? 'hero' : `el-${a.element}`} scale={2} />
+        <GameIcon name={a.isHero ? 'hero' : `el-${a.element}`} scale={2} />
         <RubyLabel text={a.name} class="nq-ally-name" />
       </div>
       <StatusEffects effects={a.effects} />

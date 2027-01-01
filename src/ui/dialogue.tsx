@@ -15,7 +15,6 @@ import { useModalFocus } from './useModalFocus';
 
 export interface DialogueLine {
   speaker?: string;
-  face?: string;
   illustration?: string;
   text: string;
 }

@@ -2,6 +2,7 @@ import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
 import { Component } from 'preact';
 import type { MenuEntry } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
+import { MenuIcon } from '../MenuIcon';
 import { displayText } from '../ruby';
 
 export type MenuPick = (index: number, ensureVisible?: boolean) => void;
@@ -61,7 +62,7 @@ export class MenuListRow extends Component<MenuListRowProps> {
           onClick={() => (onActivate ?? onPick)(index)}
         >
           {numberOnly && <RubyLabel text={entry.right ?? ''} class="nq-dex-card-number" />}
-          <span class="nq-amap-cur">{selected && <span class="nq-heart">♥</span>}</span>
+          <span class="nq-amap-cur">{selected && <MenuIcon name="chevron" size={20} />}</span>
           {entry.monsterRecord && entry.known ? (
             <MonsterThumbnail id={entry.key} className="nq-menu-icon" />
           ) : icon ? (

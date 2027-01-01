@@ -775,7 +775,6 @@ describe('content loader', () => {
       id: 'test-item',
       name: 'テスト',
       kind: 'consumable',
-      iconKey: 'test-item',
       blurb: 'テスト',
     };
 

@@ -140,10 +140,10 @@ export async function auditTohokuAssetsRights() {
     .map((item) => item.path);
   const questionRefs = releaseQuestionReferences();
   const missingQuestionRefs = questionRefs.filter((path) => !existsSync(resolve(ROOT, path)));
-  const fallbackBacklog = JSON.parse(readFileSync(resolve(ROOT, 'imports/asset-backlog.json'), 'utf8')) as {
+  const crestBacklog = JSON.parse(readFileSync(resolve(ROOT, 'imports/asset-backlog.json'), 'utf8')) as {
     assets: { priority: number }[];
   };
-  const tohokuMissingStaticReplacements = fallbackBacklog.assets.filter((item) => item.priority <= 2);
+  const tohokuMissingStaticReplacements = crestBacklog.assets.filter((item) => item.priority <= 2);
   const choiceSource = readFileSync(resolve(ROOT, 'src/questions/renderers/choice/ChoiceView.tsx'), 'utf8');
   const pictureWordSource = readFileSync(
     resolve(ROOT, 'src/questions/renderers/picture-word/PictureWordView.tsx'),
@@ -179,8 +179,8 @@ export async function auditTohokuAssetsRights() {
     },
     runtime: {
       assetsDirectoryCopiedWholeByVite: false,
-      generatedPixelArt:
-        'Phaser/TypeScript source generates field, character, monster and UI graphics at runtime',
+      runtimeArt:
+        '3D field, character and battle models, with generated SVG item and discovery illustrations',
       speechFallbackPresent,
       audioPolicy:
         audioFiles.length === 0 ? 'No bundled audio; Web Speech fallback only' : 'Bundled audio present',

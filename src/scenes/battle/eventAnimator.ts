@@ -5,13 +5,16 @@ import type { Element, Monster, Skill } from '../../core/content/schemas';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
 import type { EnemyView, PopupView } from '../../ui/battle/store';
 import type { SfxName } from '../../ui/sfx';
-import { ELEMENT_FX } from '../../rendering/battle/pixelArt';
 import { playHeroBattleAnimation } from './heroAnimation';
 import { BATTLE_SCALE as S, OFF_RIGHT, type BattleLayout } from './layout';
 import type { Motions } from './motions';
 
 type Sprite = Phaser.GameObjects.Image;
 type VictoryEvent = Extract<BattleEvent, { t: 'victory' }>;
+
+// 3D演出に合わせる間隔。旧来の点滅は1回120ms、揺れは7コマ各42ms。
+const PULSE_MS = 120;
+const SHAKE_MS = 7 * 42;
 
 /** Phaser-backed operations used by BattleEvent presentation. */
 export interface BattleEventAnimationPort {
@@ -34,12 +37,8 @@ export interface BattleEventAnimationPort {
     makePartner(x: number, id: string): Sprite | null;
     destroy(sprite: Sprite): void;
     walk(sprite: Sprite, x: number, ms: number): Promise<void>;
-    stopBob(sprite: Sprite, baseY: number): void;
-    idleBob(sprite: Sprite, baseY: number): void;
-    flash(sprite: Sprite, color: number, times: number): Promise<void>;
-    shake(sprite: Sprite, amount: number): Promise<void>;
-    blink(sprite: Sprite): Promise<void>;
-    knock(sprite: Sprite, dx: number): Promise<void>;
+    stopPose(sprite: Sprite, baseY: number): void;
+    startIdlePose(sprite: Sprite, baseY: number): void;
     tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void>;
     killTweens(sprite: Sprite): void;
     monsterTexture(definition: Monster, element: Element, suffix: string): string;
@@ -69,11 +68,6 @@ export interface BattleEventAnimationPort {
     setTurn(turn: number): void;
     showCombo(count: number, powerPercent: number): Promise<void>;
     swapPartner(id: string, hp: number): void;
-  };
-  camera: {
-    shake(duration: number, intensity: number): void;
-    flash(duration: number, red: number, green: number, blue: number): void;
-    fadeOut(duration: number, red: number, green: number, blue: number): void;
   };
   audio: {
     play(name: SfxName): void;
@@ -121,7 +115,7 @@ export class BattleEventAnimator {
         if (!sprite || stageHandlesSkill) return;
         if (event.command === 'defend') {
           p.audio.play('buff');
-          await p.sprites.flash(sprite, 0x80c6ff, 2);
+          await p.clock.wait(2 * PULSE_MS);
         } else if (event.command === 'skill') {
           await p.motion.skill(
             heroTurn ? state.ally.hero.id : event.actorId,
@@ -150,19 +144,17 @@ export class BattleEventAnimator {
           event.side === 'enemy' ? p.sprites.anchor(state.enemy.id) : p.sprites.anchor(event.targetId);
         if (event.side === 'enemy') {
           p.audio.play(big ? 'crit' : 'hit');
-          if (big) p.camera.shake(120, 0.006);
           p.hud.popup(anchor.x, anchor.y, String(event.amount), big ? 'crit' : 'damage');
           p.hud.patchEnemy({ hp: Math.max(0, (p.hud.currentEnemy()?.hp ?? 0) - event.amount) });
-          await Promise.all([p.sprites.flash(enemy, 0xffffff, 2), p.sprites.shake(enemy, big ? 16 : 10)]);
+          await p.clock.wait(SHAKE_MS);
         } else {
           p.audio.play('hurt');
-          p.camera.shake(180, 0.008);
           p.hud.popup(anchor.x, anchor.y, String(event.amount), 'hurt');
           p.hud.patchAllyHp(event.targetId, -event.amount);
           if (target) {
             const isHero = target === hero;
             if (isHero) playHeroBattleAnimation(target, 'hurt');
-            await Promise.all([p.sprites.blink(target), p.sprites.knock(target, 12)]);
+            await p.clock.wait(440);
             if (isHero && state.ally.hero.hp > 0) playHeroBattleAnimation(target, 'idle');
           }
         }
@@ -185,19 +177,19 @@ export class BattleEventAnimator {
         p.audio.play(event.mult >= 1 ? 'buff' : 'miss');
         const sprite = event.side === 'enemy' ? enemy : p.sprites.of(event.targetId);
         if (event.side === 'enemy' && event.stat === 'def') p.hud.patchEnemy({ defMult: event.mult });
-        if (sprite) await p.sprites.flash(sprite, event.mult >= 1 ? 0x80c6ff : 0xa28be6, 1);
+        if (sprite) await p.clock.wait(PULSE_MS);
         return;
       }
       case 'status': {
         this.patchEnemyStop(event);
         p.audio.play('scan');
-        await p.sprites.flash(enemy, 0x80c6ff, 2);
+        await p.clock.wait(2 * PULSE_MS);
         return;
       }
       case 'weaknessRevealed':
         p.audio.play('scan');
         p.hud.patchEnemy({ weaknessRevealed: true, weakness: event.element });
-        await p.sprites.flash(enemy, ELEMENT_FX[event.element], 3);
+        await p.clock.wait(3 * PULSE_MS);
         return;
       case 'miss':
       case 'scanFailed':
@@ -211,7 +203,7 @@ export class BattleEventAnimator {
       case 'skipTurn':
         this.patchEnemyStop(event);
         p.audio.play('miss');
-        await p.sprites.shake(enemy, 6);
+        await p.clock.wait(SHAKE_MS);
         return;
       case 'combo':
         p.audio.play('combo');
@@ -247,51 +239,34 @@ export class BattleEventAnimator {
         const partner = p.sprites.partner();
         if (partner) {
           await p.sprites.walk(partner, layout.partner.x, 360);
-          p.sprites.idleBob(partner, layout.partner.y);
+          p.sprites.startIdlePose(partner, layout.partner.y);
         }
         return;
       }
       case 'recruitAttempt': {
         if (this.musubiPending) {
           this.musubiPending = false;
-          const scaleX = enemy.scaleX;
-          const scaleY = enemy.scaleY;
-          await p.sprites.tween({
-            targets: enemy,
-            scaleX: scaleX * 0.1,
-            scaleY: scaleY * 0.1,
-            alpha: 0,
-            duration: 260,
-          });
+          await p.clock.wait(260);
           await fx.resolveMusubiDama('shakes' in event ? (event.shakes ?? 0) : 0, () =>
             p.audio.play('select'),
           );
-          if (!event.success)
-            await p.sprites.tween({ targets: enemy, scaleX, scaleY, alpha: 1, duration: 260 });
+          if (!event.success) await p.clock.wait(260);
         }
         p.audio.play(event.success ? 'recruit' : 'miss');
-        if (!event.success) await p.sprites.shake(enemy, 8);
+        if (!event.success) await p.clock.wait(SHAKE_MS);
         await p.clock.wait(400);
         return;
       }
-      case 'recruited': {
-        await p.sprites.tween({
-          targets: enemy,
-          y: enemy.y - 26,
-          duration: 160,
-          yoyo: true,
-          repeat: 1,
-        });
+      case 'recruited':
+        await p.clock.wait(640);
         return;
-      }
       case 'fleeAttempt':
         if (!event.success) {
           p.audio.play('miss');
-          await p.sprites.shake(hero, 6);
+          await p.clock.wait(SHAKE_MS);
           return;
         }
         p.audio.play('run');
-        hero.setFlipX(true);
         await Promise.all(
           [hero, p.sprites.partner()]
             .filter((sprite): sprite is Sprite => !!sprite)
@@ -302,7 +277,6 @@ export class BattleEventAnimator {
         p.audio.play('ko');
         if (event.side === 'enemy') {
           p.sprites.killTweens(enemy);
-          enemy.setTintFill(0xffffff);
           await p.sprites.tween({
             targets: enemy,
             scaleY: 0,
@@ -315,9 +289,8 @@ export class BattleEventAnimator {
           const sprite = p.sprites.of(event.targetId);
           if (!sprite) return;
           const isHero = sprite === hero;
-          p.sprites.stopBob(sprite, isHero ? layout.hero.y : layout.partner.y);
+          p.sprites.stopPose(sprite, isHero ? layout.hero.y : layout.partner.y);
           if (isHero) playHeroBattleAnimation(sprite, 'knockout');
-          sprite.setTint(0x6b6f80);
           await p.sprites.tween({
             targets: sprite,
             alpha: isHero ? 0.7 : FAINTED_MONSTER_ALPHA,
@@ -329,19 +302,17 @@ export class BattleEventAnimator {
       }
       case 'bossTargetWarning':
         p.audio.play('buff');
-        await p.sprites.flash(enemy, 0xffc45c, 2);
+        await p.clock.wait(2 * PULSE_MS);
         return;
       case 'bossPhase': {
         p.audio.play('crit');
-        p.camera.flash(420, 229, 72, 77);
-        p.camera.shake(420, 0.014);
-        await p.sprites.shake(enemy, 14);
+        await p.clock.wait(SHAKE_MS);
         useStaticMonsterTexture(
           enemy,
           p.sprites.monsterTexture(p.enemyDefinition(), event.element, `.p${event.phaseIndex}`),
         );
         p.hud.patchEnemy({ element: event.element });
-        await p.sprites.flash(enemy, 0xffffff, 2);
+        await p.clock.wait(2 * PULSE_MS);
         return;
       }
       case 'victory':
@@ -349,7 +320,6 @@ export class BattleEventAnimator {
         return;
       case 'defeat':
         p.audio.finish('defeat');
-        p.camera.fadeOut(900, 0, 0, 0);
         await p.clock.wait(900);
         return;
       case 'fled':

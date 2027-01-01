@@ -10,7 +10,7 @@
   gap: 12px;
   min-height: 42px;
   padding-bottom: 8px;
-  border-bottom: 2px dashed var(--nq-slate);
+  border-bottom: 1px solid #cbdcff33;
 }
 .nq-bag-header .nq-wmap-title {
   display: flex;
@@ -39,10 +39,12 @@
   flex-direction: column;
   gap: 8px;
 }
-.nq-bag-reserve {
+.nq-bag-reserve,
+.nq-bag-details {
   padding: 8px;
-  border: 3px solid var(--nq-slate);
-  background: #141726;
+  border: var(--nq-menu-edge);
+  border-radius: 16px;
+  background: #121a343d;
 }
 .nq-bag-sep {
   margin: 0;
@@ -61,17 +63,20 @@
   padding: 2px 1px;
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid var(--nq-slate);
+  border: var(--nq-menu-edge);
+  border-radius: 10px;
   font: inherit;
   line-height: 16px;
-  color: var(--nq-cloud);
-  background: var(--nq-night);
+  color: var(--nq-white);
+  background: var(--nq-menu-row);
   white-space: nowrap;
   cursor: pointer;
 }
 .nq-bag-filters button[aria-pressed='true'] {
-  border-color: var(--nq-white);
-  color: var(--nq-white);
+  border-color: #ffe69a;
+  background: var(--nq-menu-gold);
+  color: var(--nq-menu-ink);
+  font-weight: 700;
 }
 .nq-bag-reserve-grid {
   display: grid;
@@ -86,6 +91,14 @@
   padding: 0 3px 3px 0;
   list-style: none;
 }
+.nq-bag-reserve-tile,
+.nq-bag-cell,
+.nq-bag-packed-item {
+  border: var(--nq-menu-edge);
+  border-radius: 12px;
+  background: var(--nq-menu-row);
+  box-shadow: inset 0 1px 0 #ffffff12;
+}
 .nq-bag-reserve-tile {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -98,8 +111,6 @@
   min-height: 0;
   box-sizing: border-box;
   padding: 4px;
-  border: 3px solid var(--nq-slate);
-  background: #1d2033;
   color: var(--nq-white);
   font: inherit;
   cursor: pointer;
@@ -115,15 +126,16 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-bag-reserve-count {
   position: absolute;
   bottom: 2px;
   right: 3px;
   color: var(--nq-white);
-  background: var(--nq-night);
-  padding: 0 2px;
+  background: #121d3aeb;
+  padding: 1px 4px;
+  border-radius: 8px;
   line-height: 14px;
   font-size: 12px;
 }
@@ -149,9 +161,10 @@
   align-content: center;
   gap: 4px;
   padding: 8px;
-  border: 4px solid #98734d;
-  background: #493629;
-  box-shadow: inset 0 0 0 3px #2c2223;
+  border: var(--nq-menu-edge);
+  border-radius: 18px;
+  background: #121a3466;
+  box-shadow: inset 0 2px 6px #10132e40;
   flex: none;
 }
 .nq-bag-cell {
@@ -164,27 +177,25 @@
   min-width: 0;
   margin: 0;
   padding: 0;
-  border: 3px solid var(--nq-slate);
   color: inherit;
-  background: #1d2033;
   font: inherit;
   cursor: pointer;
 }
 .nq-bag-item {
   appearance: none;
-  border-color: var(--nq-white);
+  background-color: #ffffff10;
 }
 .nq-bag-monster {
-  background: #26304a;
+  background-color: #415781;
 }
 .nq-bag-equip {
-  background: #3a2f22;
+  background-color: #544863;
 }
 .nq-bag-item :is(img, .nq-model-thumb) {
   width: min(56px, 90%);
   height: min(56px, 90%);
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-bag-hero img {
   width: auto;
@@ -194,25 +205,33 @@
   max-height: 94%;
 }
 .nq-bag-empty {
-  border-color: #80654c;
-  background: #211e27;
+  border: 1px dashed #cbdcff47;
+  background: #141d3640;
+  box-shadow: none;
 }
 .nq-bag-drop-ok,
 .nq-bag-return-ok {
-  border-color: #73ddca;
-  background: #173433;
+  border: 1px solid #73ddca;
+  background: #205154;
+  box-shadow: inset 0 0 0 1px #73ddca;
 }
 .nq-bag-item.nq-focus,
 .nq-bag-reserve-tile.nq-focus,
 .nq-bag-packed-item.nq-focus {
   border-color: var(--nq-yellow);
+  box-shadow: inset 0 0 0 1px var(--nq-yellow);
+  background-color: #445680;
 }
-.nq-bag-heart {
+.nq-bag-cursor {
   position: absolute;
-  top: 0;
-  left: 2px;
-  font-size: 12px;
-  line-height: 12px;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--nq-menu-gold);
+  color: var(--nq-menu-ink);
+  pointer-events: none;
 }
 .nq-bag-lead {
   position: absolute;
@@ -222,7 +241,8 @@
   font-size: 12px;
   line-height: 16px;
   color: var(--nq-white);
-  background: #304160;
+  background: #192442eb;
+  border-radius: 0 0 10px 10px;
   text-align: center;
 }
 .nq-bag-evo {
@@ -251,7 +271,7 @@
   flex-direction: column;
   min-height: 80px;
   padding-top: 6px;
-  border-top: 2px dashed var(--nq-slate);
+  border-top: 1px solid #cbdcff33;
   gap: 4px;
 }
 .nq-bag-pouch .nq-bag-sep {
@@ -279,8 +299,6 @@
   gap: 3px;
   padding: 3px;
   min-width: 48px;
-  border: 3px solid var(--nq-slate);
-  background: #171c30;
   color: var(--nq-white);
   cursor: pointer;
   font: inherit;
@@ -290,12 +308,7 @@
   width: 32px;
   height: 32px;
   object-fit: contain;
-  image-rendering: pixelated;
-}
-.nq-bag-details {
-  border: 3px solid var(--nq-slate);
-  padding: 8px;
-  background: #141726;
+  image-rendering: auto;
 }
 .nq-bag-details .nq-party-info {
   border: 0;
@@ -310,7 +323,7 @@
   align-items: center;
   gap: 8px;
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--nq-slate);
+  border-bottom: 1px solid #cbdcff33;
 }
 .nq-bag-details .nq-party-art {
   width: 48px;
@@ -351,29 +364,28 @@
 .nq-bag-hero-bar {
   position: relative;
   height: 16px;
-  border: 1px solid #8992aa;
-  background: #302d43;
+  border: var(--nq-menu-edge);
+  border-radius: 8px;
+  background: #141c37;
+  overflow: hidden;
 }
 .nq-bag-hero-bar-fill {
+  border-radius: inherit;
   display: block;
   height: 100%;
 }
 .nq-bag-hero-bar-fill.hp {
-  background: #50bf4d;
+  background: linear-gradient(90deg, #206e56, #30845c);
 }
 .nq-bag-hero-bar-fill.xp {
-  background: #69cdbb;
+  background: linear-gradient(90deg, #26618e, #3077a4);
 }
 .nq-bag-hero-bar-value {
   position: absolute;
   inset: 0;
   text-align: center;
   color: white;
-  text-shadow:
-    -1px -1px #000,
-    1px -1px #000,
-    -1px 1px #000,
-    1px 1px #000;
+  text-shadow: 0 1px 3px #10132ec4;
 }
 .nq-bag-hero-heading {
   margin: 0 0 5px;
@@ -389,6 +401,7 @@
 }
 .nq-bag-hero-stat {
   padding: 3px 7px;
+  border-radius: 8px;
   font-size: 12px;
   line-height: 13px;
   overflow-wrap: anywhere;
@@ -423,7 +436,8 @@
 .nq-bag-hero-growth {
   padding: 5px 10px;
   border-left: 3px solid #73ddca;
-  background: #1b2033;
+  border-radius: 8px;
+  background: var(--nq-menu-row);
   line-height: 16px;
 }
 .nq-bag-hero-cap {
@@ -439,7 +453,8 @@
 }
 .nq-bag-hero-materials > div {
   padding: 2px 6px;
-  background: #252d42;
+  background: var(--nq-menu-row);
+  border-radius: 8px;
   font-size: 12px;
   line-height: 15px;
 }
@@ -460,7 +475,7 @@
 .nq-bag-detail-kind {
   margin: 0;
   padding: 2px 0 8px;
-  border-bottom: 2px solid var(--nq-slate);
+  border-bottom: 1px solid #cbdcff33;
   color: var(--nq-cloud);
   font-size: 14px;
   line-height: 20px;
@@ -468,7 +483,8 @@
 .nq-bag-effects {
   padding: 8px 10px;
   border-left: 3px solid #73ddca;
-  background: #1b2033;
+  border-radius: 8px;
+  background: var(--nq-menu-row);
 }
 .nq-bag-effects-title {
   margin: 0 0 3px;
@@ -551,15 +567,19 @@
 }
 .nq-bag-actions .nq-bag-toggle {
   white-space: nowrap;
-  border-color: #73ddca;
-  color: #73ddca;
-  background: #173433;
+}
+.nq-bag-actions .nq-bag-toggle:enabled,
+.nq-bag-actions .nq-party-evolve-ok,
+.nq-bag-actions .nq-bag-grow-ready {
+  background: var(--nq-menu-gold);
+  color: var(--nq-menu-ink);
+  border-color: #ffe69a;
+  animation: none;
 }
 .nq-bag-actions .nq-opt:disabled {
-  opacity: 0.5;
-}
-.nq-bag-grow-ready {
-  border-color: #73ddca;
+  color: #c9d3ef;
+  background: #ffffff0a;
+  cursor: not-allowed;
 }
 .nq-bag-actions .nq-wmap-keys {
   font-size: 14px;
@@ -571,14 +591,14 @@
   max-height: 50px;
   overflow: auto;
   padding-top: 6px;
-  border-top: 2px dashed var(--nq-slate);
+  border-top: 1px solid #cbdcff33;
   font-size: 16px;
   line-height: 20px;
   color: #73ddca;
 }
 .nq-bag-window button:focus-visible {
-  outline: 2px solid var(--nq-white);
-  outline-offset: 1px;
+  outline: 2px solid #ffe395;
+  outline-offset: -2px;
 }
 .nq-bag-window [draggable='true'] {
   cursor: grab;
@@ -610,14 +630,20 @@
   flex: none;
 }
 .nq-bag-pouch-controls button {
+  display: grid;
+  place-items: center;
   width: 26px;
   height: 24px;
   padding: 0;
-  border: 2px solid var(--nq-slate);
-  background: var(--nq-night);
+  border: var(--nq-menu-edge);
+  border-radius: 12px;
+  background: var(--nq-menu-row);
   color: var(--nq-white);
   font: inherit;
   font-size: 20px;
   line-height: 20px;
   cursor: pointer;
+}
+.nq-bag-pouch-controls button:first-child svg {
+  transform: rotate(180deg);
 }

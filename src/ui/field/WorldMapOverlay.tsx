@@ -6,10 +6,11 @@
  * ロジックは持たない（進みぐあいは Overworld が計算して渡す）。見つけていない名所の名前は出さない。
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { NQ } from '../../rendering/palette';
+import { contourPath, gridOutlines, mapContext, mapGradient } from './mapContours';
+import { drawAtlas } from './regionContext';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -29,12 +30,11 @@ export interface WorldMapOverlayProps {
   onClose: () => void;
 }
 
-/** 地図の 1 マス = 4 ドット。CSS で ×2 して 1 ドット = 2px（フィールドと同じ大きさのドット） */
-const DOT = 4;
-const CELL = DOT * 2;
+const RESOLUTION = 4;
+const CELL = 8;
 const MAP_INNER = 400;
 
-/** 高解像度の地方図も 400px の枠へ整数倍で収め、ドット絵をぼかさない。 */
+/** 地図のタップ位置と各県のしるしは同じマス座標を使う。 */
 export const regionDisplayCell = (r: Pick<RegionGrid, 'width' | 'height'>): number =>
   Math.max(1, Math.min(CELL, Math.floor(MAP_INNER / Math.max(r.width, r.height))));
 
@@ -45,59 +45,45 @@ function cellsOf(r: RegionGrid, k: number): [number, number][] {
   return out;
 }
 
-function painter(canvas: HTMLCanvasElement, r: MapRegionInfo) {
-  canvas.width = r.width * DOT;
-  canvas.height = r.height * DOT;
-  const ctx = canvas.getContext('2d')!;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  return (x: number, y: number, w: number, h: number, col: string) => {
-    ctx.fillStyle = col;
-    ctx.fillRect(x, y, w, h);
-  };
+function drawCapital(ctx: CanvasRenderingContext2D, [x, y]: [number, number]) {
+  ctx.beginPath();
+  ctx.arc(x + 0.5, y + 0.5, 1.12, 0, 2 * Math.PI);
+  ctx.fillStyle = '#e05250';
+  ctx.fill();
+  ctx.strokeStyle = '#fffbe3';
+  ctx.lineWidth = 0.55;
+  ctx.stroke();
 }
 
-/** 行ったことのある県の番号（未踏の県と海は -1。未踏の県は 海と おなじに かく） */
-const seenAt = (r: MapRegionInfo, x: number, y: number): number => {
-  const k = areaAt(r, x, y);
-  return k >= 0 && r.areas[k]?.visited ? k : -1;
-};
-
-/** 海（波）→ 県（中ボスを倒した県は明るい緑）→ 県境 → 海岸線 → 県庁所在地。未踏の県は かかない（海に見える） */
+/** 地方図では未踏の県を輪郭ごと隠す。 */
 function drawRegion(canvas: HTMLCanvasElement, r: MapRegionInfo): void {
-  const px = painter(canvas, r);
-  const areaAt = seenAt;
-  for (let y = 0; y < r.height; y++)
-    for (let x = 0; x < r.width; x++) {
-      const X = x * DOT;
-      const Y = y * DOT;
-      const k = areaAt(r, x, y);
-      if (k < 0) {
-        px(X, Y, DOT, DOT, NQ.azure);
-        if ((x * 7 + y * 3) % 13 === 0) px(X, Y + 1, 2, 1, NQ.sky);
-        continue;
-      }
-      const a = r.areas[k];
-      px(X, Y, DOT, DOT, a?.boss === 'done' ? NQ.lime : NQ.leaf);
-      const right = areaAt(r, x + 1, y);
-      const down = areaAt(r, x, y + 1);
-      if (right >= 0 && right !== k) px(X + DOT - 1, Y, 1, DOT, NQ.forest);
-      if (down >= 0 && down !== k) px(X, Y + DOT - 1, DOT, 1, NQ.forest);
-      if (areaAt(r, x - 1, y) < 0) px(X, Y, 1, DOT, NQ.ink);
-      if (right < 0) px(X + DOT - 1, Y, 1, DOT, NQ.ink);
-      if (areaAt(r, x, y - 1) < 0) px(X, Y, DOT, 1, NQ.ink);
-      if (down < 0) px(X, Y + DOT - 1, DOT, 1, NQ.ink);
-    }
-  for (const a of r.areas) if (a.visited) px(a.capital[0] * DOT + 1, a.capital[1] * DOT + 1, 2, 2, NQ.red);
+  const ctx = drawAtlas(
+    canvas,
+    r.width,
+    r.height,
+    RESOLUTION,
+    (x, y) => {
+      const area = areaAt(r, x, y);
+      return r.areas[area]?.visited ? area : -1;
+    },
+    (key) => (r.areas[key]?.boss === 'done' ? 'cleared' : 'visited'),
+  );
+  for (const area of r.areas) if (area.visited) drawCapital(ctx, area.capital);
 }
 
-/** えらんでいる県を明るくぬる（CSS で点滅させる） */
 function drawSelection(canvas: HTMLCanvasElement, r: MapRegionInfo, k: number): void {
-  const px = painter(canvas, r);
-  // 未踏の県は 形も 出さない
-  if (!r.areas[k]?.visited) return;
-  for (const [x, y] of cellsOf(r, k)) px(x * DOT, y * DOT, DOT, DOT, NQ.cream);
-  const cap = r.areas[k]?.capital;
-  if (cap) px(cap[0] * DOT + 1, cap[1] * DOT + 1, 2, 2, NQ.red);
+  const ctx = mapContext(canvas, r.width, r.height, RESOLUTION);
+  const area = r.areas[k];
+  if (!area?.visited) return;
+  const rings = gridOutlines(r.width, r.height, (x, y) => (areaAt(r, x, y) === k ? k : -1)).get(k);
+  if (!rings) return;
+  const path = contourPath(rings);
+  ctx.fillStyle = mapGradient(ctx, r.height, '#fff4b2', '#ffce67');
+  ctx.fill(path);
+  ctx.strokeStyle = '#fffad7';
+  ctx.lineWidth = 0.66;
+  ctx.stroke(path);
+  drawCapital(ctx, area.capital);
 }
 
 /** 主人公が立つマス：県の外わくの中の at の位置に、いちばん近いその県のマス */
@@ -306,7 +292,7 @@ function RegionWorldMapOverlay({
               aria-label={t('field.mapPreviousRegion')}
               onClick={() => pickRegion(-1)}
             >
-              ◀
+              <MenuIcon name="chevron" size={24} />
             </button>
             <RubyLabel text={region?.name ?? ''} class="nq-wmap-rname" />
             <button
@@ -315,7 +301,7 @@ function RegionWorldMapOverlay({
               aria-label={t('field.mapNextRegion')}
               onClick={() => pickRegion(1)}
             >
-              ▶
+              <MenuIcon name="chevron" size={24} />
             </button>
           </div>
           <div class="nq-wmap-view">
@@ -331,7 +317,7 @@ function RegionWorldMapOverlay({
                   (a) =>
                     a.boss === 'done' && (
                       <span key={a.id} class="nq-wmap-pin" style={pinAt(a.capital, cell)}>
-                        <PixelIcon name="boss" scale={2} />
+                        <GameIcon name="boss" scale={2} />
                       </span>
                     ),
                 )}
@@ -356,12 +342,12 @@ function RegionWorldMapOverlay({
                       challengeIslandBoss();
                     }}
                   >
-                    <PixelIcon name="dungeon" scale={3} />
+                    <GameIcon name="dungeon" scale={3} />
                   </button>
                 )}
                 {heroLocation && (
                   <span class="nq-wmap-pin nq-wmap-hero" style={pinAt(heroLocation, cell)}>
-                    <PixelIcon name="hero" scale={2} />
+                    <GameIcon name="hero" scale={2} />
                   </span>
                 )}
               </div>
@@ -384,7 +370,7 @@ function RegionWorldMapOverlay({
           </div>
           {region?.status === 'stub' ? (
             <div class="nq-wmap-info nq-wmap-barrier">
-              <PixelIcon name="gate" scale={6} />
+              <GameIcon name="gate" scale={6} />
               <RubyLabel text={region.name} class="nq-wmap-aname" />
               <p>
                 <RubyLabel text={t('field.mapIslandBarrier')} />
@@ -396,7 +382,7 @@ function RegionWorldMapOverlay({
                 <RubyLabel text={area.visited ? area.name : t('field.dexUnknown')} class="nq-wmap-aname" />
                 {area.id === here?.areaId && (
                   <span class="nq-wmap-here">
-                    <PixelIcon name="hero" scale={2} />
+                    <GameIcon name="hero" scale={2} />
                     {t('field.mapHere')}
                   </span>
                 )}
@@ -408,7 +394,7 @@ function RegionWorldMapOverlay({
               )}
               {area.boss !== 'none' && (
                 <p class="nq-wmap-row">
-                  <PixelIcon name="boss" scale={3} />
+                  <GameIcon name="boss" scale={3} />
                   <RubyLabel text={t('field.mapBoss')} />
                   <span class={area.boss === 'done' ? 'nq-wmap-ok' : 'nq-wmap-yet'}>
                     <RubyLabel text={t(area.boss === 'done' ? 'field.mapBossDone' : 'field.mapBossYet')} />
@@ -416,7 +402,7 @@ function RegionWorldMapOverlay({
                 </p>
               )}
               <p class="nq-wmap-row">
-                <PixelIcon name="star" scale={3} />
+                <MenuIcon name="star" size={24} />
                 {t('field.mapStamps')}
                 <span class="nq-wmap-ok">
                   {found}/{area.stamps.length}
@@ -425,14 +411,14 @@ function RegionWorldMapOverlay({
               <ul class="nq-wmap-stamps">
                 {area.stamps.map((s, i) => (
                   <li key={i} class={s.name === null ? 'nq-wmap-yet' : ''}>
-                    <PixelIcon name={s.box ? 'chest' : s.name === null ? 'star-off' : 'star'} scale={2} />
+                    <MenuIcon name={s.box ? 'chest' : 'star'} size={18} />
                     <RubyLabel text={s.name ?? t('field.mapUnknown')} />
                   </li>
                 ))}
               </ul>
               {region?.islandBoss.state !== 'locked' && (
                 <div class={`nq-wmap-island-boss nq-wmap-island-boss-${region.islandBoss.state}`}>
-                  <PixelIcon name="dungeon" scale={3} />
+                  <GameIcon name="dungeon" scale={3} />
                   <span>
                     <RubyLabel text={`${t('field.mapIslandBoss')}: ${region.islandBoss.name}`} />
                   </span>

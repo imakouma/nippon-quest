@@ -1,4 +1,4 @@
-import { ROAD_TILE } from '../../core/world/ground';
+import { CLIFF_TILE, RIDGE_TILE, ROAD_TILE, STAIRS_TILE } from '../../core/world/ground';
 import { NQ } from '../../rendering/palette';
 import { LOCKED_REGION_TILE } from '../../shared/regionVisibility';
 
@@ -20,11 +20,14 @@ const TILE_COLOR: Record<number, string> = {
   153: NQ.aqua,
   154: NQ.aqua,
   155: NQ.lime,
-  156: NQ.sprout,
+  156: NQ.lime,
   157: NQ.green,
   158: NQ.green,
   161: NQ.slate,
   162: NQ.slate,
+  [RIDGE_TILE]: NQ.tan,
+  [CLIFF_TILE]: NQ.tan,
+  [STAIRS_TILE]: NQ.sand,
   [ROAD_TILE]: NQ.sand,
   164: NQ.slate,
   165: NQ.slate,
@@ -60,8 +63,5 @@ const TILE_COLOR: Record<number, string> = {
 
 export const areaMapTerrainColor = (tile: number): string => TILE_COLOR[tile] ?? NQ.leaf;
 
-/**
- * 拡大率に応じた1マスあたりの描画画素数。
- * CSSで同じ粗い絵を伸ばさず、段階ごとに細かなタイル原画へ描き直す。
- */
-export const terrainDetailScale = (zoom: number): 1 | 4 | 8 => (zoom >= 2 ? 8 : zoom >= 1.5 ? 4 : 1);
+/** 1マスの画素数。各段階で輪郭を描き直す。 */
+export const terrainDetailScale = (zoom: number): number => (zoom >= 2 ? 12 : zoom >= 1.5 ? 8 : 4);

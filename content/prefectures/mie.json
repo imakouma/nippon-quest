@@ -15,70 +15,60 @@
       "id": "ise-jingu",
       "name": "伊勢神宮[いせじんぐう]",
       "kind": "landmark",
-      "imageKey": "motif.mie.ise-jingu",
       "blurb": "伊勢市[いせし]に ある 神社[じんじゃ]。20年[ねん]ごとに 建物[たてもの]を 新[あたら]しく 建[た]てかえる。"
     },
     {
       "id": "iga-ninja",
       "name": "伊賀[いが]の 忍者[にんじゃ]",
       "kind": "history",
-      "imageKey": "motif.mie.iga-ninja",
       "blurb": "伊賀市[いがし]は、むかし 忍者[にんじゃ]が いた ことで 有名[ゆうめい]な 町[まち]。"
     },
     {
       "id": "onigajo",
       "name": "鬼ヶ城[おにがじょう]",
       "kind": "nature",
-      "imageKey": "motif.mie.onigajo",
       "blurb": "熊野市[くまのし]の 海岸[かいがん]。波[なみ]に けずられた 大[おお]きな 岩[いわ]の あなが ならぶ。"
     },
     {
       "id": "akame-48taki",
       "name": "赤目四十八滝[あかめしじゅうはちたき]",
       "kind": "nature",
-      "imageKey": "motif.mie.akame-48taki",
       "blurb": "名張市[なばりし]の 谷[たに]に、たくさんの 滝[たき]が つづく。"
     },
     {
       "id": "gozaishodake",
       "name": "御在所岳[ございしょだけ]",
       "kind": "nature",
-      "imageKey": "motif.mie.gozaishodake",
       "blurb": "三重県[みえけん]と 滋賀県[しがけん]の さかいに ある 山[やま]。ロープウェイで のぼれる。"
     },
     {
       "id": "ago-shinju",
       "name": "英虞湾[あごわん]の 真珠[しんじゅ]",
       "kind": "craft",
-      "imageKey": "motif.mie.ago-shinju",
       "blurb": "英虞湾[あごわん]では、あこや貝[がい]を 育[そだ]てて 真珠[しんじゅ]を 作[つく]る。"
     },
     {
       "id": "iseebi",
       "name": "伊勢[いせ]えび",
       "kind": "food",
-      "imageKey": "motif.mie.iseebi",
       "blurb": "鳥羽[とば]や 志摩[しま]の 海[うみ]で とれる、大[おお]きな えび。"
     },
     {
       "id": "matsusakaushi",
       "name": "松阪牛[まつさかうし]",
       "kind": "food",
-      "imageKey": "motif.mie.matsusakaushi",
       "blurb": "松阪市[まつさかし]の あたりで 育[そだ]てられた 牛[うし]の お肉[にく]。とても 有名[ゆうめい]。"
     },
     {
       "id": "bankoyaki",
       "name": "萬古焼[ばんこやき]",
       "kind": "craft",
-      "imageKey": "motif.mie.bankoyaki",
       "blurb": "四日市市[よっかいちし]で 作[つく]られる やきもの。土[ど]なべや 急須[きゅうす]が 有名[ゆうめい]。"
     },
     {
       "id": "kuwana-hamaguri",
       "name": "桑名[くわな]の はまぐり",
       "kind": "food",
-      "imageKey": "motif.mie.kuwana-hamaguri",
       "blurb": "大[おお]きな 川[かわ]が 海[うみ]に 流[なが]れこむ 桑名[くわな]で とれる はまぐり。"
     }
   ],
@@ -388,7 +378,6 @@
       {
         "id": "npc-mie-shop",
         "name": "はまぐり屋[や]の おばちゃん",
-        "spriteKey": "char.npc-mie-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -399,7 +388,6 @@
       {
         "id": "npc-mie-smith",
         "name": "萬古焼[ばんこやき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-mie-smith",
         "role": "smith",
         "dialogue": [
           {

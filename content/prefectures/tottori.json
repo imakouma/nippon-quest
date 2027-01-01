@@ -15,70 +15,60 @@
       "id": "tottori-sakyu",
       "name": "鳥取砂丘[とっとりさきゅう]",
       "kind": "nature",
-      "imageKey": "motif.tottori.tottori-sakyu",
       "blurb": "海[うみ]ぞいに 広[ひろ]がる 大[おお]きな 砂[すな]の おか。風[かぜ]が 砂[すな]の 上[うえ]に もようを つける。"
     },
     {
       "id": "daisen",
       "name": "大山[だいせん]",
       "kind": "nature",
-      "imageKey": "motif.tottori.daisen",
       "blurb": "中国地方[ちゅうごくちほう]で いちばん 高[たか]い 山[やま]。すがたが 美[うつく]しく「伯耆富士[ほうきふじ]」とも よばれる。"
     },
     {
       "id": "nageiredo",
       "name": "三徳山[みとくさん]の 投入堂[なげいれどう]",
       "kind": "landmark",
-      "imageKey": "motif.tottori.nageiredo",
       "blurb": "がけの くぼみに はめこむように 建[た]てられた、ふしぎな お堂[どう]。"
     },
     {
       "id": "kurayoshi-shirakabe",
       "name": "倉吉[くらよし]の 白壁土蔵群[しらかべどぞうぐん]",
       "kind": "history",
-      "imageKey": "motif.tottori.kurayoshi-shirakabe",
       "blurb": "倉吉市[くらよしし]の 川[かわ]ぞいに、白[しろ]い かべと 赤[あか]い 屋根[やね]の 古[ふる]い 蔵[くら]が ならぶ。"
     },
     {
       "id": "kaike-onsen",
       "name": "皆生温泉[かいけおんせん]",
       "kind": "landmark",
-      "imageKey": "motif.tottori.kaike-onsen",
       "blurb": "米子市[よなごし]の 海[うみ]ぞいに ある 温泉[おんせん]の 町[まち]。"
     },
     {
       "id": "uradome",
       "name": "浦富海岸[うらどめかいがん]",
       "kind": "nature",
-      "imageKey": "motif.tottori.uradome",
       "blurb": "小[ちい]さな 島[しま]や 岩[いわ]が つづく、美[うつく]しい 海岸[かいがん]。水[みず]が とても すんでいる。"
     },
     {
       "id": "beni-zuwai",
       "name": "境港[さかいみなと]の ベニズワイガニ",
       "kind": "food",
-      "imageKey": "motif.tottori.beni-zuwai",
       "blurb": "境港[さかいみなと]には、赤[あか]い ベニズワイガニが たくさん 水[みず]あげ される。"
     },
     {
       "id": "nijisseiki-nashi",
       "name": "二十世紀梨[にじっせいきなし]",
       "kind": "food",
-      "imageKey": "motif.tottori.nijisseiki-nashi",
       "blurb": "鳥取県[とっとりけん]で むかしから 作[つく]られてきた、みずみずしい 青[あお]い なし。"
     },
     {
       "id": "rakkyo",
       "name": "砂丘[さきゅう]らっきょう",
       "kind": "food",
-      "imageKey": "motif.tottori.rakkyo",
       "blurb": "鳥取市[とっとりし]の 砂地[すなち]の 畑[はたけ]で 作[つく]られる らっきょう。秋[あき]には むらさきの 花[はな]が さく。"
     },
     {
       "id": "inshu-washi",
       "name": "因州和紙[いんしゅうわし]",
       "kind": "craft",
-      "imageKey": "motif.tottori.inshu-washi",
       "blurb": "鳥取市[とっとりし]の 青谷[あおや]などで 作[つく]られる 和紙[わし]。書道[しょどう]の 紙[かみ]が 有名[ゆうめい]。"
     }
   ],
@@ -407,7 +397,6 @@
       {
         "id": "npc-tottori-shop",
         "name": "梨屋[なしや]さんの おばあちゃん",
-        "spriteKey": "char.npc-tottori-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -418,7 +407,6 @@
       {
         "id": "npc-tottori-smith",
         "name": "因州和紙[いんしゅうわし]の 職人[しょくにん]",
-        "spriteKey": "char.npc-tottori-smith",
         "role": "smith",
         "dialogue": [
           {

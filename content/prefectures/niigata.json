@@ -15,105 +15,90 @@
       "id": "shinanogawa",
       "name": "信濃川[しなのがわ]",
       "kind": "nature",
-      "imageKey": "motif.niigata.shinanogawa",
       "blurb": "日本[にほん]で いちばん 長[なが]い 川[かわ]。長野県[ながのけん]から 流[なが]れてきて、新潟市[にいがたし]で 海[うみ]に そそぐ。"
     },
     {
       "id": "uonuma-okome",
       "name": "魚沼[うおぬま]の お米[こめ]",
       "kind": "food",
-      "imageKey": "motif.niigata.uonuma-okome",
       "blurb": "魚沼[うおぬま]は おいしい お米[こめ]の 産地[さんち]。新潟県[にいがたけん]は お米[こめ]の 生産量[せいさんりょう]が 日本[にほん]で いちばん。"
     },
     {
       "id": "nagaoka-hanabi",
       "name": "長岡[ながおか]まつりの 花火[はなび]",
       "kind": "festival",
-      "imageKey": "motif.niigata.nagaoka-hanabi",
       "blurb": "長岡市[ながおかし]で 夏[なつ]に ひらかれる 大[おお]きな 花火[はなび]大会[たいかい]。信濃川[しなのがわ]の 上[うえ]に 花火[はなび]が 上[あ]がる。"
     },
     {
       "id": "tsubame-sanjo",
       "name": "燕三条[つばめさんじょう]の 金物[かなもの]",
       "kind": "craft",
-      "imageKey": "motif.niigata.tsubame-sanjo",
       "blurb": "燕市[つばめし]と 三条市[さんじょうし]は、スプーンや なべなど 金属[きんぞく]の 道具[どうぐ]作[づく]りが さかん。"
     },
     {
       "id": "ojiya-chijimi",
       "name": "小千谷縮[おぢやちぢみ]",
       "kind": "craft",
-      "imageKey": "motif.niigata.ojiya-chijimi",
       "blurb": "小千谷市[おぢやし]で 作[つく]られる 麻[あさ]の 布[ぬの]。冬[ふゆ]に 雪[ゆき]の 上[うえ]に 広[ひろ]げて さらす。"
     },
     {
       "id": "sasagawa-nagare",
       "name": "笹川流[ささがわなが]れ",
       "kind": "nature",
-      "imageKey": "motif.niigata.sasagawa-nagare",
       "blurb": "村上市[むらかみし]の 海岸[かいがん]。青[あお]い 海[うみ]と、おもしろい 形[かたち]の 岩[いわ]が つづく。"
     },
     {
       "id": "shiobiki-zake",
       "name": "村上[むらかみ]の 塩引[しおび]き鮭[ざけ]",
       "kind": "food",
-      "imageKey": "motif.niigata.shiobiki-zake",
       "blurb": "村上市[むらかみし]の 名物[めいぶつ]。塩[しお]を した 鮭[さけ]を、冬[ふゆ]の 北風[きたかぜ]に あてて ほす。"
     },
     {
       "id": "oyashirazu",
       "name": "親不知[おやしらず]",
       "kind": "nature",
-      "imageKey": "motif.niigata.oyashirazu",
       "blurb": "けわしい 山[やま]が そのまま 海[うみ]に おちこむ がけの 海岸[かいがん]。むかしは 通[とお]るのが たいへんな 道[みち]だった。"
     },
     {
       "id": "itoigawa-hisui",
       "name": "糸魚川[いといがわ]の ヒスイ",
       "kind": "nature",
-      "imageKey": "motif.niigata.itoigawa-hisui",
       "blurb": "糸魚川[いといがわ]の 川[かわ]や 海岸[かいがん]では、みどり色[いろ]の 美[うつく]しい 石[いし]「ヒスイ」が 見[み]つかる。"
     },
     {
       "id": "takada-yozakura",
       "name": "高田[たかだ]の 夜[よ]ざくら",
       "kind": "landmark",
-      "imageKey": "motif.niigata.takada-yozakura",
       "blurb": "上越市[じょうえつし]の お城[しろ]の あとの 公園[こうえん]。春[はる]には 夜[よる]の さくらが あかりに てらされる。"
     },
     {
       "id": "myokosan",
       "name": "妙高山[みょうこうさん]",
       "kind": "nature",
-      "imageKey": "motif.niigata.myokosan",
       "blurb": "長野県[ながのけん]との さかいに 近[ちか]い 大[おお]きな 火山[かざん]。すがたが 美[うつく]しく「越後富士[えちごふじ]」とも よばれる。"
     },
     {
       "id": "hyoko",
       "name": "瓢湖[ひょうこ]",
       "kind": "nature",
-      "imageKey": "motif.niigata.hyoko",
       "blurb": "阿賀野市[あがのし]の 湖[みずうみ]。冬[ふゆ]に なると、北[きた]の 国[くに]から ハクチョウが たくさん やって くる。"
     },
     {
       "id": "sado-kinzan",
       "name": "佐渡金山[さどきんざん]",
       "kind": "history",
-      "imageKey": "motif.niigata.sado-kinzan",
       "blurb": "むかし 金[きん]や 銀[ぎん]を ほった 鉱山[こうざん]の あと。世界遺産[せかいいさん]に なっている。"
     },
     {
       "id": "taraibune",
       "name": "たらい舟[ぶね]",
       "kind": "landmark",
-      "imageKey": "motif.niigata.taraibune",
       "blurb": "大[おお]きな たらいのような 形[かたち]の 舟[ふね]。佐渡[さど]の 小木[おぎ]の 海[うみ]で のる ことが できる。"
     },
     {
       "id": "sado-toki",
       "name": "佐渡[さど]の トキ",
       "kind": "nature",
-      "imageKey": "motif.niigata.sado-toki",
       "blurb": "佐渡島[さどがしま]で 大切[たいせつ]に 育[そだ]てられ、空[そら]に もどされた 鳥[とり]。つばさを 広[ひろ]げると うすい ピンク色[いろ]。"
     }
   ],
@@ -432,7 +417,6 @@
       {
         "id": "npc-niigata-shop",
         "name": "笹[ささ]だんご屋[や]の おばあちゃん",
-        "spriteKey": "char.npc-niigata-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -443,7 +427,6 @@
       {
         "id": "npc-niigata-smith",
         "name": "燕三条[つばめさんじょう]の 職人[しょくにん]",
-        "spriteKey": "char.npc-niigata-smith",
         "role": "smith",
         "dialogue": [
           {
