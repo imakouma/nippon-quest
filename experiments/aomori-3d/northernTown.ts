@@ -3,6 +3,7 @@ import { Scenery } from './scenery';
 import { createCottage } from './cottage';
 import { sendaiShopfront } from './sendaiShopfronts';
 import { akitaShopfront } from './akitaShopfronts';
+import { yamagataShopfront } from './yamagataShopfronts';
 import { moriokaShopfront } from './moriokaShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
@@ -139,6 +140,7 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
   const bg = map.layers.find((l) => l.name === 'background')!.data!;
   const shops = townPlan(id).homes;
   const city = isCity(id);
+  const shopfront = id === 'akita' ? akitaShopfront : id === 'yamagata' ? yamagataShopfront : undefined;
   const models = new Map<number, Scenery>();
   for (const house of shops) {
     const world = new Scenery();
@@ -155,11 +157,10 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
       }
     }
     if (role !== 'home') {
-      const signZ = z + (id === 'akita' ? 0.31 : 0.406);
+      const signZ = z + (shopfront ? 0.31 : 0.406);
       tradeSign(new RoomArt(world, x - 1.34, signZ, city ? 1.873 : 1.264), role);
     }
-    const storefront =
-      id === 'akita' ? akitaShopfront(house) : id === 'iwate' && moriokaShopfront(house, bg, width);
+    const storefront = shopfront?.(house) ?? (id === 'iwate' && moriokaShopfront(house, bg, width));
     if (storefront) {
       world.model(storefront);
     } else if (city) {
