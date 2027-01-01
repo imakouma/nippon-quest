@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
-import { buildEntranceIcons } from '../../rendering/overworld/entranceIcons';
 import { addRealWorldLandmarks, type RegisterLandmarks } from './realWorldLandmarks';
 
 type PresentedMap = [
@@ -28,7 +27,6 @@ export function createMapLayers(scene: Phaser.Scene, mapKey: string, tileSize: n
   // The visible landscape is owned exclusively by the 3D renderer.
   map.createLayer('background', tileset, 0, 0)?.setVisible(false);
   if (map.getLayer('decor')) map.createLayer('decor', tileset, 0, 0)?.setVisible(false);
-  if (mapKey.endsWith('-field') || mapKey.endsWith('-enclave')) buildEntranceIcons(scene);
 
   const collision = map.createLayer('collision', tileset, 0, 0);
   collision?.setVisible(false);

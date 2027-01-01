@@ -3,7 +3,6 @@ import { DIRS, type Dir } from '../../rendering/characters';
 import { createPhaserNpc } from './phaserNpc';
 import type { WanderingNpc } from './npcWander';
 
-const TILE = 16;
 const WATER_TILE = 3;
 const DELTA: Record<Dir, [number, number]> = {
   down: [0, 1],
@@ -23,7 +22,7 @@ interface CreatePhaserHarborInput {
   inside: (x: number, y: number) => boolean;
 }
 
-/** 港の向き・桟橋・船・船頭をまとめて生成する。 */
+/** 船と桟橋は3Dで描画する。海の向きを調べ、陸を向いた船頭と航路を登録する。 */
 export function createPhaserHarbor(scene: Phaser.Scene, input: CreatePhaserHarborInput): WanderingNpc {
   const [tileX, tileY] = input.tile;
   const background = input.map.getLayer('background');
@@ -39,34 +38,6 @@ export function createPhaserHarbor(scene: Phaser.Scene, input: CreatePhaserHarbo
       run = length;
       sea = direction;
     }
-  }
-
-  const [dx, dy] = DELTA[sea];
-  if (run > 0) {
-    const pierLength = Math.min(2, run - 1);
-    for (let step = 1; step <= pierLength; step++)
-      scene.add
-        .image(
-          (tileX + dx * step) * TILE + TILE / 2,
-          (tileY + dy * step) * TILE + TILE / 2,
-          dx ? 'fld.pier.h' : 'fld.pier.v',
-        )
-        .setDepth(2);
-    const shipX = (tileX + dx * (pierLength + 1)) * TILE + TILE / 2;
-    const shipY = (tileY + dy * (pierLength + 1)) * TILE + TILE / 2;
-    const ship = scene.add
-      .image(shipX, shipY, 'fld.ship')
-      .setFlipX(dx > 0)
-      .setDepth(shipY + 12);
-    scene.tweens.add({
-      targets: ship,
-      y: shipY - 1,
-      yoyo: true,
-      repeat: -1,
-      duration: 900,
-      ease: 'Stepped',
-      easeParams: [2],
-    });
   }
 
   const land: Dir = sea === 'up' ? 'down' : sea === 'down' ? 'up' : sea === 'left' ? 'right' : 'left';

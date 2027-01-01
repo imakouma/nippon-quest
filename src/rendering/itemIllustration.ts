@@ -811,7 +811,6 @@ function crafts(shape: ItemShape, { a, b, c }: Colors) {
 function supplies(shape: ItemShape, { a, b, c }: Colors, id: string) {
   switch (shape) {
     case 'charcoal':
-    case 'incense':
     case 'rush':
       return turn(
         21,
@@ -880,8 +879,6 @@ function supplies(shape: ItemShape, { a, b, c }: Colors, id: string) {
         form(b, 'M22 76L79 18L73 38L58 45L70 44Q51 78 22 76') +
         line(c, 4, 'M10 89L70 27')
       );
-    case 'crate':
-      return tile(a, 9, 28, 82, 55) + tile(b, 7, 18, 86, 22) + tile(c, 39, 18, 22, 65);
   }
 }
 

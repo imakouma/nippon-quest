@@ -42,25 +42,19 @@ export function isTransitionLocked(
   return !allRegionBossesDefeated(progress, area.id, required);
 }
 
-interface TintableTransitionIcon {
-  isTinted: boolean;
-  setTint(color: number): unknown;
-  clearTint(): unknown;
-}
-
-/** 入口画像を現在のロック状態へそろえ、地域ダンジョンが今開いたかを返す。 */
+/* 地域の最後の主を倒して入口が開いた瞬間だけ通知する。 */
 export function syncTransitionLocks(
   reasons: ReadonlyMap<number, string>,
-  icons: ReadonlyMap<number, TintableTransitionIcon>,
+  closed: Set<number>,
   locked: (tile: number) => boolean,
 ): boolean {
   let regionDungeonOpened = false;
-  for (const [tile, icon] of icons) {
-    const wasLocked = icon.isTinted;
+  for (const [tile, reason] of reasons) {
+    const wasLocked = closed.has(tile);
     const isLocked = locked(tile);
-    if (isLocked) icon.setTint(0x555566);
-    else icon.clearTint();
-    if (reasons.get(tile) === 'regionBosses' && wasLocked && !isLocked) regionDungeonOpened = true;
+    if (isLocked) closed.add(tile);
+    else closed.delete(tile);
+    if (reason === 'regionBosses' && wasLocked && !isLocked) regionDungeonOpened = true;
   }
   return regionDungeonOpened;
 }

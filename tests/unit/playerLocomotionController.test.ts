@@ -28,34 +28,9 @@ const sprite = () => ({
   },
 });
 
-const shadow = () => ({
-  x: 0,
-  y: 0,
-  data: new Map<string, unknown>(),
-  setPosition(x: number, y: number) {
-    this.x = x;
-    this.y = y;
-    return this;
-  },
-  setScale() {
-    return this;
-  },
-  setData(key: string, value: unknown) {
-    this.data.set(key, value);
-    return this;
-  },
-});
-
 describe('PlayerLocomotionController', () => {
   it('delivers one foot plant and one arrival for one completed tile step', () => {
-    const controller = new PlayerLocomotionController(
-      sprite() as never,
-      shadow() as never,
-      16,
-      'right',
-      { x: 2, y: 3 },
-      'hero',
-    );
+    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
 
     expect(
       controller.dispatch({
@@ -72,14 +47,7 @@ describe('PlayerLocomotionController', () => {
   });
 
   it('alternates the 3D walk phase across tile boundaries, even with an idle frame', () => {
-    const controller = new PlayerLocomotionController(
-      sprite() as never,
-      shadow() as never,
-      16,
-      'right',
-      { x: 2, y: 3 },
-      'hero',
-    );
+    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
     for (let step = 0; step < 2; step++) {
       controller.dispatch({
         type: 'step',
@@ -97,14 +65,7 @@ describe('PlayerLocomotionController', () => {
 
   it('keeps the tracked foot position still during repeated wall bumps but follows real steps', () => {
     const player = sprite();
-    const controller = new PlayerLocomotionController(
-      player as never,
-      shadow() as never,
-      16,
-      'down',
-      { x: 2, y: 3 },
-      'hero',
-    );
+    const controller = new PlayerLocomotionController(player as never, 16, 'down', { x: 2, y: 3 }, 'hero');
     const target = controller.cameraTarget;
     for (let repeat = 0; repeat < 3; repeat++) {
       controller.dispatch({ type: 'bump', direction: 'down' });
@@ -120,12 +81,10 @@ describe('PlayerLocomotionController', () => {
     expect(target).toEqual({ x: 40, y: 72 });
   });
 
-  it('interpolates one shared terrain height for the player and shadow while stepping', () => {
+  it('interpolates terrain height for the player and camera while stepping', () => {
     const player = sprite();
-    const playerShadow = shadow();
     const controller = new PlayerLocomotionController(
       player as never,
-      playerShadow as never,
       16,
       'down',
       { x: 1, y: 73 },
@@ -133,7 +92,7 @@ describe('PlayerLocomotionController', () => {
       (_x, y) => (y === 73 ? 4 : y === 74 ? 3 : 0),
     );
 
-    expect(playerShadow.y).toBe(73 * 16 + 8 - 4 * 4 + 6);
+    expect(controller.cameraTarget.y).toBe(73 * 16 + 8 - 4 * 4);
     expect(player.data.get('fieldElevation')).toBe(4);
     controller.dispatch({
       type: 'step',
@@ -142,9 +101,9 @@ describe('PlayerLocomotionController', () => {
       to: { x: 1, y: 74 },
     });
     controller.advance(80);
-    expect(playerShadow.y).toBe(73.5 * 16 + 8 - 3.5 * 4 + 6);
+    expect(controller.cameraTarget.y).toBe(73.5 * 16 + 8 - 3.5 * 4);
     expect(player.data.get('fieldElevation')).toBe(3.5);
     controller.advance(80);
-    expect(playerShadow.y).toBe(74 * 16 + 8 - 3 * 4 + 6);
+    expect(controller.cameraTarget.y).toBe(74 * 16 + 8 - 3 * 4);
   });
 });
