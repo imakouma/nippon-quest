@@ -6813,18 +6813,6 @@ legacy.kokugo.g5.jpn-5-1.fe3e55e2864d,5,kokugo.g5.legacy-jpn-5-1,choice,「確�
 c2: さん
 c3: うえ
 c4: した",c1: たし,「確」は「たし」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-002.json,13,a2d937288115f614321a9871a824d9731b97164a11706aaf7aeac291af88c14d
-source.kokugo.g5.jpn-5-1.0404203998b7,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「意見（自分の主張や考え）」を書いているものはどれですか。,"a: 今日は朝から大雨が降っている。
-b: 図書室には本が3000冊ある。
-c: 学校に植物を増やす方がよいと考える。
-d: 昨日の給食はカレーだった。",c: 学校に植物を増やす方がよいと考える。,「〜すべきだ」「〜の方がよいと考える」など、自分の主張を述べるものを「意見」といいます。,配当学年より上の漢字（ルビなし）: 降冊,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,8,00c267691e9b40411239dc7a532576b6729ef9314d532760420131757fae21f9
-source.kokugo.g5.jpn-5-1.c49ae7d83d53,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「感想（心で感じたこと）」を書いているものはどれですか。,"a: 富士山は日本で一番高い山だ。
-b: 頂上からの景色を見て、とても感動した。
-c: 登山道をもっと整備するべきだ。
-d: 毎年多くの人が富士山に登る。",b: 頂上からの景色を見て、とても感動した。,出来事に対して「うれしかった」「おどろいた」など、心に浮かんだ思いを「感想」といいます。,配当学年より上の漢字（ルビなし）: 頂浮,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,9,97f098a74d349d9064f4907e0cf81e46b1975523caea9ae28498a7ffb7fe44bb
-source.kokugo.g5.jpn-5-1.ff233b523375,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「事実（実際にあったこと）」を書いているものはどれですか。,"a: アンケートでは、30人中20人が賛成した。
-b: 私はこの結果にとてもおどろいた。
-c: 学校はこの案を採用すべきだと思う。
-d: もっと多くの人が賛成するはずだ。",a: アンケートでは、30人中20人が賛成した。,誰が見ても変わらないデータや出来事を「事実」といいます。,配当学年より上の漢字（ルビなし）: 私誰,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,7,63b81535245c4454efa3bfa4c12d9572a0b5382dd61798112b9e45dffec0e961
 legacy.kokugo.g5.jpn-5-2.17da9de9249f,5,kokugo.g5.legacy-jpn-5-2,choice,「希望」と似た意味の言葉は？,"c1: 願い
 c2: 絶望
 c3: 失望
@@ -8072,6 +8060,18 @@ c: 一文[いちぶん]をできるだけ長[なが]くしたか。",a: 主張[�
 kokugo.g5.writing-with-evidence.0006,5,kokugo.g5.writing-with-evidence,choice,「公園[こうえん]にごみ箱[ばこ]を増[ふ]やす」という提案[ていあん]の結[むす]びとして適切[てきせつ]なのはどれ？,"a: 以上[いじょう]の調査結果[ちょうさけっか]から、場所[ばしょ]を選[えら]んでごみ箱[ばこ]を増[ふ]やすことを提案[ていあん]する。
 b: ところで、昨日[きのう]は晴[は]れていた。
 c: 理由[りゆう]は書[か]かない。",a: 以上[いじょう]の調査結果[ちょうさけっか]から、場所[ばしょ]を選[えら]んでごみ箱[ばこ]を増[ふ]やすことを提案[ていあん]する。,結[むす]びでは、示[しめ]した事実[じじつ]や理由[りゆう]を受[う]けて提案[ていあん]をまとめる。,,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,6,20ae9033780c3dc7943bc77b5b3b6584c39e3e9b06f800243f3bed8df7c0950a
+source.kokugo.g5.jpn-5-1.0404203998b7,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「意見（自分の主張や考え）」を書いているものはどれですか。,"a: 今日は朝から大雨が降っている。
+b: 図書室には本が3000冊ある。
+c: 学校に植物を増やす方がよいと考える。
+d: 昨日の給食はカレーだった。",c: 学校に植物を増やす方がよいと考える。,「〜すべきだ」「〜の方がよいと考える」など、自分の主張を述べるものを「意見」といいます。,配当学年より上の漢字（ルビなし）: 降冊,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,8,00c267691e9b40411239dc7a532576b6729ef9314d532760420131757fae21f9
+source.kokugo.g5.jpn-5-1.c49ae7d83d53,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「感想（心で感じたこと）」を書いているものはどれですか。,"a: 富士山は日本で一番高い山だ。
+b: 頂上からの景色を見て、とても感動した。
+c: 登山道をもっと整備するべきだ。
+d: 毎年多くの人が富士山に登る。",b: 頂上からの景色を見て、とても感動した。,出来事に対して「うれしかった」「おどろいた」など、心に浮かんだ思いを「感想」といいます。,配当学年より上の漢字（ルビなし）: 頂浮,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,9,97f098a74d349d9064f4907e0cf81e46b1975523caea9ae28498a7ffb7fe44bb
+source.kokugo.g5.jpn-5-1.ff233b523375,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「事実（実際にあったこと）」を書いているものはどれですか。,"a: アンケートでは、30人中20人が賛成した。
+b: 私はこの結果にとてもおどろいた。
+c: 学校はこの案を採用すべきだと思う。
+d: もっと多くの人が賛成するはずだ。",a: アンケートでは、30人中20人が賛成した。,誰が見ても変わらないデータや出来事を「事実」といいます。,配当学年より上の漢字（ルビなし）: 私誰,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,7,63b81535245c4454efa3bfa4c12d9572a0b5382dd61798112b9e45dffec0e961
 kokugo.g6.discussion-consensus.0001,6,kokugo.g6.discussion-consensus,choice,討論[とうろん]で相手[あいて]の発言[はつげん]を聞[き]くときのメモとして適切[てきせつ]なのはどれ？,"a: 主張[しゅちょう]・根拠[こんきょ]・自分[じぶん]との共通点[きょうつうてん]や相違点[そういてん]を分[わ]けて書[か]く。
 b: 話[はな]し手[て]の服[ふく]の色[いろ]だけを書く。
 c: 自分[じぶん]の次[つぎ]の発言[はつげん]だけを書く。",a: 主張[しゅちょう]・根拠[こんきょ]・自分[じぶん]との共通点[きょうつうてん]や相違点[そういてん]を分[わ]けて書[か]く。,発言の内容と関係を整理すると比較しながら聞ける。,配当学年より上の漢字（ルビなし）: 較,未確認,,,,,,,content/questions/kokugo/g6/discussion-consensus/set-001.json,1,ca041e1bd62516c5ac252222ba79eaba285bf7485993f2e4830052faafed4aa6
@@ -8090,6 +8090,10 @@ c: 質問[しつもん]はしません。",a: その資料[しりょう]のど�
 kokugo.g6.discussion-consensus.0006,6,kokugo.g6.discussion-consensus,choice,話合[はなしあ]いの結論[けつろん]を記録[きろく]するとき必要[ひつよう]なのはどれ？,"a: 決定事項[けっていじこう]、理由[りゆう]、残[のこ]った課題[かだい]、担当[たんとう]や期限[きげん]。
 b: 発言回数[はつげんかいすう]だけ。
 c: 一番[いちばん]長[なが]い発言[はつげん]だけ。",a: 決定事項[けっていじこう]、理由[りゆう]、残[のこ]った課題[かだい]、担当[たんとう]や期限[きげん]。,結論と実行条件を記録すると、合意を次の行動につなげられる。,,未確認,,,,,,,content/questions/kokugo/g6/discussion-consensus/set-001.json,6,eda817a7e32719e39449f9516445f04c88351076bac2bb51eb3714cdf510dbcf
+source.kokugo.g6.jpn-6-1.68ef1a89a601,6,kokugo.g6.discussion-consensus,choice,パネルディスカッションで、対立する意見の共通点やちがいを整理し、話し合いを進行する役割の人を何といいますか。,"a: フロア
+b: パネリスト
+c: 司会者
+d: ゲスト",c: 司会者,司会者は、パネリスト（意見を述べる人）やフロア（聴衆）の意見を整理し、計画的に議論を深める役割を持ちます。,配当学年より上の漢字（ルビなし）: 聴,未確認,,,,,,,content/questions/kokugo/g6/discussion-consensus/set-001.json,7,86786d7f16e78b640d5809da49c9b152b6554f4b8e310dec47dbe6417b821bd8
 kokugo.g6.kanji-kunyomi.0001,6,kokugo.g6.legacy-jpn-6-1,text-input,ふたりは いけんを 異にする,,,「ふたりは いけんを 異にする」の「異」は「こと」と 読[よ]みます。,,未確認,,,,,,,content/questions/kokugo/g6/kanji-kunyomi/set-001.json,1,40aad08c5a4b6c3eb1324725e6715df34deadec3f312c6ecdfbcc48cf10a94af
 kokugo.g6.kanji-kunyomi.0002,6,kokugo.g6.legacy-jpn-6-1,text-input,かがみに かおが 映る,,,「かがみに かおが 映る」の「映」は「うつ」と 読[よ]みます。,,未確認,,,,,,,content/questions/kokugo/g6/kanji-kunyomi/set-001.json,2,0e96888b34a9469aa396ccecc7a0fda18837dd6fd1303496951e3f8b6fd450c5
 kokugo.g6.kanji-kunyomi.0003,6,kokugo.g6.legacy-jpn-6-1,text-input,しあいの じかんが 延びる,,,「しあいの じかんが 延びる」の「延」は「の」と 読[よ]みます。,,未確認,,,,,,,content/questions/kokugo/g6/kanji-kunyomi/set-001.json,3,b12170daf10fccfd63341a999223aaa1ba417e5898d3893b30af26e74ab2b536
@@ -8823,22 +8827,6 @@ legacy.kokugo.g6.jpn-6-1.f9a07246bb14,6,kokugo.g6.legacy-jpn-6-1,choice,「勤�
 c2: ごん
 c3: つと
 c4: こん",c1: きん,「勤務[きんむ]」は「きんむ」とよみます。このことばの「勤[きん]」は「きん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-002.json,14,4377eccaf237403490540e4a84d06d2551f9b9765a63639592089c1a9e496320
-source.kokugo.g6.jpn-6-1.0b6878ef363b,6,kokugo.g6.writing-quotation-argument,choice,次の文のうち、客観的な「事実」を表す文末表現として適切なものはどれですか。,"a: ～にちがいない。
-b: ～である。
-c: ～すべきだ。
-d: ～と考える。",b: ～である。,「～である」「～している」は、だれが見ても変わらない客観的な「事実」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,7,58d07930633804b1dfd15bd860bbef3ecb246162e7c8501384730c4466b6822d
-source.kokugo.g6.jpn-6-1.68ef1a89a601,6,kokugo.g6.discussion-consensus,choice,パネルディスカッションで、対立する意見の共通点やちがいを整理し、話し合いを進行する役割の人を何といいますか。,"a: フロア
-b: パネリスト
-c: 司会者
-d: ゲスト",c: 司会者,司会者は、パネリスト（意見を述べる人）やフロア（聴衆）の意見を整理し、計画的に議論を深める役割を持ちます。,配当学年より上の漢字（ルビなし）: 聴,未確認,,,,,,,content/questions/kokugo/g6/discussion-consensus/set-001.json,7,86786d7f16e78b640d5809da49c9b152b6554f4b8e310dec47dbe6417b821bd8
-source.kokugo.g6.jpn-6-1.71679bdc96e2,6,kokugo.g6.writing-quotation-argument,choice,次の文のうち、筆者の「意見」を表す文末表現として適切なものはどれですか。,"a: ～という結果が出た。
-b: ～であることがわかった。
-c: ～の記録が残っている。
-d: ～すべきだと考える。",d: ～すべきだと考える。,「～と考える」「～すべきだ」は、筆者の主張や感想などの「意見」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,8,579b05398da26a202fa026054d25a40115d20217c1194b87df3b0a58dd4a4c0c
-source.kokugo.g6.jpn-6-1.7f0ac7b47b32,6,kokugo.g6.writing-quotation-argument,choice,説得力のある意見文を書くときの、基本的な文章構成の順序はどれですか。,"a: 本論 → 結論 → 序論
-b: 序論 → 結論 → 本論
-c: 結論 → 序論 → 本論
-d: 序論 → 本論 → 結論",d: 序論 → 本論 → 結論,自分の考えを明確に伝えるためには、「序論」で問題提起し、「本論」で事実やデータを提示し、「結論」で主張をまとめる構成が効果的です。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,9,091a17c70a87dd99c539f710657a40482a8a8c23c4ec21e3ffe45a6f44cc0a9b
 legacy.kokugo.g6.jpn-6-2.067a48e72468,6,kokugo.g6.legacy-jpn-6-2,choice,「言う」の謙譲語は？,"c1: 申し上げる
 c2: おっしゃる
 c3: 言います
@@ -9782,3 +9770,15 @@ c: 主語[しゅご]をすべて省[はぶ]く。",a: 直前[ちょくぜん]の
 kokugo.g6.writing-quotation-argument.0006,6,kokugo.g6.writing-quotation-argument,choice,友達[ともだち]から文章[ぶんしょう]への意見[いけん]をもらった後[あと]にすることはどれ？,"a: 目的[もくてき]と主張[しゅちょう]に照[て]らして意見[いけん]を検討[けんとう]し、よい点[てん]を生[い]かして直[なお]す。
 b: すべての意見[いけん]を理由[りゆう]なく採用[さいよう]する。
 c: 文章[ぶんしょう]を読[よ]まず題名[だいめい]だけ変[か]える。",a: 目的[もくてき]と主張[しゅちょう]に照[て]らして意見[いけん]を検討[けんとう]し、よい点[てん]を生[い]かして直[なお]す。,交流した意見を目的に照らして選び、自分の文章を改善する。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,6,860fbedaa784dd1ecba510e78d59476c617dfb36ca409d5a365a2583442ecf15
+source.kokugo.g6.jpn-6-1.0b6878ef363b,6,kokugo.g6.writing-quotation-argument,choice,次の文のうち、客観的な「事実」を表す文末表現として適切なものはどれですか。,"a: ～にちがいない。
+b: ～である。
+c: ～すべきだ。
+d: ～と考える。",b: ～である。,「～である」「～している」は、だれが見ても変わらない客観的な「事実」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,7,58d07930633804b1dfd15bd860bbef3ecb246162e7c8501384730c4466b6822d
+source.kokugo.g6.jpn-6-1.71679bdc96e2,6,kokugo.g6.writing-quotation-argument,choice,次の文のうち、筆者の「意見」を表す文末表現として適切なものはどれですか。,"a: ～という結果が出た。
+b: ～であることがわかった。
+c: ～の記録が残っている。
+d: ～すべきだと考える。",d: ～すべきだと考える。,「～と考える」「～すべきだ」は、筆者の主張や感想などの「意見」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,8,579b05398da26a202fa026054d25a40115d20217c1194b87df3b0a58dd4a4c0c
+source.kokugo.g6.jpn-6-1.7f0ac7b47b32,6,kokugo.g6.writing-quotation-argument,choice,説得力のある意見文を書くときの、基本的な文章構成の順序はどれですか。,"a: 本論 → 結論 → 序論
+b: 序論 → 結論 → 本論
+c: 結論 → 序論 → 本論
+d: 序論 → 本論 → 結論",d: 序論 → 本論 → 結論,自分の考えを明確に伝えるためには、「序論」で問題提起し、「本論」で事実やデータを提示し、「結論」で主張をまとめる構成が効果的です。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,9,091a17c70a87dd99c539f710657a40482a8a8c23c4ec21e3ffe45a6f44cc0a9b
