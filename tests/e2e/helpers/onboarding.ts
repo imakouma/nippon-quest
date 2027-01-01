@@ -24,5 +24,12 @@ export async function finishHeroIntroduction(page: Page, name = 'ハル'): Promi
     await page.waitForTimeout(20);
   }
   await expect(dialogue).toHaveCount(0);
-  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-input-ready', 'true');
+  // Skipping the dialogue can finish before the first 3D field frame is ready.
+  await expect(page.locator('#game-root canvas[data-player-tile]')).toHaveAttribute(
+    'data-input-ready',
+    'true',
+    {
+      timeout: 30_000,
+    },
+  );
 }

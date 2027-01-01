@@ -172,7 +172,7 @@ export function buildStorySet(shot: StoryShot) {
       for (let i = 0; i < count; i++)
         tree(
           add,
-          side * (3.05 + Math.sin(i * 2.3) * 1.28 + i * 0.35),
+          side * ((location === 'festival' ? 4.95 : 3.05) + Math.sin(i * 2.3) * 1.28 + i * 0.35),
           -1.53 - i * 1.35,
           0.94 + 0.26 * Math.cos(2 * i),
           location === 'castle',

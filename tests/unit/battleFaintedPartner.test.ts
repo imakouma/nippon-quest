@@ -12,7 +12,7 @@ describe('たおれた仲間の表示', () => {
   });
 
   function koAnimator() {
-    const hero = { y: 200, setTint: vi.fn(), getData: () => undefined };
+    const hero = { y: 200, setData: vi.fn(), setTint: vi.fn(), getData: () => undefined };
     const partner = { y: 210, setTint: vi.fn(), getData: () => undefined };
     const tween = vi.fn().mockResolvedValue(undefined);
     const port = {
@@ -52,5 +52,9 @@ describe('たおれた仲間の表示', () => {
     const config = tween.mock.calls[0]![0] as { targets: unknown; alpha: number };
     expect(config.targets).toBe(hero);
     expect(config.alpha).toBe(0.7);
+    expect(hero.setData).toHaveBeenCalledWith(
+      'heroBattlePose',
+      expect.objectContaining({ state: 'knockout' }),
+    );
   });
 });

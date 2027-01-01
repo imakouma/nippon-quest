@@ -1,5 +1,5 @@
 import { timing } from '../../rendering/orchardBattle/effectTiming';
-import { FAINTED_MONSTER_ALPHA, useStaticMonsterTexture } from './monsterAnimation';
+import { FAINTED_MONSTER_ALPHA } from './monsterAnimation';
 import { isMusubiDama } from '../../shared/musubiDama';
 import type Phaser from 'phaser';
 import type { Element, Monster, Skill } from '../../core/content/schemas';
@@ -304,8 +304,7 @@ export class BattleEventAnimator {
       case 'bossPhase': {
         p.audio.play('crit');
         await p.clock.wait(SHAKE_MS);
-        useStaticMonsterTexture(
-          enemy,
+        enemy.setTexture(
           p.sprites.monsterTexture(p.enemyDefinition(), event.element, `.p${event.phaseIndex}`),
         );
         p.hud.patchEnemy({ element: event.element });
