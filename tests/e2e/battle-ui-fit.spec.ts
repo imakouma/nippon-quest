@@ -13,17 +13,20 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
   await expect(page.locator('.orchard-plates .status')).toHaveCount(5);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.screenshot({ path: testInfo.outputPath('commands.png') });
-  // The combatants and damage numbers have the middle of the stage to themselves.
   await expect(page.getByText('ツガルのぬし', { exact: true })).toHaveCount(1);
   await expect(page.locator('.orchard-plates .status:visible')).toHaveCount(3);
   await expect(page.locator('.nq-orchard-gauge b:visible')).toHaveCount(0);
-  const edge = await page.locator('.orchard-plates').evaluate((plates) => {
+  // 3人のHP欄の下端がそれぞれの頭上の投影位置に追従する。
+  const offsets = await page.locator('.orchard-plates').evaluate((plates) => {
     const frame = plates.getBoundingClientRect();
-    return [...plates.querySelectorAll('.status:not(.left, .right)')].every(
-      (plate) => plate.getBoundingClientRect().bottom <= frame.top + frame.height * 0.16,
-    );
+    const scale = frame.height / plates.clientHeight;
+    return ['player', 'ally', 'enemy'].map((slot) => {
+      const anchor = parseFloat(getComputedStyle(plates).getPropertyValue('--' + slot + '-y'));
+      const plate = plates.querySelector('.status.' + slot)!.getBoundingClientRect();
+      return Math.abs(plate.bottom - frame.top - anchor * scale);
+    });
   });
-  expect(edge).toBe(true);
+  for (const offset of offsets) expect(offset).toBeLessThan(1);
   const hud = await page.evaluateHandle(
     () => (window.__nq.scene.getScene('Battle') as unknown as { hud: HudStore }).hud,
   );
@@ -101,11 +104,9 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
   const details = page.locator('.nq-skill-details-toggle');
   await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
   await expect(skills.locator('[data-skill]').first()).toHaveCSS('height', '48px');
-  // 見上げて仲間の投影位置が変わってもHPは上にとどまる。
-  const original = await page.locator('.orchard-plates .ally').boundingBox();
+  // 見上げたときも仲間のHPが技一覧に重ならないようにする。
   await page.locator('.orchard-plates .ally').evaluate((el) => el.style.setProperty('--ally-y', '258px'));
   const hp = (await page.locator('.orchard-plates .ally').boundingBox())!;
-  expect(hp).toEqual(original);
   const toggle = (await details.boundingBox())!;
   const list = (await skills.boundingBox())!;
   expect(hp.y + hp.height).toBeLessThan(Math.min(toggle.y, list.y));

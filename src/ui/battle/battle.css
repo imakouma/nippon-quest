@@ -1,4 +1,4 @@
-/* 3D戦闘の操作・状態表示（960×540）。上辺のHP表示は plates.css で描く。 */
+/* 3D戦闘の操作・状態表示（960×540）。頭上のHP表示は plates.css で描く。 */
 .nq-battle {
   position: absolute;
   inset: 0;

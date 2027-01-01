@@ -83,10 +83,11 @@ test('本編の青森戦で回転と仲間交代を行い、描画を失うと�
   }
   await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').click();
-  await expect(field.getByRole('meter')).toHaveCount(5);
+  await expect(field.getByRole('meter')).toHaveCount(3);
   const swap = page.locator('.nq-cmd[data-cmd="swap"]');
   await swap.click();
   const choice = page.locator('.nq-menu .nq-opt:not(.nq-opt-off)').filter({ hasText: 'ブナッコ' }).first();
+  await expect(choice.getByRole('meter')).toBeVisible();
   await choice.click();
   await expect(swap).toBeVisible({ timeout: 50_000 });
   await expect(field.locator('.ally')).toContainText('ブナッコ');

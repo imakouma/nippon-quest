@@ -35,7 +35,7 @@ describe('EnemyWindow', () => {
     render(h(EnemyWindow, { e: enemy(false) }), document.body);
     expect(document.body.childElementCount).toBe(0);
   });
-  it('ボス印と状態変化を維持し、上辺のレベルとHPを二重に描かない', () => {
+  it('ボス印と状態変化を維持し、頭上のレベルとHPを二重に描かない', () => {
     render(h(EnemyWindow, { e: enemy(true) }), document.body);
     expect(document.querySelector('.nq-boss-tag')).not.toBeNull();
     expect(document.querySelector('[role=meter], .nq-foe-level')).toBeNull();
