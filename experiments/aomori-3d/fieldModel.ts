@@ -18,7 +18,7 @@ import { mapBaseFromTiled } from '../../src/scenes/overworld/mapModels';
 import labels from './content/ja.json';
 import { areas, isInset, isRegion, mapKey, outdoorTarget, travelGroup, type RegionId } from './regions';
 
-export const TERRACE_HEIGHT = 0.45;
+export const TERRACE_HEIGHT = 0.5;
 
 export type Point = { x: number; z: number };
 interface MapObject {
@@ -71,9 +71,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   // Keep the projected 2D collision map intact. Interpolate the extra rise for moving actors.
   const fields: Record<string, string[]> = reliefData.fields;
   const rows = fields[mapKey(id)]!;
-  // Four DEM bands share one flat terrace. Neighbours differ by at most
-  // four bands, so a single step can never exceed one riser.
-  const rise = (x: number, z: number) => Math.round(Number.parseInt(rows[z]?.[x] ?? '0', 36) / 4) * TERRACE_HEIGHT;
+  // The generator stores whole terrace levels (0–15) in one character.
+  const rise = (x: number, z: number) => Number.parseInt(rows[z]?.[x] ?? '0', 36) * TERRACE_HEIGHT;
   // Ease into the flat tops without changing horizontal movement or tile timing.
   const ease = (t: number) => t * t * (3 - 2 * t);
   function relief(x: number, z: number) {

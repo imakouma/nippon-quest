@@ -34,8 +34,8 @@ for (const [key, grid] of maps) {
   const steps = ground.map((tile, i) => {
     const x = i % w,
       z = Math.floor(i / w);
-    // Leave the authored orchard and its three staircases intact.
-    if (tile === 3 || (key === 'aomori-field' && x >= 56 && x <= 71 && z >= 65 && z <= 77)) {
+    // Leave a flat landing around the authored orchard and its three staircases.
+    if (tile === 3 || (key === 'aomori-field' && x >= 54 && x <= 73 && z >= 64 && z <= 79)) {
       fixed.add(i);
       return 0;
     }
@@ -47,7 +47,7 @@ for (const [key, grid] of maps) {
         if (Number.isFinite(m)) samples.push(m);
       }
     if (!samples.length) return 0;
-    return Math.min(35, Math.max(0, Math.round(samples.reduce((a, b) => a + b, 0) / samples.length / 55)));
+    return Math.min(30, Math.max(0, Math.round(samples.reduce((a, b) => a + b, 0) / samples.length / 75)));
   });
   if (!steps.some(Boolean)) throw Error('Missing elevation data: ' + key);
   const pads: number[][] = [];
@@ -96,40 +96,57 @@ for (const [key, grid] of maps) {
       if (!cells.length) continue;
       const samples = cells.map((i) => steps[i]!);
       const mean = samples.reduce((sum, y) => sum + y, 0) / samples.length;
-      const height = Math.round(0.65 * mean + 0.35 * Math.max(...samples));
+      const height = Math.min(15, Math.round(0.6 * mean + 0.4 * Math.max(...samples)));
       for (const i of cells) steps[i] = height;
       pads.push(cells);
     }
   }
-  // Lower steep edges instead of raising the sea or distorting the flat building sites.
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const pad of pads) {
-      const y = Math.min(...pad.map((i) => steps[i]!));
-      for (const i of pad)
-        if (steps[i]! > y) {
-          steps[i] = y;
+  // Only actual neighbours constrain a terrace. A map edge is not a coastline.
+  const edges: [number, number][] = [];
+  const triples: [number, number, number][] = [];
+  for (let i = 0; i < steps.length; i++) {
+    for (const d of [1, w]) {
+      const remaining = d === 1 ? w - (i % w) : h - Math.floor(i / w);
+      if (remaining >= 2) edges.push([i, i + d]);
+      if (remaining >= 3) triples.push([i, i + d, i + 2 * d]);
+    }
+  }
+
+  // Extend mountain shoulders over adjacent terraces before clipping to water.
+  function spread(direction: 1 | -1) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const adjust = (i: number, value: number) => {
+        if (direction * (value - steps[i]!) > 0 && !fixed.has(i)) {
+          steps[i] = value;
           changed = true;
         }
-    }
-    for (let i = 0; i < steps.length; i++) {
-      const y = Math.min(
-        steps[i]!,
-        4 +
-          Math.min(
-            steps[i - w] ?? 0,
-            steps[i + w] ?? 0,
-            i % w ? steps[i - 1]! : 0,
-            (i + 1) % w ? steps[i + 1]! : 0,
-          ),
-      );
-      if (y < steps[i]!) {
-        steps[i] = y;
-        changed = true;
+      };
+      for (const pad of pads) {
+        const heights = pad.map((i) => steps[i]!);
+        const y = direction === 1 ? Math.max(...heights) : Math.min(...heights);
+        for (const i of pad) adjust(i, y);
+      }
+      for (const [a, b] of edges) {
+        adjust(a, steps[b]! - direction);
+        adjust(b, steps[a]! - direction);
+      }
+      if (direction === 1 || changed) continue;
+      const stable = steps.slice();
+      // Where a coastline cuts a square, remove isolated lips and one-tile dips.
+      for (const [a, b, c] of triples) {
+        const left = stable[a]!,
+          middle = stable[b]!,
+          right = stable[c]!;
+        if (left === middle || middle === right) continue;
+        if (middle > Math.min(left, right)) adjust(b, Math.min(left, right));
+        else adjust(a, middle);
       }
     }
   }
+  spread(1);
+  spread(-1);
   const rows = Array.from({ length: h }, (_, z) =>
     steps
       .slice(z * w, (z + 1) * w)
