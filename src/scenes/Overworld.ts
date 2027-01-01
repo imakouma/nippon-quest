@@ -286,7 +286,6 @@ export class OverworldScene extends Phaser.Scene {
   private colLayer: Phaser.Tilemaps.TilemapLayer | null = null;
   private terrainElevation: TerrainElevation = terrainElevationFromObjects(0, 0, TILE);
   private player!: Phaser.GameObjects.Sprite;
-  private shadow!: Phaser.GameObjects.Image;
   private michiru!: Phaser.GameObjects.Sprite;
   private michiruGuide!: MichiruGuidanceController;
   private fieldCamera!: FieldCameraController;
@@ -628,7 +627,6 @@ export class OverworldScene extends Phaser.Scene {
         this.movementDecisionAt([px, py], [x - px, y - py]).kind === 'move',
     });
     this.player = actor.player;
-    this.shadow = actor.shadow;
     this.playerLocomotion = actor.locomotion;
     this.fieldPartner = actor.partner;
   }
@@ -1452,7 +1450,7 @@ export class OverworldScene extends Phaser.Scene {
       }),
     });
   }
-  /** image を わたすと その絵（特産品は どうぐの アイコン）。無ければ 名所の絵 assets/motifs/<県>/<id>.png */
+  /** 指定画像、特産品アイコン、名所の絵はがきの順で表示する。 */
   private cutin(
     areaId: string,
     motif: Motif | undefined,
@@ -1460,9 +1458,6 @@ export class OverworldScene extends Phaser.Scene {
     image?: string,
   ): Promise<void> {
     if (!motif) return Promise.resolve();
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    // 絵の じゅん：わたされた 絵 → 特産品の どうぐの アイコン（<県>-<motif>）→ 名所の えはがき（motifArt）→ 本番の 絵（assets）。
-    // ※ 以前は 絵が読めないと 種類のアイコン（たべもの＝おにぎり、名所＝どれも同じ 建物）になり、意味が わからなかった
     const item = this.content()?.items.get(`${areaId}-${motif.id}`);
     return this.show('fx', (done) =>
       h(LandmarkCutin, {
@@ -1470,11 +1465,7 @@ export class OverworldScene extends Phaser.Scene {
         name: motif.name,
         kind: motif.kind,
         kindLabel: t(motifKindLabelKey(motif.kind)),
-        image:
-          image ??
-          (item ? itemIconUrl(item) : undefined) ??
-          motifArtUrl(areaId, motif) ??
-          `${base}/assets/motifs/${areaId}/${motif.id}.png`,
+        image: image ?? (item ? itemIconUrl(item) : undefined) ?? motifArtUrl(areaId, motif),
         onDone: done,
       }),
     );

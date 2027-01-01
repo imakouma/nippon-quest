@@ -29,7 +29,6 @@ export function createPhaserNpc(scene: Phaser.Scene, input: CreatePhaserNpcInput
   const [tileX, tileY] = input.tile;
   const x = tileX * 16 + 8;
   const y = tileY * 16 + 8;
-  const shadow = scene.add.image(x, y + 6, '__DEFAULT').setAlpha(0);
   const sprite = scene.add.sprite(x, y, texture, walkFrame(input.facing, 1)).setDepth(y);
   const residentId = input.role === 'ferry' ? 'ferry' : (input.appearanceKey?.split(':').at(-1) ?? input.key);
   sprite.setData('townResidentId', residentId);
@@ -43,7 +42,6 @@ export function createPhaserNpc(scene: Phaser.Scene, input: CreatePhaserNpcInput
     name: input.name,
     lines: input.lines,
     sprite,
-    shadow,
     home: [tileX, tileY],
     moving: false,
     nextMoveAt: input.nextMoveAt,

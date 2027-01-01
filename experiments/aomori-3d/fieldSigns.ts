@@ -41,8 +41,7 @@ export function mountFieldSigns(
   >();
   return {
     show(x: number, z: number, key: string) {
-      // The board owns its alert. Never infer its tile from the moving Phaser icon.
-      if (key === 'fld.sign.mark') return;
+      if (key !== 'fld.sign' && key !== 'fld.sign.todo' && key !== 'fld.sign.done') return;
       x = Math.round(x);
       z = Math.round(z);
       const fixed = sync(x, z, key);
