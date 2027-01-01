@@ -3,10 +3,33 @@ import { createHaru } from '../aomoriAvatar/haru';
 import type { HeroAppearance } from '../characters';
 import { model } from './geometry';
 
-export function customHero(appearance: HeroAppearance) {
+export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knockout') {
   const { root, dispose } = createHaru(appearance);
   root.scale.multiplyScalar(1.24);
   root.rotation.y = 0.32;
+  // Pose the avatar before baking the GPU mesh so the held weapon follows the hand.
+  if (pose === 'victory') {
+    const elbow = root.getObjectByName('rightElbow')!;
+    elbow.parent!.rotation.x = -2.03;
+    elbow.rotation.x = -0.46;
+  }
+  if (pose === 'knockout') {
+    const waist = root.getObjectByName('head')!.parent!.parent!;
+    waist.rotation.x = 0.48;
+    for (const side of ['left', 'right']) {
+      const ankle = root.getObjectByName(side + 'Ankle')!;
+      const knee = ankle.parent!;
+      const hip = knee.parent!;
+      const shin = 0.94;
+      const thigh = Math.asin((Math.sin(shin) * ankle.position.y) / knee.position.y);
+      const drop = (Math.cos(thigh) - 1) * knee.position.y + (Math.cos(shin) - 1) * ankle.position.y;
+      hip.position.y -= drop;
+      hip.rotation.x = -thigh;
+      knee.rotation.x = thigh + shin;
+      ankle.rotation.x = -shin;
+      if (side === 'left') waist.position.y -= drop * hip.parent!.scale.y;
+    }
+  }
   root.updateMatrixWorld(true);
 
   const result = model();

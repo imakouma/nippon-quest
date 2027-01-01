@@ -77,6 +77,7 @@ import * as opening from './battle/aomoriOpeningEncounter';
 import { playMonsterAttack, playMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import {
   createHeroBattleSprite,
+  heroBattlePose,
   playHeroBattleAnimation,
   prepareHeroBattleTexture,
 } from './battle/heroAnimation';
@@ -389,6 +390,7 @@ export class BattleScene extends Phaser.Scene {
       () => this.state,
       this.content,
       equippedAppearance(this.gs),
+      () => heroBattlePose(this.heroSprite),
     );
   }
 
