@@ -35,8 +35,7 @@ import './roadmap-entry.css';
 export type { MenuEntry, MenuTab, RoadmapNode } from '../../shared/menuModel';
 export interface MenuOverlayProps {
   tab: MenuTab;
-  /** group があると、その なかまの さいしょの タブの 前に 小さな 見出し（「ずかん」）を出す */
-  tabs: { key: MenuHomeKey; label: string; icon: string; count?: string; group?: string }[];
+  tabs: { key: MenuHomeKey; label: string; count?: string }[];
   entries: MenuEntry[];
   party?: readonly MenuPartyMember[];
   roadmap?: RoadmapNode[];
@@ -210,7 +209,6 @@ export function MenuOverlay({
     }
     onAct(e.key);
   };
-  const tabIdx = tabs.findIndex((x) => x.key === tab);
   const openTab = (index: number) => {
     const next = tabs[index];
     if (!next) return;
@@ -376,7 +374,6 @@ export function MenuOverlay({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
   const source = !home && tab === 'roadmap' ? roadmapSource : undefined;
   const showLearningEntry = (typeof source === 'function' || Boolean(source?.atlas)) && !atlasBook;
   const roadmapView = useMemo(
@@ -392,7 +389,7 @@ export function MenuOverlay({
         ? 'nq-learning-entry-window'
         : '';
   const showMonsterDexTitle = !home && tab === 'monsters';
-  const tabIcon = tabs[tabIdx]?.icon ?? 'star';
+  const section = tabs.find((x) => x.key === tab);
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -426,10 +423,10 @@ export function MenuOverlay({
                   <MenuIcon name={showMonsterDexTitle ? 'monsters' : 'menu'} size={24} />
                   <RubyLabel text={t(showMonsterDexTitle ? 'field.monsterDexTitle' : 'field.menu')} />
                 </span>
-                {!home && !showMonsterDexTitle && (
+                {!home && !showMonsterDexTitle && section && (
                   <span class="nq-menu-section-title">
-                    <PixelIcon name={tabIcon} scale={1} />
-                    <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
+                    <MenuIcon name={section.key} size={18} />
+                    <RubyLabel text={section.label} />
                   </span>
                 )}
               </>
@@ -594,9 +591,7 @@ export function MenuOverlay({
                             </div>
                           )}
                           <div class="nq-party-head">
-                            <div class={`nq-party-art ${e.known ? '' : 'nq-menu-unknown-art'}`}>
-                              {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
-                            </div>
+                            {!isMistakes && <MenuEntryArt entry={e} />}
                             <div class="nq-party-who">
                               <div class="nq-dex-name-row">
                                 <RubyLabel text={e.name} class="nq-party-name" />
@@ -635,6 +630,15 @@ export function MenuOverlay({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function MenuEntryArt({ entry }: { entry: MenuEntry }) {
+  const pic = entry.art ?? entry.icon ?? entry.getIcon?.();
+  return (
+    <div class={`nq-party-art ${entry.known ? '' : 'nq-menu-unknown-art'}`}>
+      {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
     </div>
   );
 }

@@ -423,29 +423,6 @@ export function RoadmapGraph({
               >
                 <span class="nq-roadmap-step">{marker(node)}</span>
                 <RubyLabel text={label} class="nq-roadmap-node-name" />
-                {!fogged && (
-                  <>
-                    <span class="nq-roadmap-node-tags">
-                      <RubyLabel
-                        text={t('field.roadmapGradeName', { n: node.grade })}
-                        class="nq-roadmap-node-term"
-                      />
-                      {node.courseKind === 'supplementary' && (
-                        <RubyLabel text={t('field.roadmapSupplementary')} class="nq-roadmap-node-extra" />
-                      )}
-                    </span>
-                    <span
-                      class="nq-roadmap-meter"
-                      role="meter"
-                      aria-label={`${displayText(node.name)} ${Math.round(node.mastery * 100)}%`}
-                      aria-valuemin={0}
-                      aria-valuenow={Math.round(node.mastery * 100)}
-                      aria-valuemax={100}
-                    >
-                      <span style={{ width: `${Math.round(node.mastery * 100)}%` }} />
-                    </span>
-                  </>
-                )}
               </button>
             );
           })}
