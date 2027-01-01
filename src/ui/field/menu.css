@@ -726,16 +726,6 @@
   background: none;
   border: 0;
 }
-.nq-roadmap-blocked-by {
-  display: block;
-  max-width: 128px;
-  overflow: hidden;
-  color: #ffd66f;
-  font-size: 14px;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .nq-roadmap-node:focus-visible .nq-roadmap-step {
   outline: 4px solid #fff;
   outline-offset: 4px;
