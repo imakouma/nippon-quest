@@ -34,13 +34,15 @@ export class AomoriLayers<T extends { disposeScene(): void }> {
   approach(key: string, x: number, y: number, build: Build<T>, budget: number) {
     const exit = doors.get(key);
     if (!exit) return;
-    const distance = Math.max(Math.abs(x - exit.x), Math.abs(y - exit.y));
+    const dx = Math.abs(x - exit.x);
+    const dy = Math.abs(y - exit.y);
     // Separate distances prevent rebuilding repeatedly when walking along the boundary.
-    if (distance > 16) {
+    if (Math.max(dx, dy) > 16) {
       if (this.pending || this.ready.size > 1 || this.failed) this.releaseOther(key);
       return;
     }
-    if ((distance > 9 && !this.pending) || this.failed || this.ready.has(exit.target)) return;
+    // Both entrances face along the road. Leave the station and the prefecture gate to its west alone.
+    if (dx > 4 || dy > 9 || this.failed || this.ready.has(exit.target)) return;
     try {
       const end = performance.now() + budget;
       const job = (this.pending ??= { key: exit.target, steps: build(exit.target) });
