@@ -26,7 +26,6 @@ export class PlayerLocomotionController {
 
   constructor(
     private readonly sprite: Phaser.GameObjects.Sprite,
-    private readonly shadow: Phaser.GameObjects.Image,
     private readonly tileSize: number,
     facing: Dir,
     tile: TilePoint,
@@ -97,14 +96,12 @@ export class PlayerLocomotionController {
     this.cameraTarget.y = anchorY;
     presentPlayerMotion({
       sprite: this.sprite,
-      shadow: this.shadow,
       textureKey: this.textureKey,
       state: this.state,
       anchorX,
       anchorY,
     });
     this.sprite.setData(FIELD_ELEVATION_DATA_KEY, elevation);
-    this.shadow.setData(FIELD_ELEVATION_DATA_KEY, elevation);
     this.sprite.setDepth(anchorY);
   }
 

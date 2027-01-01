@@ -76,10 +76,10 @@ it('フィールドは判定・位置用の透明な領域だけを用意し、�
     const shapes = Object.fromEntries(
       textures.create.mock.calls.map(([key, c]) => [key, [c.width, c.height]]),
     );
+    expect(shapes['fld.shadow']).toBeUndefined();
     expect(shapes).toMatchObject({
       'overworld-tiles': [128, 640],
       'fld.boss.q': [16, 16],
-      'fld.shadow': [12, 4],
       'fld.sign.todo': [16, 16],
       'fld.chest.open': [16, 16],
     });

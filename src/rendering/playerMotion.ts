@@ -17,14 +17,12 @@ export interface PlayerMotionPose {
   frame: number;
   offsetX: number;
   offsetY: number;
-  shadowScale: number;
 }
 
 const plantedPose = (facing: Dir): PlayerMotionPose => ({
   frame: walkFrame(facing, 1),
   offsetX: 0,
   offsetY: 0,
-  shadowScale: 1,
 });
 
 export function playerMotionPose(state: PlayerMotionState): PlayerMotionPose {
@@ -36,7 +34,6 @@ export function playerMotionPose(state: PlayerMotionState): PlayerMotionPose {
       frame: walkFrame(state.facing, column),
       offsetX: 0,
       offsetY: 0,
-      shadowScale: 1,
     };
   }
 
@@ -45,7 +42,6 @@ export function playerMotionPose(state: PlayerMotionState): PlayerMotionPose {
       frame: walkFrame(state.facing, 0),
       offsetX: 0,
       offsetY: 0,
-      shadowScale: 0.9375,
     };
   }
 
