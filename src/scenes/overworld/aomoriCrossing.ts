@@ -1,3 +1,4 @@
+import { townFromMap } from '../../shared/walkTowns';
 import type { AomoriStage } from './aomori3d';
 
 /** Owned by one Overworld. Only a direct door restart can transfer the live 3D stage. */
@@ -7,10 +8,9 @@ export class AomoriCrossing {
   private expiry?: ReturnType<typeof setTimeout>;
 
   prepare(from: string, to: string) {
-    this.target =
-      (from === 'aomori-field' && to === 'aomori-town') || (from === 'aomori-town' && to === 'aomori-field')
-        ? to
-        : undefined;
+    const town = townFromMap(from) ?? townFromMap(to);
+    const field = town + '-field';
+    this.target = town && (from === field || to === field) ? to : undefined;
   }
 
   get pending() {

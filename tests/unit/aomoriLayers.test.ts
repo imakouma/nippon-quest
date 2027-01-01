@@ -1,4 +1,6 @@
 import { expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { walkTowns } from '../../src/shared/walkTowns';
 import { AomoriLayers } from '../../src/scenes/overworld/aomoriLayers';
 
 const field = 'aomori-field';
@@ -15,6 +17,32 @@ function setup() {
   const layers = new AomoriLayers<{ map: string; disposeScene(): void }>();
   return { layers, started, build };
 }
+
+it.each(walkTowns)('%s の両側で実際の出入口付近から相手の地形だけを準備する', (id) => {
+  for (const kind of ['field', 'town']) {
+    const key = id + '-' + kind;
+    const target = id + (kind === 'field' ? '-town' : '-field');
+    const map = JSON.parse(readFileSync(new URL('../../maps/' + key + '.json', import.meta.url), 'utf8'));
+    const points = map.layers.flatMap((layer: { objects?: unknown[] }) => layer.objects ?? []);
+    const exit = points.find(
+      (o: { type: string; name: string }) =>
+        o.type === 'transition' && o.name === (kind === 'field' ? 'to_town' : 'to_field'),
+    );
+    expect(exit.properties).toContainEqual(expect.objectContaining({ name: 'targetMap', value: target }));
+    const { layers, started, build } = setup();
+    layers.open(key, build);
+    layers.approach(
+      key,
+      exit.x / map.tilewidth,
+      exit.y / map.tileheight + (kind === 'field' ? 2 : -3),
+      build,
+      0,
+    );
+    expect(started).toEqual([key, target]);
+    expect(layers.open(target, build).map).toBe(target);
+    expect(started).toEqual([key, target]);
+  }
+});
 
 it('入口で始めた準備の途中に入場したら残りだけを仕上げる', () => {
   const { layers, started, build } = setup();

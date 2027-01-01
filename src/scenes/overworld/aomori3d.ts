@@ -1,7 +1,7 @@
 import { placeBoss } from '../../../experiments/aomori-3d/actorClearance';
 import { show3dError } from '../../ui/require3d';
 import type { DungeonRoute } from '../../shared/walkDungeons';
-import type { TownId } from '../../shared/walkTowns';
+import { townFromMap, type TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
@@ -70,7 +70,7 @@ export function mountAomori3d(
   gameCanvas.parentElement?.after(canvas);
   function* build(key: string) {
     const destination = key === mapKey ? outdoor : outdoorTarget(key);
-    const city = key === mapKey ? town : key === 'aomori-town' ? 'aomori' : undefined;
+    const city = key === mapKey ? town : townFromMap(key);
     const source = destination ? createField(destination) : undefined;
     const view = yield* prepareFieldRenderer(
       canvas,

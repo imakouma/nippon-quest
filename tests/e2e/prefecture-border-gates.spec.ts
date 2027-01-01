@@ -275,60 +275,30 @@ async function pressInto(
 ): Promise<void> {
   const canvas = page.locator('canvas[data-player-tile]');
   const before = await canvas.getAttribute('data-player-tile');
-  let decision: string | null = null;
-  let completed = false;
-  // A slow frame can finish the accepted step after the pulse ends. Keep its decision until landing.
-  await canvas.evaluate((element) => delete (element as HTMLElement).dataset.lastMovement);
-  for (let attempt = 0; attempt < 10 && !completed; attempt += 1) {
-    await pulseDirection(page, key);
-    await page.waitForTimeout(300);
-    decision = await canvas.getAttribute('data-last-movement');
-    if (decision !== expectedDecision) continue;
-    if (expectedDecision === 'move') {
-      const current = await canvas.getAttribute('data-player-tile');
-      completed = destination ? current === destination.join(',') : current !== before;
-    } else completed = await page.locator('.nq-dlg').isVisible();
-  }
-  expect(completed, `${before} から ${key} の ${expectedDecision} を完了`).toBe(true);
-  if (destination)
-    await expect(canvas).toHaveAttribute('data-player-tile', destination.join(','), { timeout: 5_000 });
-  else await expect(canvas).toHaveAttribute('data-player-tile', before ?? '');
-}
-
-async function pulseDirection(page: Page, key: ArrowKey): Promise<void> {
-  await page.evaluate(async (arrow) => {
-    const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-player-tile]');
-    if (!canvas) throw new Error('フィールドの canvas が見つかりません');
-    const before = canvas.dataset.playerTile;
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
+  // 再描画中に長押しを繰り返すと、乗車確認が開いた後も次の入力が残る。十字キーの短押しを一度だけ送る。
+  await canvas.evaluate((element, arrow) => {
+    delete (element as HTMLElement).dataset.lastMovement;
     const direction = {
       ArrowLeft: 'left',
       ArrowRight: 'right',
       ArrowUp: 'up',
       ArrowDown: 'down',
-    }[arrow] as 'down' | 'left' | 'right' | 'up';
+    } as const;
     const field = (window as unknown as { __nq: BrowserGame }).__nq.scene.getScene('Overworld') as {
-      fieldInput: { setTouchDirection(direction: 'down' | 'left' | 'right' | 'up' | null): void };
-    };
-    await new Promise<void>((resolve) => {
-      let timeout = 0;
-      const finish = () => {
-        observer.disconnect();
-        window.clearTimeout(timeout);
-        field.fieldInput.setTouchDirection(null);
-        resolve();
+      fieldInput: {
+        setTouchDirection(direction: 'down' | 'left' | 'right' | 'up', singleStep: boolean): void;
       };
-      const observer = new MutationObserver(() => {
-        const decision = canvas.dataset.lastMovement;
-        if (canvas.dataset.playerTile !== before || (decision && decision !== 'move')) finish();
-      });
-      observer.observe(canvas, {
-        attributes: true,
-        attributeFilter: ['data-last-movement', 'data-player-tile'],
-      });
-      timeout = window.setTimeout(finish, 1_000);
-      field.fieldInput.setTouchDirection(direction);
-    });
+    };
+    field.fieldInput.setTouchDirection(direction[arrow], true);
   }, key);
+  await expect(canvas).toHaveAttribute('data-last-movement', expectedDecision);
+  if (destination) {
+    await expect(canvas).toHaveAttribute('data-player-tile', destination.join(','), { timeout: 30_000 });
+  } else {
+    await expect(page.locator('.nq-dlg')).toBeVisible();
+    await expect(canvas).toHaveAttribute('data-player-tile', before ?? '');
+  }
 }
 
 async function clickThroughDialogue(page: Page): Promise<string[]> {
