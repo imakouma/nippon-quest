@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Dir } from '../../rendering/characters';
+import { walkDirection, type WalkDirection } from '../../shared/walkDirection';
 
 interface FieldInputCallbacks {
   canInteract(): boolean;
@@ -14,8 +15,8 @@ interface FieldInputCallbacks {
 export class FieldInputController {
   private readonly cursors?: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'up' | 'down' | 'left' | 'right'>;
   private readonly wasd?: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
-  private touchDirection: Dir | null = null;
-  private pendingStep: Dir | null = null;
+  private touchDirection: WalkDirection | null = null;
+  private pendingStep: WalkDirection | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -72,7 +73,7 @@ export class FieldInputController {
     });
   }
 
-  setTouchDirection(direction: Dir | null, singleStep = false): void {
+  setTouchDirection(direction: WalkDirection | null, singleStep = false): void {
     if (singleStep) this.pendingStep = direction;
     else this.touchDirection = direction;
   }
@@ -81,15 +82,14 @@ export class FieldInputController {
     this.pendingStep = null;
   }
 
-  readDirection(facing: Dir, waitRelease: boolean): Dir | null {
+  readDirection(facing: Dir, waitRelease: boolean): WalkDirection | null {
     if (waitRelease) this.clearPendingStep();
     const mode = this.callbacks.movementKeys();
     const c = mode === 'wasd' ? undefined : this.cursors;
     const k = mode === 'arrows' ? undefined : this.wasd;
-    if (c?.left.isDown || k?.A.isDown) return 'left';
-    if (c?.right.isDown || k?.D.isDown) return 'right';
-    if (c?.up.isDown || k?.W.isDown) return 'up';
-    if (c?.down.isDown || k?.S.isDown) return 'down';
+    const x = c?.left.isDown || k?.A.isDown ? -1 : c?.right.isDown || k?.D.isDown ? 1 : 0;
+    const y = c?.up.isDown || k?.W.isDown ? -1 : c?.down.isDown || k?.S.isDown ? 1 : 0;
+    if (x || y) return walkDirection(x, y);
     // 長押しの最初の歩行で予約も消費し、指を離した後の余分な移動を防ぐ。
     const step = this.touchDirection ?? this.pendingStep;
     if (step) {
@@ -109,6 +109,6 @@ export class FieldInputController {
     const dx = world.x - player.x;
     const dy = world.y - (player.y - 4);
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return null;
-    return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+    return walkDirection(dx, dy);
   }
 }

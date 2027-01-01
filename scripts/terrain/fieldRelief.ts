@@ -30,11 +30,15 @@ for (const [key, grid] of maps) {
         .find((p) => x >= p.proj.ox) ?? grid.panels[0]!,
   );
   const ground = map.layers.find((l) => l.name === 'background')!.data!;
+  const fixed = new Set<number>();
   const steps = ground.map((tile, i) => {
     const x = i % w,
       z = Math.floor(i / w);
     // Leave the authored orchard and its three staircases intact.
-    if (tile === 3 || (key === 'aomori-field' && x >= 56 && x <= 71 && z >= 65 && z <= 77)) return 0;
+    if (tile === 3 || (key === 'aomori-field' && x >= 56 && x <= 71 && z >= 65 && z <= 77)) {
+      fixed.add(i);
+      return 0;
+    }
     const { proj } = columns[x]!;
     const samples = [];
     for (const u of [0.2, 0.5, 0.8])
@@ -73,23 +77,28 @@ for (const [key, grid] of maps) {
       for (const d of [-w, 0, w])
         for (const k of [-1, 0, 1]) {
           const j = i + d + k;
-          if (j >= 0 && j < steps.length && Math.abs((j % w) - (i % w)) <= 1) steps[j] = 0;
+          if (j >= 0 && j < steps.length && Math.abs((j % w) - (i % w)) <= 1) {
+            fixed.add(j);
+            steps[j] = 0;
+          }
         }
     }
-  // Broaden narrow summits before smoothing, so a single valley sample
-  // does not flatten an entire mountain. Preserve plains at sea level.
-  const sampled = steps.slice();
-  for (let pass = 0; pass < 2; pass++) {
-    const previous = steps.slice();
-    for (let i = 0; i < steps.length; i++) {
-      if (!sampled[i]) continue;
-      const peak = Math.max(
-        previous[i - 1] ?? 0,
-        previous[i + 1] ?? 0,
-        previous[i - w] ?? 0,
-        previous[i + w] ?? 0,
-      );
-      steps[i] = Math.max(previous[i]!, peak - 3);
+  // Average the land in each terrace, keeping some peak height. Coastlines
+  // clip the square, and the existing pad constraints keep buildings level.
+  for (let z = 0; z < h; z += 4) {
+    for (let x = 0; x < w; x += 4) {
+      const cells: number[] = [];
+      for (let v = z; v < Math.min(z + 4, h); v++)
+        for (let u = x; u < Math.min(x + 4, w); u++) {
+          const i = v * w + u;
+          if (!fixed.has(i)) cells.push(i);
+        }
+      if (!cells.length) continue;
+      const samples = cells.map((i) => steps[i]!);
+      const mean = samples.reduce((sum, y) => sum + y, 0) / samples.length;
+      const height = Math.round(0.65 * mean + 0.35 * Math.max(...samples));
+      for (const i of cells) steps[i] = height;
+      pads.push(cells);
     }
   }
   // Lower steep edges instead of raising the sea or distorting the flat building sites.
@@ -107,7 +116,7 @@ for (const [key, grid] of maps) {
     for (let i = 0; i < steps.length; i++) {
       const y = Math.min(
         steps[i]!,
-        3 +
+        4 +
           Math.min(
             steps[i - w] ?? 0,
             steps[i + w] ?? 0,

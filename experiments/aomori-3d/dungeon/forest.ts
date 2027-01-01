@@ -32,6 +32,7 @@ export function forestGrove(plan: DungeonPlan) {
   const { id, width, height, wall, decor } = plan;
   const sagano = id === 'kyoto';
   const rng = createRng(id + ':grove');
+  const moss = createRng(id + ':moss');
   const grove = new Scenery();
   const props = cavernProps(grove);
   const { pebble } = props;
@@ -155,9 +156,31 @@ export function forestGrove(plan: DungeonPlan) {
       );
       if (edge) {
         const tone = rng.pick(greens);
-        grove.put(pebble, tone, x, h + 0.11, z, 0.96, 0.42, 0.89, 0.1, rng.next());
+        const dx = (moss.next() - 0.5) * 0.32;
+        const dz = (moss.next() - 0.5) * 0.32;
+        grove.put(
+          pebble,
+          tone,
+          x + dx,
+          h + 0.11,
+          z + dz,
+          0.75 + moss.next() * 0.42,
+          0.32 + moss.next() * 0.23,
+          0.74 + moss.next() * 0.29,
+          dx,
+          rng.next(),
+        );
         if (rng.chance(0.6))
-          grove.put(pebble, sagano ? 0xadd44d : 0xb7bf50, x - 0.19, h + 0.24, z - 0.12, 0.56, 0.29, 0.5);
+          grove.put(
+            pebble,
+            sagano ? 0xadd44d : 0xb7bf50,
+            x - dx * 2,
+            h + 0.24,
+            z - dz * 2,
+            0.41 + moss.next() * 0.3,
+            0.29,
+            0.5,
+          );
       } else if (sagano) {
         bamboo(x - 0.18, h, z + 0.14, (1.2 + rng.next() * 1.14) * scale, 0.18);
         if (rng.chance(0.65)) bamboo(x + 0.24, h, z - 0.19, (0.83 + rng.next() * 1.12) * scale, 0.13);

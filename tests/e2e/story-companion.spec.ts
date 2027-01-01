@@ -102,12 +102,17 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   const arrival = page.locator('.nq-cutscene-arrival');
   await expect(arrival).toBeVisible({ timeout: 30_000 });
   await expect(arrival).toHaveCSS('user-select', 'none', { timeout: 30_000 });
+  await expect(arrival.locator('canvas[data-rendered="true"]')).toBeVisible({ timeout: 30_000 });
+  const town = page.locator('#iwate-town-3d[data-view][data-field-tile]');
+  await expect(town).toBeVisible({ timeout: 30_000 });
+  await expect(town).toHaveCSS('filter', /^blur\(/);
   await page.screenshot({ path: testInfo.outputPath('dialogue-no-selection.png'), fullPage: true });
   for (let step = 0; step < 10 && (await arrival.isVisible()); step += 1) {
     await page.locator('.nq-cutscene-advance').click();
     await page.waitForTimeout(120);
   }
   await expect(arrival).toHaveCount(0);
+  await expect(town).not.toHaveCSS('filter', /^blur\(/);
 
   // 入口のすぐ北にある、むすびの社の守り人へ自分で歩いて話しかける。
   await page.waitForTimeout(300);
@@ -199,6 +204,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
     };
     field.startBattle({ enemyId: 'aomori-ringoron', level: 3, zone: 'field', presentation: 'depth' });
   });
+  await expect(page.locator('.nq-box-text')).toBeVisible({ timeout: 30_000 });
   await expect
     .poll(() =>
       page.evaluate(() => ({
@@ -207,7 +213,6 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
       })),
     )
     .toEqual({ battleActive: true, overworldPaused: true });
-  await expect(page.locator('.nq-box-text')).toBeVisible({ timeout: 30_000 });
   const partner = await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
     const battle = game.scene.getScene('Battle') as Battle;

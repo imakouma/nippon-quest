@@ -82,7 +82,7 @@ export interface FieldPose {
   x: number;
   y: number;
   z: number;
-  facing: keyof typeof angles;
+  facing: keyof typeof angles | number;
   phase: number;
   moving: boolean;
 }
@@ -288,7 +288,7 @@ export function* prepareFieldRenderer(
     const haru = hero.current;
     haru.root.position.set(x, y, z);
     contact.position.set(x, y + 0.025, z);
-    haru.animate(now / 1000, phase, moving, angles[facing]);
+    haru.animate(now / 1000, phase, moving, typeof facing === 'number' ? facing : angles[facing]);
     updateWater?.(now / 1000);
     cave?.animate(reduced.matches ? 0 : now / 1000, orbit.angle, x, z);
 

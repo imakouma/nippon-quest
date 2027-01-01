@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { facingAngle } from '../../shared/walkDirection';
 import {
   advanceLocomotion,
   createLocomotionState,
@@ -21,6 +22,8 @@ export class PlayerLocomotionController {
   /** Foot position before sprite-only animation offsets. */
   readonly cameraTarget = { x: 0, y: 0 };
   readonly fieldPosition = { x: 0, y: 0, elevation: 0 };
+  /** Visual direction survives arrival, independent of the four-way interaction pose. */
+  heading: number;
   private state: LocomotionState;
   private logicalTile: TilePoint;
 
@@ -33,6 +36,7 @@ export class PlayerLocomotionController {
     private readonly elevationAtTile: (x: number, y: number) => number = () => 0,
   ) {
     this.state = createLocomotionState(facing);
+    this.heading = facingAngle(facing);
     this.logicalTile = { ...tile };
     this.present();
   }
@@ -66,7 +70,15 @@ export class PlayerLocomotionController {
   }
 
   dispatch(command: LocomotionCommand): LocomotionEvent[] {
-    return this.apply(dispatchLocomotion(this.state, command));
+    const result = dispatchLocomotion(this.state, command);
+    if (this.state !== result.state) {
+      if (command.type === 'step') {
+        this.heading = Math.atan2(command.to.x - command.from.x, command.to.y - command.from.y);
+      } else if (command.type === 'script' || command.type === 'bump') {
+        this.heading = facingAngle(result.state.facing);
+      }
+    }
+    return this.apply(result);
   }
 
   setTexture(textureKey: string): void {

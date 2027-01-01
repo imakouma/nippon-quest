@@ -28,7 +28,11 @@ export function craterFloor(plan: DungeonPlan) {
   const grid = Array.from({ length: height + 1 }, (_, z) =>
     Array.from(
       { length: width + 1 },
-      (_, x) => [x + (rng.next() - 0.5) * 0.31, z + (rng.next() - 0.5) * 0.24] as const,
+      (_, x) =>
+        [
+          x + 0.14 * Math.sin(z * 2.1 + x * 0.61) + (rng.next() - 0.5) * 0.48,
+          z + 0.12 * Math.cos(x * 1.7 + z * 0.8) + (rng.next() - 0.5) * 0.48,
+        ] as const,
     ),
   );
   for (let z = 0; z < height; z++)
@@ -47,7 +51,7 @@ export function craterFloor(plan: DungeonPlan) {
       c.closePath();
       c.fillStyle = rng.pick(flags);
       c.fill();
-      c.strokeStyle = '#3b324478';
+      c.strokeStyle = '#3b324450';
       c.lineWidth = 0.024;
       c.stroke();
       c.fillStyle = '#b8a4af36';

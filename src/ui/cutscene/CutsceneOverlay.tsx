@@ -1,4 +1,4 @@
-import { HaruPreview } from '../HaruPreview';
+import { StoryStage } from './StoryStage';
 import type { HeroAppearance } from '../../rendering/characters';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DialogueLine } from '../dialogue';
@@ -121,11 +121,12 @@ export function CutsceneOverlay({
   }, [showBegin]);
 
   if (!line) return null;
-  const phase = Math.min(5, Math.floor((index / Math.max(1, lines.length - 1)) * 6));
+  const alone = kind === 'opening' && !fairyActive && index < (lines.length - 1) / 3;
+  const cue = alone ? 'alone' : fairyActive ? 'fairy' : heroActive ? 'hero' : 'both';
   return (
     <section
       ref={cutsceneRef}
-      class={`nq-cutscene nq-cutscene-${kind} nq-cutscene-phase-${phase}`}
+      class={`nq-cutscene nq-cutscene-${kind}`}
       role="dialog"
       aria-modal="true"
       aria-label={t('cutscene.sceneLabel')}
@@ -144,23 +145,7 @@ export function CutsceneOverlay({
           draggable={false}
         />
       ) : (
-        <div class="nq-cutscene-sky" aria-hidden="true">
-          <i class="nq-cutscene-moon" />
-          <i class="nq-cutscene-island nq-cutscene-island-a" />
-          <i class="nq-cutscene-island nq-cutscene-island-b" />
-          <i class="nq-cutscene-island nq-cutscene-island-c" />
-          <span class="nq-cutscene-shards">✦ ◇ ✧ □ ✦ △</span>
-          <span class={`nq-cutscene-character nq-cutscene-hero ${heroActive ? 'is-speaking' : ''}`}>
-            <span class="nq-cutscene-character-light" />
-            <HaruPreview appearance={appearance} />
-          </span>
-          <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
-            <span class="nq-cutscene-character-light" />
-            <MichiruPortrait className="nq-cutscene-fairy-model" />
-          </span>
-          <span class="nq-cutscene-ground" />
-          <span class="nq-cutscene-vignette" />
-        </div>
+        <StoryStage appearance={appearance} cue={cue} />
       )}
 
       <div class="nq-cutscene-topbar">

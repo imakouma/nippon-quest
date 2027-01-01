@@ -21,6 +21,47 @@ const decide = (patch: Partial<Parameters<typeof movementDecision<string, string
   });
 
 describe('フィールド移動の優先順', () => {
+  it('斜め移動は両隣と着地点が歩けるときだけ認める', () => {
+    const delta: [number, number] = [1, 1];
+    expect(decide({ delta })).toEqual({ kind: 'move', x: 2, y: 2 });
+    for (const tile of [12, 21, 22]) {
+      expect(decide({ delta, requiresCardinal: (index) => index === tile }).kind).toBe('blocked');
+      expect(decide({ delta, regionBossAt: (index) => (index === tile ? 'boss' : undefined) }).kind).toBe(
+        'blocked',
+      );
+      expect(
+        decide({ delta, interPrefectureAt: (index) => (index === tile ? 'link' : undefined) }).kind,
+      ).toBe('blocked');
+      expect(decide({ delta, gateAt: (index) => (index === tile ? 'gate' : undefined) }).kind).toBe(
+        'blocked',
+      );
+    }
+  });
+
+  it('片側だけが壁なら、すり抜けず空いている軸に沿って進む', () => {
+    const slide = (...tiles: number[]) =>
+      decide({ delta: [1, 1], blocked: (x, y) => tiles.includes(y * 10 + x) });
+    expect(slide(12)).toEqual({ kind: 'move', x: 1, y: 2 });
+    expect(slide(21)).toEqual({ kind: 'move', x: 2, y: 1 });
+    expect(slide(12, 21)).toEqual({ kind: 'blocked' });
+    expect(slide(22)).toEqual({ kind: 'blocked' });
+    expect(decide({ delta: [1, 1], blocked: (x) => x === 2, requiresCardinal: (i) => i === 21 })).toEqual({
+      kind: 'blocked',
+    });
+  });
+
+  it('斜めで段差を越えないよう対角線と両側の4辺を検査する', () => {
+    for (const edge of ['11-12', '11-21', '12-22', '21-22', '11-22']) {
+      expect(
+        decide({
+          delta: [1, 1],
+          canTraverse: (x1, y1, x2, y2) => `${y1 * 10 + x1}-${y2 * 10 + x2}` !== edge,
+        }).kind,
+        edge,
+      ).toBe('blocked');
+    }
+  });
+
   it('境界・ボス・閉じた関所・衝突を歩行より優先する', () => {
     expect(decide({ inside: () => false }).kind).toBe('stand');
     expect(decide({ midBossTile: 12 }).kind).toBe('midboss');

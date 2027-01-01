@@ -6,6 +6,7 @@ import { createTownResident } from '../../../experiments/aomori-3d/townResident'
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import { animateFieldBoss, createFieldBoss } from '../../rendering/aomoriAvatar/fieldBoss';
+import { facingAngle } from '../../shared/walkDirection';
 import type { Dir, HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
@@ -21,7 +22,6 @@ import type { PlayerLocomotionController } from './playerLocomotionController';
 import type { FieldPartnerPose } from './fieldPartner';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
-const facing = { up: 'north', down: 'south', left: 'west', right: 'east' } as const;
 
 function createStage() {
   const canvas = document.createElement('canvas');
@@ -205,8 +205,11 @@ function createLayer(
           relief(mx, mz) + elevation * 0.35 + 0.53 + Math.sin(now / 180) * 0.082,
           mz,
         );
-        const heading: Dir = actor.getData('michiruFacing') ?? locomotion.facing;
-        michiru.root.rotation.y = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 }[heading];
+        const heading: Dir | undefined = actor.getData('michiruFacing');
+        const turn = (heading ? facingAngle(heading) : locomotion.heading) - michiru.root.rotation.y;
+        michiru.root.rotation.y +=
+          Math.atan2(Math.sin(turn), Math.cos(turn)) *
+          (reducedMotion.matches ? 1 : Three.MathUtils.damp(0, 1, 22, delta / 1000));
         michiru.animate(now / 1000);
         continue;
       }
@@ -228,11 +231,14 @@ function createLayer(
         resident.root.position.set(x, foot, z);
         view.placeResident?.(resident.root.position);
         const frame = Number(actor.frame.name);
+        const walking = frame % 3 !== 1;
+        const distance = Math.hypot(player.x - x, player.y - z);
+        // Nearby residents can look at Haru between steps without redirecting their patrol.
         const heading =
-          npcId === 'ferry' && Math.hypot(player.x - x, player.y - z) < 3
+          !walking && distance > 0.01 && distance < (npcId === 'ferry' ? 3 : 1.6)
             ? Math.atan2(player.x - x, player.y - z)
             : ([0, -Math.PI / 2, Math.PI / 2, Math.PI][Math.floor(frame / 3)] ?? 0);
-        resident.animate(now / 1000, now / 105, frame % 3 !== 1, heading);
+        resident.animate(now / 1000, now / 105, walking, heading);
         continue;
       }
       const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
@@ -342,7 +348,7 @@ function createLayer(
       x,
       z: y,
       y: elevation * 0.35 + relief(x, y),
-      facing: facing[locomotion.facing],
+      facing: locomotion.heading,
       phase: locomotion.walkPhase,
       moving: locomotion.phase === 'stepping',
     });
