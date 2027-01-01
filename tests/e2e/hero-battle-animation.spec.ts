@@ -40,7 +40,9 @@ for (const viewport of [
       let drawingHero = false;
       gl.uniform3fv = (loc, value, offset?, length?) => {
         uniform(loc, value, offset, length);
-        if (value[0] === position[0] && value[2] === position[2]) drawingHero = true;
+        if (Array.isArray(value) || value instanceof Float32Array) {
+          if (value[0] === position[0] && value[2] === position[2]) drawingHero = true;
+        }
       };
       gl.drawElements = (mode, count, type, offset) => {
         draw(mode, count, type, offset);

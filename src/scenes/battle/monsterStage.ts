@@ -14,7 +14,7 @@ import {
   type PixelBounds,
 } from '../../rendering/monsterImageScale';
 import type { BattleLayout } from './layout';
-import { createMonsterSprite, createRearMonsterSprite } from './monsterAnimation';
+import { createMonsterAnchor } from './monsterAnimation';
 
 /** 地方ボス 56 / 中ボス 40 / 県ボス 48 / 通常 32。 */
 export function monsterStageSize(def: Monster, content: ContentIndex, isBoss: boolean): number {
@@ -68,7 +68,7 @@ export function createStageEnemy(
   const phaseSuffix = phaseIndex < 0 ? '' : `.p${phaseIndex}`;
   const sprite = phaseSuffix
     ? scene.add.image(x, y, ensureMonsterTexture(scene.textures, def, size, phaseSuffix))
-    : createMonsterSprite(scene, def.id, x, y);
+    : createMonsterAnchor(scene, x, y);
   return sprite.setDepth(10);
 }
 
@@ -79,8 +79,7 @@ export function createStageCompanion(
   x: number,
   hp?: number,
 ): Phaser.GameObjects.Image {
-  const key = ensureMonsterTexture(scene.textures, def, MONSTER_SIZE.normal);
-  const sprite = createRearMonsterSprite(scene, x, layout.partner.y, key, hp).setDepth(11);
+  const sprite = createMonsterAnchor(scene, x, layout.partner.y, def.spriteKey, hp).setDepth(11);
   const bounds = monsterPoseBounds(sprite);
   const height = companionBodyTargetHeight(resolveCharacterBodySize(def.id)?.heightCm ?? 100, layout, bounds);
   const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);

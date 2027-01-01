@@ -96,19 +96,20 @@ it('フィールドは判定・位置用の透明な領域だけを用意し、�
   }
 });
 
-it('歩行と攻撃は透明な領域を共有し、コマの時間と寸法だけ保持する', () => {
+it('歩行・戦闘の基準位置には寸法と基準フレームだけを登録し、動作ごとのコマを作らない', () => {
   const canvas = {};
   const texture = { add: vi.fn() };
   const manager = { exists: vi.fn(() => false), create: vi.fn(() => texture), emit: vi.fn() };
   vi.stubGlobal('document', { createElement: () => canvas });
   try {
-    addPoseTexture(manager as unknown as Phaser.Textures.TextureManager, 'walk', 96, 128, 12);
+    addPoseTexture(manager as unknown as Phaser.Textures.TextureManager, 'walk', 96, 128);
     expect(manager.create).toHaveBeenCalledWith('walk', { width: 96, height: 128 });
-    expect(texture.add).toHaveBeenCalledTimes(13);
-    for (let frame = 0; frame < 12; frame++)
-      expect(texture.add).toHaveBeenCalledWith(frame, 0, 0, 0, 96, 128);
+    expect(texture.add.mock.calls).toEqual([
+      ['__BASE', 0, 0, 0, 96, 128],
+      [0, 0, 0, 0, 96, 128],
+    ]);
     manager.exists.mockReturnValue(true);
-    addPoseTexture(manager as unknown as Phaser.Textures.TextureManager, 'walk', 96, 128, 12);
+    addPoseTexture(manager as unknown as Phaser.Textures.TextureManager, 'walk', 96, 128);
     expect(manager.create).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();

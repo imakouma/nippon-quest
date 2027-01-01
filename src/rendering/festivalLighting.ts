@@ -13,7 +13,7 @@ export function festivalLanterns() {
   const post = new T.CylinderGeometry(0.045, 0.065, 2.5, 8);
   for (const side of [-1, 1]) {
     const pole = new T.Group();
-    pole.position.set(2.75 * side, 0, -1.33);
+    pole.position.set(2.75 * side, 0, -0.94);
     root.add(pole);
     pole.add(new T.Mesh(post, wood));
     pole.children[0]!.position.y = 1.22;

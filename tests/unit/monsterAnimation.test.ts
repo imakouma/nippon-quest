@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
-import { createMonsterSprite } from '../../src/scenes/battle/monsterAnimation';
+import { createMonsterAnchor } from '../../src/scenes/battle/monsterAnimation';
 import { monsterAnimationSpec } from '../../scripts/animation-production/monsterAnimation';
 
-describe('モンスターのコマ差分', () => {
+describe('制作台帳のコマ差分', () => {
   it('リンゴロンだけに透過8コマを割り当てる', () => {
     const spec = monsterAnimationSpec('aomori-ringoron');
     expect(spec?.frameWidth).toBe(128);
@@ -19,24 +19,18 @@ describe('モンスターのコマ差分', () => {
   });
 });
 
-it('3D表示用の待機と攻撃は旧シートを読まずに動作のタイミングを保つ', () => {
-  const sprite = { setData: vi.fn(), on: vi.fn(), play: vi.fn(), active: true, alpha: 1 };
-  const create = vi.fn();
+it('戦闘ではモンスター別のコマや再生ループを作らず、位置と生存状態だけを保持する', () => {
+  const setAlpha = vi.fn();
+  const image = vi.fn(() => ({ setAlpha }));
   const scene = {
     textures: { exists: () => true },
-    anims: { exists: () => false, create },
-    add: { sprite: () => sprite },
+    add: { image },
   } as unknown as Phaser.Scene;
-  expect(createMonsterSprite(scene, 'aomori-ringoron', 10, 20)).toBe(sprite);
-  const spec = monsterAnimationSpec('aomori-ringoron')!;
-  expect(create.mock.calls.map(([config]) => config.frames.map((x: { frame: number }) => x.frame))).toEqual([
-    spec.idle,
-    spec.attack,
+  createMonsterAnchor(scene, 10, 20);
+  createMonsterAnchor(scene, 30, 40, 'mon.aomori-ringoron', 0);
+  expect(image.mock.calls).toEqual([
+    [10, 20, 'mon.battle.pose'],
+    [30, 40, 'mon.aomori-ringoron.battle-rear'],
   ]);
-  expect(sprite.play).toHaveBeenCalledWith(spec.key + '.idle');
-  sprite.on.mock.calls[0]![1]({ key: spec.key + '.attack' });
-  expect(sprite.play).toHaveBeenCalledTimes(2);
-  sprite.alpha = 0;
-  sprite.on.mock.calls[0]![1]({ key: spec.key + '.attack' });
-  expect(sprite.play).toHaveBeenCalledTimes(2);
+  expect(setAlpha.mock.calls).toEqual([[1], [0]]);
 });

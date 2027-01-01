@@ -74,7 +74,6 @@ import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
 import { monsterBodyImageScale, monsterBodyOrigin, monsterPoseBounds } from '../rendering/monsterImageScale';
 import * as opening from './battle/aomoriOpeningEncounter';
-import { playMonsterAttack, playMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import {
   createHeroBattleSprite,
   heroBattlePose,
@@ -357,7 +356,6 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private startIdle(): void {
-    playMonsterIdle(this.enemySprite);
     this.startIdlePose(this.heroSprite, this.layout.hero.y);
     if (this.palSprite) this.startIdlePose(this.palSprite, this.layout.partner.y);
   }
@@ -365,11 +363,9 @@ export class BattleScene extends Phaser.Scene {
   private startIdlePose(sp: Sprite, baseY: number): void {
     sp.y = baseY;
     if (sp === this.heroSprite) playHeroBattleAnimation(sp, 'idle');
-    else if (sp.alpha > 0.35) playMonsterIdle(sp);
   }
 
   private stopPose(sp: Sprite, baseY: number): void {
-    stopMonsterAnimation(sp);
     sp.y = baseY;
   }
 
@@ -994,10 +990,7 @@ export class BattleScene extends Phaser.Scene {
         stopPose: (sprite, baseY) => this.stopPose(sprite, baseY),
         startIdlePose: (sprite, baseY) => this.startIdlePose(sprite, baseY),
         tween: (config) => this.tweenP(config),
-        killTweens: (sprite) => {
-          stopMonsterAnimation(sprite);
-          this.tweens.killTweensOf(sprite);
-        },
+        killTweens: (sprite) => this.tweens.killTweensOf(sprite),
         monsterTexture: (definition, _element, suffix) =>
           ensureMonsterTexture(this.textures, definition, this.enemySize, suffix),
       },
@@ -1096,7 +1089,6 @@ export class BattleScene extends Phaser.Scene {
   /** 仲間の「たたかう」：ぴょんと はねて 敵へ たいあたり。もどるのは ダメージの演出と同時 */
   private async partnerTackle(sp: Sprite): Promise<void> {
     this.stopPose(sp, this.layout.partner.y);
-    playMonsterAttack(sp);
     await this.fx.hopTo(sp, this.layout.enemy.x + 200, this.layout.partner.y, 16 * S, 260);
     void this.fx.hopTo(sp, this.layout.partner.x, this.layout.partner.y, 8 * S, 260).then(() => {
       if (sp.active) this.startIdlePose(sp, this.layout.partner.y);
@@ -1105,7 +1097,6 @@ export class BattleScene extends Phaser.Scene {
 
   /** 敵の攻撃は種類ごとの予備動作と攻撃時間を維持する。 */
   private async enemyAttack(sp: Sprite): Promise<void> {
-    playMonsterAttack(sp);
     await this.wait(240);
     const k = this.enemyAttacks++;
     if (this.state.isBossBattle && k % 2 === 1) {
@@ -1164,7 +1155,6 @@ export class BattleScene extends Phaser.Scene {
       if (hero) playHeroBattleAnimation(sp, 'attack');
       await Promise.all([this.fx.hop(sp, baseY), charge]);
     }
-    if (!hero && attack) playMonsterAttack(sp);
     if (self) {
       await Promise.all([this.fx.guardRing(), look && mid ? this.fx.subjectStream(look.kind) : undefined]);
     } else {
