@@ -1,3 +1,4 @@
+import { MenuIcon } from '../../../ui/MenuIcon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RendererContext } from '../../contracts';
 import { t } from '../../../ui/i18n';
@@ -178,7 +179,7 @@ export function TextInputView({
             aria-label={t('question.speak')}
             onClick={() => ctx.speak(getTextInputSpeech(payload, ctx.question.subject === 'sansu'))}
           >
-            🔊
+            <MenuIcon name="sound" size={24} />
           </button>
         </QuestionHeaderPortal>
       )}

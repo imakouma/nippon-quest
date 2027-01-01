@@ -173,7 +173,7 @@ body {
   color: var(--nq-heart);
   line-height: 1;
   text-shadow: 0 0 6px rgba(229, 72, 77, 0.7);
-  animation: nq-bob 0.8s steps(2) infinite;
+  animation: nq-bob 1.4s ease-in-out infinite;
 }
 .nq-cur {
   display: inline-grid;
@@ -561,16 +561,6 @@ body {
 @keyframes nq-bob {
   50% {
     transform: translateY(-2px);
-  }
-}
-@keyframes nq-pop-in {
-  from {
-    transform: scale(0.7);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
   }
 }
 @keyframes nq-fade-in {

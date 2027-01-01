@@ -7,7 +7,12 @@ import { buildLimestone } from './limestone';
 import { buildQuarry } from './quarry';
 import { buildForest } from './forest';
 import { buildGorge } from './gorge';
-import { lavaWalls } from './basalt';
+import { lavaWalls, volcanicPalette } from './basalt';
+import { cavernStyle } from './cavernStyle';
+import { limestoneStyle } from './limestoneStyle';
+import { quarryStyle } from './quarryStyle';
+import { gorgeStyle } from './gorgeStyle';
+import { passageEdges } from './passageEdges';
 import { craterFloor } from './floor';
 import { shrine, exitSteps } from './shrine';
 import { volcanicAir } from './mist';
@@ -81,11 +86,24 @@ const landscapes = {
   okinawa: [buildLimestone, true],
 } satisfies Record<DungeonId, [typeof volcano, boolean]>;
 
+// Draw the sill and scree in the local material, including the secret room variants.
+function edgeDetail(build: typeof volcano, plan: DungeonPlan) {
+  const { id } = plan;
+  if (build === buildHalls) return passageEdges(plan, [0x635152, 0x967459], 'hall');
+  if (build === buildForest) return passageEdges(plan, [0x668356, 0x536c4e, 0x818e65], 'grove');
+  if (build === buildLimestone) return passageEdges(plan, limestoneStyle(id).tints, 'rock');
+  if (build === buildGorge) return passageEdges(plan, gorgeStyle(id).bank, 'rock');
+  if (build === buildQuarry) return passageEdges(plan, quarryStyle(id).tones, 'rock');
+  if (build === buildCavern) return passageEdges(plan, cavernStyle(id).cliffs, 'rock');
+  return passageEdges(plan, volcanicPalette(id).colors, 'rock');
+}
+
 export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId, secret = false) {
   const plan = dungeonPlan(id, secret);
   const sea = secret && plan.background.includes(251);
   const [build, cool] = secret ? ([sea ? buildCavern : buildHalls, sea] as const) : landscapes[id];
   const terrain = build(scene, plan);
+  scene.add(edgeDetail(build, plan));
   exitSteps(scene, plan);
   const guardian = makeGuardian();
   guardian.position.set(plan.boss.x, 0, plan.boss.z);

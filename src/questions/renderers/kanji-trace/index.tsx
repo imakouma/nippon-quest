@@ -4,6 +4,7 @@
  * 点数：trace はお手本と なぞった線の 合い具合（schema.ts の traceMatch / traceScore）。書き順は判定しない。
  *       reading は 正解 1 / ちがえば 0。時間切れ・中断は 0。
  */
+import { MenuIcon } from '../../../ui/MenuIcon';
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../../ui/i18n';
@@ -255,7 +256,7 @@ function View({
           aria-label={t('question.speak')}
           onClick={() => ctx.speak(payload.reading)}
         >
-          🔊
+          <MenuIcon name="sound" size={24} />
         </button>
       </div>
       {reading && <div class="nq-kt-big">{payload.kanji}</div>}

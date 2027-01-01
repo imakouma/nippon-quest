@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { walkDirection, type WalkDirection } from '../../shared/walkDirection';
 
-export type VirtualStickDirection = 'left' | 'right' | 'up' | 'down';
+export type VirtualStickDirection = WalkDirection;
 
 export function virtualStickDirection(x: number, y: number, deadZone = 0.22): VirtualStickDirection | null {
   if (Math.hypot(x, y) < deadZone) return null;
-  return Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : y < 0 ? 'up' : 'down';
+  return walkDirection(x, y);
 }
 
 type StickEvent = JSX.TargetedPointerEvent<HTMLDivElement>;

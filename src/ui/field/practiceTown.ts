@@ -5,8 +5,8 @@ import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import type { HeroAppearance } from '../../rendering/characters';
 import { show3dError } from '../require3d';
 import type { PracticeInput } from './SettingsPracticeField';
+import { WALK_DELTA } from '../../shared/walkDirection';
 
-const facing = { up: 'north', down: 'south', left: 'west', right: 'east' } as const;
 const collision = town.layers.find((layer) => layer.name === 'collision')!.data!;
 
 /** Keep the rehearsal independent from the saved field and its doors, events and encounters. */
@@ -40,7 +40,7 @@ export function mountPracticeTown(
   const next = () => {
     const input = direction.current ?? stepDirection.current;
     stepDirection.current = null;
-    return input ? facing[input] : undefined;
+    return input ? WALK_DELTA[input] : undefined;
   };
   const paint = (now: number) => {
     const dt = Math.min(now - last, 64);
@@ -51,14 +51,14 @@ export function mountPracticeTown(
         height = canvas.clientHeight;
         dirty = true;
       }
-      const before = walk.facing;
+      const before = walk.heading;
       const moving = walk.moving;
       walk.advance(dt, next);
-      if (dirty || moving || walk.moving || before !== walk.facing) {
+      if (dirty || moving || walk.moving || before !== walk.heading) {
         // A software renderer can skip the last step. Retry until the resting pose is on screen.
         dirty = !view.frame(now, {
           ...walk.position(),
-          facing: walk.facing,
+          facing: walk.heading,
           moving: walk.moving,
           phase: walk.phase,
         });

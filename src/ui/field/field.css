@@ -625,7 +625,7 @@
 }
 .nq-party-tag-evo {
   background: #ff8fb1;
-  animation: nq-blink 0.6s steps(2) infinite;
+  animation: nq-ready-light 1.8s ease-in-out infinite alternate;
 }
 /* 中身が多い仲間（必殺技 3 つ・説明 2 行）でも枠に入るよう、行とすきまを詰める。入りきらなければ枠の中でスクロール */
 .nq-party-info {
@@ -664,12 +664,16 @@
   image-rendering: auto;
 }
 .nq-party-evolved {
-  animation: nq-party-flash 0.9s steps(9);
+  animation: nq-party-flash 0.9s ease-out;
+}
+@keyframes nq-ready-light {
+  to {
+    filter: brightness(1.12) drop-shadow(0 0 4px #fff3ba55);
+  }
 }
 @keyframes nq-party-flash {
-  0%,
-  60% {
-    filter: brightness(3);
+  35% {
+    filter: brightness(1.28) drop-shadow(0 0 10px #ffe293cc);
   }
   100% {
     filter: none;
@@ -746,7 +750,7 @@
 .nq-party-evolve-ok {
   border-color: #ff8fb1;
   color: #ff8fb1;
-  animation: nq-glow 0.9s steps(3) infinite alternate;
+  animation: nq-ready-light 1.8s ease-in-out infinite alternate;
 }
 /* ボタン 3 つ（しゅつげき・せんとうに・しんか）でも 枠に入るように */
 .nq-party-foot .nq-opt {
