@@ -85,6 +85,10 @@ export function createHaru(appearance?: HeroAppearance) {
   return {
     root,
     animate,
+    resetMotion() {
+      lastTime = strength = headLead = 0;
+      wasMoving = false;
+    },
     setHairStyle,
     setEyes,
     setFaceShape,

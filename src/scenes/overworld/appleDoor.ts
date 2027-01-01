@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import '../../../experiments/aomori-3d/interior/room.css';
 import labels from '../../../experiments/aomori-3d/content/appleTown.json';
 import { townDoorsteps, type House } from '../../../experiments/aomori-3d/interior/doorsteps';
+import type { RoomCache } from '../../../experiments/aomori-3d/interior/room';
 import type { HeroAppearance } from '../../rendering/characters';
 import type { FieldFlowRuntime } from './fieldFlowRuntime';
 import type { PlayerLocomotionController } from './playerLocomotionController';
@@ -25,7 +26,13 @@ export function attachAppleDoor(
 ) {
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   const walkIn = usesWalkInDoors(town);
-  const { availableDoor } = townDoorsteps(town, scene.cache.tilemap.get(town + '-town').data);
+  const { homes, availableDoor } = townDoorsteps(town, scene.cache.tilemap.get(town + '-town').data);
+  let rooms: RoomCache | undefined;
+  const load = async () => {
+    const { RoomCache, visitRoom } = await import('../../../experiments/aomori-3d/interior/room');
+    rooms ??= new RoomCache(homes);
+    return { cache: rooms, visitRoom };
+  };
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'apple-btn apple-enter';
@@ -55,8 +62,8 @@ export function attachAppleDoor(
       scene.game.canvas.dataset.inputReady = 'false';
     } else scene.input.keyboard?.resetKeys();
     const result = await flow.run('apple-room', async ({ signal }) => {
-      const { visitRoom } = await import('../../../experiments/aomori-3d/interior/room');
-      return visitRoom(house, {
+      const { cache, visitRoom } = await load();
+      return visitRoom(house, cache, {
         appearance: appearance(),
         signal,
         service: house.role !== 'home',
@@ -86,9 +93,19 @@ export function attachAppleDoor(
     event.preventDefault();
     void enter();
   };
+  const prepare = () => {
+    if (!rooms || document.hidden || flow.isRunning || locked()) return;
+    const [x, z] = locomotion.tile();
+    rooms.approach(x, z, appearance());
+  };
+  const releaseHidden = () => {
+    if (document.hidden && !inside()) rooms?.release();
+  };
+  document.addEventListener('visibilitychange', releaseHidden);
   const suspend = () => {
     button.remove();
     if (inside()) flow.cancel('town-inactive');
+    rooms?.release();
   };
 
   if (!walkIn) {
@@ -99,6 +116,7 @@ export function attachAppleDoor(
   scene.events.on(PAUSE, suspend);
   scene.events.on(SLEEP, suspend);
   scene.events.once(SHUTDOWN, () => {
+    document.removeEventListener('visibilitychange', releaseHidden);
     scene.events.off(POST_UPDATE, update);
     scene.events.off(PAUSE, suspend);
     scene.events.off(SLEEP, suspend);
@@ -106,5 +124,5 @@ export function attachAppleDoor(
     button.removeEventListener('click', enter);
     suspend();
   });
-  return { inside, enter };
+  return { inside, enter: walkIn ? enter : undefined, load, prepare };
 }
