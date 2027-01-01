@@ -1,18 +1,37 @@
-import field from '../../../maps/aomori-field.json';
-import town from '../../../maps/aomori-town.json';
+import { walkTowns } from '../../shared/walkTowns';
+import { areas } from '../../../experiments/aomori-3d/regions';
+import { townMaps } from '../../../experiments/aomori-3d/interior/towns';
 import { finishBuild } from '../../../experiments/aomori-3d/finishBuild';
 
-function door(map: typeof field | typeof town, name: string, target: string) {
+type DoorMap = {
+  tilewidth: number;
+  tileheight: number;
+  layers: { objects?: { type: string; name: string; x: number; y: number; width?: number }[] }[];
+};
+
+function door(map: DoorMap, name: string, target: string) {
   for (const layer of map.layers) {
     const point = layer.objects?.find((o) => o.type === 'transition' && o.name === name);
-    if (point) return { x: point.x / map.tilewidth, y: point.y / map.tileheight, target };
+    if (point) {
+      const x = point.x / map.tilewidth;
+      return {
+        x,
+        right: x + Math.max(0, (point.width ?? map.tilewidth) / map.tilewidth - 1),
+        y: point.y / map.tileheight,
+        target,
+      };
+    }
   }
 }
 
-const doors = new Map([
-  ['aomori-field', door(field, 'to_town', 'aomori-town')],
-  ['aomori-town', door(town, 'to_field', 'aomori-field')],
-]);
+// Reuse the maps already loaded by the 3D renderer, including each town's actual exit width.
+const doors = new Map<string, ReturnType<typeof door>>();
+for (const id of walkTowns) {
+  const { area, map } = areas[id];
+  const { field, town } = area.mapKeys;
+  doors.set(field, door(map, 'to_town', town));
+  doors.set(town, door(townMaps[id], 'to_field', field));
+}
 
 type Build<T> = (key: string) => Generator<void, T>;
 
@@ -34,14 +53,14 @@ export class AomoriLayers<T extends { disposeScene(): void }> {
   approach(key: string, x: number, y: number, build: Build<T>, budget: number) {
     const exit = doors.get(key);
     if (!exit) return;
-    const dx = Math.abs(x - exit.x);
+    const dx = Math.max(0, exit.x - x, x - exit.right);
     const dy = Math.abs(y - exit.y);
     // Separate distances prevent rebuilding repeatedly when walking along the boundary.
     if (Math.max(dx, dy) > 16) {
       if (this.pending || this.ready.size > 1 || this.failed) this.releaseOther(key);
       return;
     }
-    // Both entrances face along the road. Leave the station and the prefecture gate to its west alone.
+    // Stay near the approach road, clear of other destinations such as Shin-Aomori station.
     if (dx > 4 || dy > 9 || this.failed || this.ready.has(exit.target)) return;
     try {
       const end = performance.now() + budget;

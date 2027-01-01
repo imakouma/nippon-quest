@@ -1,4 +1,5 @@
 import { trunk, crown, needles } from './treeParts';
+import { finishBuild } from './finishBuild';
 import * as T from 'three';
 import { MORIOKA_TORII_FIRST_TILE } from '../../src/shared/moriokaToriiTiles';
 import { createRng } from '../../src/core/rng';
@@ -221,7 +222,11 @@ function platform({ box }: RoomArt) {
 
 const plinthHeight = 0.25;
 
-export function northernTownScenery(
+export function northernTownScenery(...args: Parameters<typeof prepareNorthernTownScenery>) {
+  return finishBuild(prepareNorthernTownScenery(...args));
+}
+
+export function* prepareNorthernTownScenery(
   world: Scenery,
   id: NorthTown,
   fixtures: Scenery,
@@ -246,14 +251,16 @@ export function northernTownScenery(
     buildings.push(new T.Box3().setFromObject(model));
     world.model(model);
   };
-  bg.forEach((tile, i) => {
+  for (const [i, tile] of bg.entries()) {
+    if (i % (width * 4) === 0) yield;
     if (tile === 94) harbour(world, 94, i % width, Math.floor(i / width));
     if (tile === 112) place(itsukushimaGate(), i % width, Math.floor(i / width), 1.63, 1.43, 0.861, -0.218);
     if (tile === 95) hotSpringTile(new RoomArt(world, i % width, Math.floor(i / width)), bg, width, i);
     if (tile === 183) platform(new RoomArt(world, i % width, Math.floor(i / width)));
-  });
-  decor.forEach((tile, i) => {
-    if (!tile) return;
+  }
+  for (const [i, tile] of decor.entries()) {
+    if (i % width === 0) yield;
+    if (!tile) continue;
     const x = i % width,
       z = Math.floor(i / width);
     const art = new RoomArt(world, x, z);
@@ -372,7 +379,7 @@ export function northernTownScenery(
       place(train(id === 'miyagi' ? 'express' : 'local'), x + 0.5, z, 2.025, 0.832, 0.845);
     else if ((tile < 96 && tile !== 65) || (tile >= 170 && tile <= 180))
       streetFixture(new RoomArt(fixtures, x, z), tile);
-  });
+  }
   const plants = new PlantBatch();
   // Plaza buildings can appear after their trees in map order.
   for (const { tree, x, z } of trees) stampPlant(plants, tree, x, z, buildings);
@@ -380,7 +387,8 @@ export function northernTownScenery(
   if (!isCity(id)) {
     const tree = decor.find((t) => t === 32 || (t >= 69 && t <= 73)) ?? 32;
     const seaside = hasPort(id);
-    for (let z = seaside ? 2 : -9; z < height + 11; z += 1.58)
+    for (let z = seaside ? 2 : -9; z < height + 11; z += 1.58) {
+      yield;
       for (let x = -11; x < width + 11; x += 1.59) {
         if (
           (x > -1.66 && x < width + 0.75 && z > -1.61 && z < height + 0.55) ||
@@ -393,6 +401,7 @@ export function northernTownScenery(
         plant(outer, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
         plants.stamp(outer);
       }
+    }
   }
-  plants.emit(output);
+  yield* plants.emitSteps(output);
 }

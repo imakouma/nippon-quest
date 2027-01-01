@@ -8,7 +8,8 @@ import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
 import { townPlan } from './interior/plan';
 import { northernGround, isCity, type NorthTown } from './northernTownGround';
-import { northernTownScenery } from './northernTownScenery';
+import { prepareNorthernTownScenery } from './northernTownScenery';
+import { finishBuild } from './finishBuild';
 
 const accents: Record<string, number> = { shop: 0xd75238, inn: 0x385a8c, smith: 0x343c4b, barber: 0x258d8b };
 // Glass, brick, white stucco and brushed steel follow the four tower tile sheets.
@@ -128,6 +129,10 @@ function cityBlock(a: RoomArt, id: NorthTown, w: number, d: number, style: numbe
 }
 
 export function northernBuildings(scene: Scenery, id: NorthTown) {
+  return finishBuild(prepareNorthernBuildings(scene, id));
+}
+
+function* prepareNorthernBuildings(scene: Scenery, id: NorthTown) {
   const bounds: T.Box3[] = [];
   const identity = new T.Matrix4();
   function place(model: Scenery) {
@@ -141,6 +146,7 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
   const city = isCity(id);
   const models = new Map<number, Scenery>();
   for (const house of shops) {
+    yield;
     const world = new Scenery();
     const { x, z, role } = house;
     const i = z * width + x;
@@ -221,6 +227,7 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
   }
   if (!city) return bounds;
   for (let i = 0; i < bg.length; i++) {
+    if (i % width === 0) yield;
     const tile = bg[i]!,
       x = i % width,
       z = Math.floor(i / width);
@@ -239,8 +246,9 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
   }
   return bounds;
 }
-export function buildNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery) {
-  const bounds = northernBuildings(world, id);
-  northernTownScenery(world, id, fixtures, world, bounds);
-  return northernGround(id);
+export function* prepareNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery) {
+  const bounds = yield* prepareNorthernBuildings(world, id);
+  yield* prepareNorthernTownScenery(world, id, fixtures, world, bounds);
+  yield;
+  return yield* northernGround(id);
 }

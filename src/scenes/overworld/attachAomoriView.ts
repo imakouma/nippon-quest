@@ -1,7 +1,7 @@
 import { fieldLight } from './fieldLight';
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
-import { isWalkTown, usesWalkInDoors } from '../../shared/walkTowns';
+import { townFromMap, usesWalkInDoors } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { show3dError } from '../../ui/require3d';
@@ -31,8 +31,7 @@ export function attachAomoriView(
   options: AppleDoorPorts & { mapKey: string; crossing: AomoriCrossing },
 ) {
   const { mapKey, hidden, appearance } = options;
-  const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
-  const town = isWalkTown(region) ? region : undefined;
+  const town = townFromMap(mapKey);
   const dungeon = dungeonFromMap(mapKey);
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   const canvas = scene.game.canvas;

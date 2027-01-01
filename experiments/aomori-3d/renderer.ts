@@ -4,7 +4,7 @@ import { bridgePaths } from './bridgePaths';
 import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
-import { buildNorthernTown } from './northernTown';
+import { prepareNorthernTown } from './northernTown';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import type { HeroAppearance } from '../../src/rendering/characters';
@@ -146,7 +146,8 @@ export function* prepareFieldRenderer(
     groundMaterial = cave.floor;
   } else if (town) {
     if (town === 'aomori') yield* populateAppleTown(ground, fixtures);
-    const layout = town === 'aomori' ? yield* prepareTownGround() : buildNorthernTown(ground, town, fixtures);
+    const layout =
+      town === 'aomori' ? yield* prepareTownGround() : yield* prepareNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;

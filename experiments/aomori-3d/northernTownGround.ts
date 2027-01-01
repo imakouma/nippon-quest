@@ -13,7 +13,7 @@ export const hasPort = (id: NorthTown) => background(id).includes(94);
 const pavement = [164, 165, road.road, road.lineH, road.lineV];
 const margin = 18;
 
-function groundTexture(id: NorthTown) {
+function* groundTexture(id: NorthTown) {
   const map = townMaps[id];
   const { width, height } = map;
   const bg = map.layers.find((l) => l.name === 'background')!.data!;
@@ -69,6 +69,7 @@ function groundTexture(id: NorthTown) {
   const cobbles = new Path2D();
   for (let z = 0; z < height + margin; z++)
     for (let x = 0; x < width; x++) {
+      if (x === 0 && z % 4 === 0) yield;
       const tile = gid(x, z),
         prop = decor[z * width + x];
       if (tile === 5 || tile === 15 || tile === 168 || tile === 169) {
@@ -170,6 +171,7 @@ function groundTexture(id: NorthTown) {
       ? ['#c7b6a7', '#d5c4ae', '#c2b8ae']
       : ['#e8be8d', '#eccb9e', '#deb683', '#e7c8a1'];
   for (let row = 0; row < (height + margin) * 3; row++) {
+    if (row % 8 === 0) yield;
     const z = row / 3;
     for (let x = -(row % 2) * 0.3; x < width; x += 0.63) {
       ctx.beginPath();
@@ -196,6 +198,7 @@ function groundTexture(id: NorthTown) {
         ? ['#92593237', '#fff1c490']
         : ['#497e314f', '#e4e88683'];
   for (let i = 0; i < 15500; i++) {
+    if (i % 512 === 0) yield;
     const x = rng.next() * width,
       z = rng.next() * height;
     const r = 0.018 + rng.next() * 0.059;
@@ -210,7 +213,7 @@ function groundTexture(id: NorthTown) {
   return tex;
 }
 
-export function northernGround(id: NorthTown) {
+export function* northernGround(id: NorthTown) {
   const { width, height } = townMaps[id];
   // Every harbour uses the same two-row shoreline, beach and pair of piers.
   const coast = hasPort(id);
@@ -219,7 +222,7 @@ export function northernGround(id: NorthTown) {
     : new T.PlaneGeometry(width + margin * 2, height + margin * 2)
         .rotateX(-Math.PI / 2)
         .translate((width - 1) / 2, 0, (height - 1) / 2);
-  const material = new T.MeshLambertMaterial({ map: groundTexture(id) });
+  const material = new T.MeshLambertMaterial({ map: yield* groundTexture(id) });
   const ground = new T.Mesh(geometry, material);
   ground.receiveShadow = true;
   const river = coast ? townWater() : { group: new T.Group(), animate: () => {} };

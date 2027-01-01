@@ -57,6 +57,10 @@ export function usesWalkInDoors(id: TownId | undefined): id is 'iwate' | 'miyagi
 export function townRoute(id: TownId) {
   return '?town=' + (id === 'aomori' ? 'apple' : id);
 }
+export function townFromMap(key: string) {
+  const id = key.endsWith('-town') ? key.slice(0, -5) : null;
+  return isWalkTown(id) ? id : undefined;
+}
 export function townFromQuery(query: URLSearchParams) {
   const value = query.get('town');
   return value === 'apple' ? 'aomori' : isWalkTown(value) ? value : undefined;
