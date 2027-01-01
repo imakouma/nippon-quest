@@ -15,13 +15,11 @@ describe('主人公の移動ポーズ', () => {
       frame: planted,
       offsetX: 0,
       offsetY: 0,
-      shadowScale: 1,
     });
     expect(playerMotionPose({ phase: 'stepping', facing, progress: 1, leadFoot: 'a' })).toMatchObject({
       frame: planted,
       offsetX: 0,
       offsetY: 0,
-      shadowScale: 1,
     });
   });
 
@@ -36,14 +34,12 @@ describe('主人公の移動ポーズ', () => {
     expect(playerMotionPose(step('a', 0.25))).toMatchObject({
       frame: walkFrame('right', 0),
       offsetY: 0,
-      shadowScale: 1,
     });
     expect(playerMotionPose(step('a', 0.75)).frame).toBe(walkFrame('right', 1));
     expect(playerMotionPose(step('b', 0.1)).frame).toBe(walkFrame('right', 1));
     expect(playerMotionPose(step('b', 0.5))).toMatchObject({
       frame: walkFrame('right', 2),
       offsetY: 0,
-      shadowScale: 1,
     });
     expect(playerMotionPose(step('b', 0.95)).frame).toBe(walkFrame('right', 1));
   });
@@ -98,7 +94,7 @@ it('歩行中に左右の腕を交互に振り、同色の上着は腕と一緒�
 });
 
 describe('playerMotionPresenter', () => {
-  it('見た目変更中も現在の歩行コマを新テクスチャへ適用し、影は足元アンカーに残す', () => {
+  it('見た目変更中も現在の歩行コマを新テクスチャへ適用する', () => {
     const sprite = {
       texture: { key: 'hero.old' },
       frame: -1,
@@ -119,22 +115,6 @@ describe('playerMotionPresenter', () => {
         return this;
       },
     };
-    const shadow = {
-      x: 0,
-      y: 0,
-      scaleX: 1,
-      scaleY: 1,
-      setPosition(x: number, y: number) {
-        this.x = x;
-        this.y = y;
-        return this;
-      },
-      setScale(x: number, y: number) {
-        this.scaleX = x;
-        this.scaleY = y;
-        return this;
-      },
-    };
     const state: PlayerMotionState = {
       phase: 'stepping',
       facing: 'left',
@@ -144,7 +124,6 @@ describe('playerMotionPresenter', () => {
 
     const pose = presentPlayerMotion({
       sprite,
-      shadow,
       textureKey: 'hero.new',
       state,
       anchorX: 40,
@@ -154,7 +133,5 @@ describe('playerMotionPresenter', () => {
     expect(sprite.texture.key).toBe('hero.new');
     expect(sprite.frame).toBe(walkFrame('left', 2));
     expect([sprite.x, sprite.y]).toEqual([40 + pose.offsetX, 56 + pose.offsetY]);
-    expect([shadow.x, shadow.y]).toEqual([40, 62]);
-    expect([shadow.scaleX, shadow.scaleY]).toEqual([pose.shadowScale, pose.shadowScale]);
   });
 });

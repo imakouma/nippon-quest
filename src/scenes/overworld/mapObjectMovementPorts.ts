@@ -19,7 +19,6 @@ export interface ScriptedMapObject {
   tile: number;
   facing: MapObjectDirection;
   sprite: DisplayObjectPort;
-  shadow: DisplayObjectPort;
   moving: boolean;
   nextMoveAt: number;
   targetTile?: number;
@@ -108,7 +107,6 @@ export function createMapObjectMovementPorts<T extends ScriptedMapObject>(
   };
   const resetVisual = (reservation: SceneReservation<T>) => {
     reservation.object.sprite.setPosition(reservation.fromX, reservation.fromY);
-    reservation.object.shadow.setPosition(reservation.fromX, reservation.fromY + 6);
     reservation.object.sprite.setDepth(reservation.fromY);
     reservation.object.sprite.setFrame(scene.frame(reservation.direction, 1));
   };
@@ -221,7 +219,6 @@ export function createMapObjectMovementPorts<T extends ScriptedMapObject>(
       if (visible && ((occupant && occupant !== object) || (!occupant && scene.blocked.has(tile))))
         throw new Error(`map object "${objectId}" cannot become visible on an occupied tile`);
       object.sprite.setVisible(visible);
-      object.shadow.setVisible(visible);
       if (visible) {
         scene.objects.set(tile, object);
         scene.blocked.add(tile);

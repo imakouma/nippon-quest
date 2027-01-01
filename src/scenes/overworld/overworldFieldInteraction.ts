@@ -141,14 +141,6 @@ export function collectOverworldFieldInteractionCandidates(
   };
 }
 
-export function fieldGateIcon(kind: string, target: string): string {
-  if (kind !== 'field' && kind !== 'enclave') return 'fld.gate';
-  if (target.endsWith('-town')) return 'fld.icon.town';
-  if (target.endsWith('-dungeon')) return 'fld.icon.cave';
-  if (target.endsWith('-secret')) return 'fld.icon.castle';
-  return 'fld.icon.port';
-}
-
 export function isHarborTransition(
   kind: string,
   target: string,

@@ -114,6 +114,7 @@ export function mountAomori3d(
   };
   canvas.addEventListener('webglcontextlost', lost);
   return {
+    canvas,
     setAppearance: active.setAppearance,
     update(now: number, hidden: boolean, actors: readonly Actor[]) {
       if (!context.isContextLost()) active.update(now, hidden, actors, locomotion);

@@ -501,10 +501,6 @@
   filter: grayscale(1);
   opacity: 0.72;
 }
-.nq-amap-empty-icon .nq-picon {
-  width: 48px;
-  height: 48px;
-}
 /* 地図を隠さない幅で、右上にメニューを置く。 */
 .nq-fhud-btn {
   display: inline-flex;
@@ -517,10 +513,6 @@
   cursor: pointer;
   pointer-events: auto;
   opacity: 1;
-}
-.nq-fhud-btn .nq-picon {
-  width: 24px;
-  height: 24px;
 }
 .nq-fhud-btn:hover {
   color: var(--nq-yellow);
@@ -564,10 +556,6 @@
 .nq-context-action:focus-visible {
   color: var(--nq-yellow);
   border-color: var(--nq-yellow);
-}
-.nq-context-action .nq-picon {
-  width: 32px;
-  height: 32px;
 }
 @media (max-width: 480px) {
   .nq-context-action {

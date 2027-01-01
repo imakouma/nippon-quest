@@ -5,7 +5,7 @@ import {
   monsterBodyGroundY,
   companionBodyTargetHeight,
   monsterBodyTargetHeight,
-  monsterFrameVisibleBounds,
+  createStageCompanion,
   monsterStageSize,
 } from '../../src/scenes/battle/monsterStage';
 import { content } from './helpers';
@@ -29,64 +29,26 @@ it('同じ県データの中ボス判定を再利用し、別データではサ�
   expect(monsterStageSize(wild, { ...c, areas: changed }, false)).toBe(40);
 });
 
-it('フレームの透過余白を一度の画像読取で調べ、同じフレームは再利用する', () => {
-  const pixels = new Uint8ClampedArray(6 * 5 * 4);
-  pixels[(1 * 6 + 2) * 4 + 3] = 255;
-  pixels[(3 * 6 + 4) * 4 + 3] = 255;
-  const context = { drawImage: vi.fn(), getImageData: vi.fn(() => ({ data: pixels })) };
-  const canvas = { width: 0, height: 0, getContext: vi.fn(() => context) };
-  const source = {};
-  const textures = {
-    getFrame: vi.fn(() => ({
-      source: { image: source },
-      cutX: 7,
-      cutY: 8,
-      cutWidth: 3,
-      cutHeight: 3,
-      x: 2,
-      y: 1,
-    })),
-    getPixelAlpha: vi.fn(),
-  } as unknown as Phaser.Textures.TextureManager;
-  vi.stubGlobal('document', { createElement: () => canvas });
-  try {
-    expect(monsterFrameVisibleBounds(textures, 'monster', 0, 6, 5)).toEqual({
-      x: 2,
-      y: 1,
-      width: 3,
-      height: 3,
-    });
-    expect(monsterFrameVisibleBounds(textures, 'monster', 0, 6, 5)).toEqual({
-      x: 2,
-      y: 1,
-      width: 3,
-      height: 3,
-    });
-    expect(context.drawImage).toHaveBeenCalledWith(source, 7, 8, 3, 3, 2, 1, 3, 3);
-    expect(context.getImageData).toHaveBeenCalledTimes(1);
-    expect(textures.getPixelAlpha).not.toHaveBeenCalled();
-  } finally {
-    vi.unstubAllGlobals();
-  }
-});
-
-it('画像を一括で読めない場合は従来の画素取得に戻す', () => {
-  const textures = {
-    getFrame: () => null,
-    getPixelAlpha: vi.fn((x: number, y: number) => (x === 1 && y === 2 ? 255 : 0)),
-  } as unknown as Phaser.Textures.TextureManager;
-  vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => null }) });
-  try {
-    expect(monsterFrameVisibleBounds(textures, 'fallback', 0, 4, 4)).toEqual({
-      x: 1,
-      y: 2,
-      width: 1,
-      height: 1,
-    });
-    expect(textures.getPixelAlpha).toHaveBeenCalledTimes(16);
-  } finally {
-    vi.unstubAllGlobals();
-  }
+it('3Dの仲間は画素を読み取らず、ポーズ用フレームの下中央を足元に合わせる', async () => {
+  const def = (await content()).monsters.get('aomori-ringoron')!;
+  const sprite = {
+    width: 32,
+    height: 32,
+    setAlpha: vi.fn().mockReturnThis(),
+    setDepth: vi.fn().mockReturnThis(),
+    setOrigin: vi.fn().mockReturnThis(),
+    setScale: vi.fn().mockReturnThis(),
+  };
+  const scene = {
+    textures: { exists: () => true },
+    add: { image: () => sprite },
+  } as unknown as Phaser.Scene;
+  const layout = battleLayout();
+  createStageCompanion(scene, def, layout, 30);
+  expect(sprite.setOrigin).toHaveBeenCalledWith(0.5, 1);
+  const scale = sprite.setScale.mock.calls[0]![0] as number;
+  expect(scale * 32).toBeGreaterThanOrEqual(14 * layout.partner.scale);
+  expect(scale * 32).toBeLessThanOrEqual(28 * layout.partner.scale);
 });
 
 describe('キャラ固有身長の戦闘表示高', () => {

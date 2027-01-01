@@ -1,3 +1,4 @@
+import { trunk, crown, needles } from './treeParts';
 import * as T from 'three';
 import { MORIOKA_TORII_FIRST_TILE } from '../../src/shared/moriokaToriiTiles';
 import { createRng } from '../../src/core/rng';
@@ -33,13 +34,13 @@ function plant(world: Scenery, x: number, z: number, tile: number, h: number) {
   const snow = tile === 70;
   const tree = new RoomArt(world, x, z);
   if (tile === 71 || tile === 73) return grove(tree, tile, h);
-  tree.cylinder(wood, 0, h * 0.25, 0, h * 0.077, h * 0.5, h * 0.045);
+  world.put(trunk, wood, x, h * 0.305, z, h * 0.51, h * 0.63, h * 0.51, 0, x - z);
   if (evergreen) {
     for (let i = 0; i < 3; i++) {
       const s = h * (0.69 - 0.123 * i),
         y = (0.44 + i * 0.19) * h;
-      world.put(pine, [0x185e47, 0x237954, 0x4d9753][i]!, x, y, z, s, h * 0.47, s, 0, i);
-      if (snow) world.put(pine, 0xe2f3f8, x, y + h * 0.081, z, s * 0.9, h * 0.39, s * 0.9, 0, i);
+      world.put(needles, [0x185e47, 0x237954, 0x4d9753][i]!, x, y, z, s, h * 0.47, s, 0, i);
+      if (snow) world.put(needles, 0xe2f3f8, x, y + h * 0.081, z, s * 0.9, h * 0.39, s * 0.9, 0, i);
     }
     return;
   }
@@ -49,11 +50,11 @@ function plant(world: Scenery, x: number, z: number, tile: number, h: number) {
       : tile === 171
         ? [0x35844c, 0x63a538, 0xa1c946]
         : [0x317c44, 0x52a13e, 0x87be39];
-  world.put(leaf, tones[0]!, x, h * 0.53, z, h * 0.66, h * 0.456, h * 0.65);
+  world.put(crown, tones[0]!, x, h * 0.53, z, h * 0.66, h * 0.456, h * 0.65);
   for (let i = 0; i < 4; i++) {
-    const a = 1.57 * i + x;
+    const a = 1.57 * i + x + z * 2.4;
     world.put(
-      leaf,
+      crown,
       tones[(i % 2) + 1]!,
       x + Math.cos(a) * 0.163 * h,
       h * (0.697 + i * 0.021),

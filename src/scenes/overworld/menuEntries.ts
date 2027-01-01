@@ -90,22 +90,15 @@ const BARBER_PARTS = [
 export function menuTabs(mistakeCount: number): {
   key: MenuHomeKey;
   label: string;
-  icon: string;
   count?: string;
-  group?: string;
 }[] {
   return [
-    { key: 'roadmap', label: t('field.tabRoadmap'), icon: 'star' },
-    {
-      key: 'mistakes',
-      label: t('field.tabMistakes'),
-      icon: 'cmd-scan',
-      count: String(mistakeCount),
-    },
-    { key: 'monsters', label: t('field.dexGroup'), icon: 'boss' },
-    { key: 'party', label: t('field.bagTitle'), icon: 'cmd-item' },
-    { key: 'skills', label: t('field.skillMenu'), icon: 'star' },
-    { key: 'specialties', label: t('field.tabSpecialties'), icon: 'star' },
+    { key: 'roadmap', label: t('field.tabRoadmap') },
+    { key: 'mistakes', label: t('field.tabMistakes'), count: String(mistakeCount) },
+    { key: 'monsters', label: t('field.dexGroup') },
+    { key: 'party', label: t('field.bagTitle') },
+    { key: 'skills', label: t('field.skillMenu') },
+    { key: 'specialties', label: t('field.tabSpecialties') },
   ];
 }
 

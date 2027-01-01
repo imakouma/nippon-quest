@@ -66,18 +66,17 @@
   position: absolute;
   inset: 292px 0 auto;
   margin-inline: auto;
-  width: 260px;
+  width: max-content;
   display: grid;
   gap: 12px;
   pointer-events: auto;
 }
 .nq-title-opt {
+  position: relative;
   display: grid;
-  grid-template-columns: 30px 1fr 30px;
-  align-items: center;
-  justify-items: center;
+  place-items: center;
   height: 58px;
-  padding: 0 20px;
+  padding: 0 24px;
   border: var(--nq-menu-edge);
   border-radius: 30px;
   background: var(--nq-menu-surface);
@@ -99,8 +98,10 @@
 }
 .nq-title-opt.nq-focus:enabled::after {
   content: '';
-  width: 9px;
-  height: 9px;
+  position: absolute;
+  right: 11px;
+  width: 8px;
+  height: 8px;
   border: solid currentColor;
   border-width: 3px 3px 0 0;
   transform: rotate(45deg);

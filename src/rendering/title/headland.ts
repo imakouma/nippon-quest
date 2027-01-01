@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { cherry } from './cherry';
 import { createRng } from '../../core/rng';
 
 /** Bake the stationary shoreline, castle, flowering cherry and Fuji into a single lit mesh. */
@@ -141,50 +142,7 @@ export function headland() {
     }
     if (i % 8 === 0) add(rock, rng.pick([0xffb7ae, 0xfff087, 0xfff6cf]), x, h * 0.74, z, 0.114, 0.085, 0.105);
   }
-  // Branches fork under clusters of flowers; the edge blossoms catch the rising sun.
-  add(taper, 0x56293b, -5.92, 1.22, -0.38, 0.57, 2.63, 0.57, -0.08);
-  for (const [x, y, z, w] of [
-    [-7.35, 2.81, -0.3, 2.44],
-    [-6.26, 3.92, -0.34, 2.36],
-    [-5.09, 3.77, -1.22, 2.43],
-    [-4.2, 3.03, -1.77, 1.85],
-    [-5.23, 2.84, 0.17, 1.48],
-    [-6.32, 2.75, 0.72, 1.93],
-  ] as const) {
-    const dx = x + 5.96,
-      dy = y - 1.25;
-    add(
-      taper,
-      0x4c2337,
-      -5.96 + dx / 2,
-      1.25 + dy / 2,
-      -0.38,
-      0.26,
-      Math.hypot(dx, dy),
-      0.29,
-      -Math.atan2(dx, dy),
-    );
-    add(rock, 0xdc7599, x, y, z, w, w * 0.64, w * 0.84, 0, rng.next());
-    for (let j = 0; j < 122; j++) {
-      const a = rng.next() * Math.PI * 2;
-      const top = Math.cos(a);
-      const shade = top < -0.15 ? [0xee84a3, 0xe6789b, 0xd96591] : [0xffb8c3, 0xffc2c9, 0xff96b8, 0xffdbd9];
-      const radius = 0.18 + rng.next() * 0.32;
-      const size = w * (0.032 + rng.next() * 0.15);
-      add(
-        rock,
-        rng.pick(shade),
-        x + Math.sin(a) * radius * w,
-        y + top * radius * w * 0.63,
-        z + 0.3 * w + rng.next() * 0.12 * w,
-        size,
-        size * 0.87,
-        size,
-        0,
-        rng.next(),
-      );
-    }
-  }
+  cherry(vertex);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));

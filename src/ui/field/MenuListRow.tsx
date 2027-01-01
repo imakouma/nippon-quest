@@ -42,7 +42,7 @@ export class MenuListRow extends Component<MenuListRowProps> {
     onActivate,
     expanded,
   }: MenuListRowProps) {
-    const icon = numberOnly && !entry.known ? undefined : (entry.icon ?? entry.getIcon?.());
+    const icon = compactMeta || (numberOnly && !entry.known) ? undefined : (entry.icon ?? entry.getIcon?.());
     return (
       <li>
         <button

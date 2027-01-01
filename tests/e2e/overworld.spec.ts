@@ -667,7 +667,6 @@ test('scripted movement は実在NPCを予約して1マス動かし、完了後�
           nextMoveAt: number;
           targetTile?: number;
           sprite: Phaser.GameObjects.Sprite;
-          shadow: Phaser.GameObjects.Image;
         }
       >;
       blocked: Set<number>;
@@ -718,7 +717,6 @@ test('scripted movement は実在NPCを予約して1マス動かし、完了後�
         scene.player.frame.name,
       )
       .setDepth(candidate.fromY * 16 + 8);
-    const shadow = scene.add.image(sprite.x, sprite.y + 6, 'fld.shadow').setDepth(1);
     scene.npcs.set(fromTile, {
       key: objectId,
       role: 'fixture',
@@ -728,7 +726,6 @@ test('scripted movement は実在NPCを予約して1マス動かし、完了後�
       moving: false,
       nextMoveAt: Number.POSITIVE_INFINITY,
       sprite,
-      shadow,
     });
     scene.blocked.add(fromTile);
     const event = content.areas.get('aomori')!.events.find((entry) => entry.id === 'aomori-ev-ringoen')!;

@@ -102,7 +102,7 @@ interface BrowserField {
       };
     }
   >;
-  transitionIcons: Map<number, { isTinted: boolean }>;
+  closedTransitions: Set<number>;
   encounterPolicyState: {
     traversedSteps: number;
     eligibleStepsSinceCheck: number;
@@ -774,16 +774,14 @@ async function allRegionalObjectsSnapshot(page: Page): Promise<{
   });
 }
 
-async function regionalDungeonSnapshot(page: Page): Promise<{ isTinted: boolean; locked: boolean }> {
+async function regionalDungeonSnapshot(page: Page): Promise<{ recordedClosed: boolean; locked: boolean }> {
   return page.evaluate(() => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     const field = game.scene.getScene('Overworld') as BrowserField;
     const entry = [...field.lockedGates.entries()].find(([, reason]) => reason === 'regionBosses');
     if (!entry) throw new Error('regionBosses で閉じるダンジョン入口がありません');
     const [tile] = entry;
-    const icon = field.transitionIcons.get(tile);
-    if (!icon) throw new Error(`ダンジョン入口 ${tile} の画像がありません`);
-    return { isTinted: icon.isTinted, locked: field.isLocked(tile) };
+    return { recordedClosed: field.closedTransitions.has(tile), locked: field.isLocked(tile) };
   });
 }
 
@@ -1028,7 +1026,7 @@ test('地域制導入前に長崎を進めた旧セーブは、地域ボスと�
   expect(errors).toEqual([]);
 });
 
-test('最後の地域ボス撃破直後にダンジョン入口のロックと暗い表示を解除する', async ({ page }) => {
+test('最後の地域ボス撃破直後にダンジョン入口のロックと施錠記録を解除する', async ({ page }) => {
   test.setTimeout(300_000);
   const layout = resolveLayout();
   const defeatedBeforeFinal = layout.regionIds.filter((regionId) => regionId !== layout.finalRegion);
@@ -1039,7 +1037,7 @@ test('最後の地域ボス撃破直後にダンジョン入口のロックと�
   await seedNagasakiSave(page, layout.dungeonApproach.tile, false, defeatedBeforeFinal);
   await continueFromSlot(page, layout.dungeonApproach.tile);
 
-  expect(await regionalDungeonSnapshot(page)).toEqual({ isTinted: true, locked: true });
+  expect(await regionalDungeonSnapshot(page)).toEqual({ recordedClosed: true, locked: true });
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -1077,7 +1075,7 @@ test('最後の地域ボス撃破直後にダンジョン入口のロックと�
     )
     .toBe(true);
   expect(dialogue.join('\n')).toMatch(/ダンジョンへの.*ひらいた/);
-  expect(await regionalDungeonSnapshot(page)).toEqual({ isTinted: false, locked: false });
+  expect(await regionalDungeonSnapshot(page)).toEqual({ recordedClosed: false, locked: false });
   await restartFieldAt(page, layout.dungeonApproach.tile);
   await page.waitForTimeout(500);
   await walkIntoTransition(page, layout.dungeonApproach.key);
@@ -1094,14 +1092,14 @@ test('開発者モードの切替直後に地域関所を通過でき、ダン�
   await continueFromSlot(page);
   await restartRepresentativeArea(page, area, layout.gate.startSide, false);
 
-  expect(await regionalDungeonSnapshot(page)).toEqual({ isTinted: true, locked: true });
+  expect(await regionalDungeonSnapshot(page)).toEqual({ recordedClosed: true, locked: true });
   expect((await allRegionalObjectsSnapshot(page)).gates.every((gate) => !gate.open)).toBe(true);
 
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     (game.scene.getScene('Overworld') as BrowserField).toggleDev();
   });
-  expect(await regionalDungeonSnapshot(page)).toEqual({ isTinted: false, locked: false });
+  expect(await regionalDungeonSnapshot(page)).toEqual({ recordedClosed: false, locked: false });
   expect((await allRegionalObjectsSnapshot(page)).gates.every((gate) => gate.open)).toBe(true);
   await clickThroughDialogue(page);
   await walkOne(page, layout.gate.enterKey, 'move', layout.gate.tile);
@@ -1111,7 +1109,7 @@ test('開発者モードの切替直後に地域関所を通過でき、ダン�
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     (game.scene.getScene('Overworld') as BrowserField).toggleDev();
   });
-  expect(await regionalDungeonSnapshot(page)).toEqual({ isTinted: true, locked: true });
+  expect(await regionalDungeonSnapshot(page)).toEqual({ recordedClosed: true, locked: true });
   expect((await allRegionalObjectsSnapshot(page)).gates.every((gate) => !gate.open)).toBe(true);
   await clickThroughDialogue(page);
 });

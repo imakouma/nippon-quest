@@ -1,3 +1,4 @@
+import { fieldLight } from './fieldLight';
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
 import { isWalkTown, usesWalkInDoors } from '../../shared/walkTowns';
@@ -86,8 +87,15 @@ export function attachAomoriView(
         if (!view) return failed(mapKey);
         delete canvas.dataset.fieldLoading;
         loading.remove();
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let lastLight: string | undefined;
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {
+          const light = fieldLight(scene.cameras.main, motion.matches);
+          if (light !== lastLight) {
+            view.canvas.style.filter = light;
+            lastLight = light;
+          }
           // Keep the current frame until PAUSE hands the screen to the battle.
           if (doors?.inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
