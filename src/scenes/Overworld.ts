@@ -473,6 +473,7 @@ export class OverworldScene extends Phaser.Scene {
     this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
       waitForRelease: () => (this.waitRelease = true),
       crossing: this.crossing,
+      isClosed: (x, y) => this.closedTransitions.has(this.idx(x, y)),
       mapKey: this.mapKey,
       hidden: () => this.inBattle || !!this.pendingDebugBattle,
       appearance: () => {
@@ -537,7 +538,9 @@ export class OverworldScene extends Phaser.Scene {
       onAreaMap: () => this.openAreaMap(),
       onMenu: () => this.routeFieldInteraction('menu'),
     });
-    this.time.delayedCall(400, () => (this.canWarp = true));
+    // 出口の隣に戻った直後の一歩でも、入口を踏み直せるようにする。
+    if (this.crossing.pending && !this.transitions.has(this.idx(sx, sy))) this.canWarp = true;
+    else this.time.delayedCall(400, () => (this.canWarp = true));
     this.rememberLocation(sx, sy);
     this.baseMap = this.readBaseMap();
     this.renderHud();
