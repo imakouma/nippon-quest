@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import type Phaser from 'phaser';
 import type { BattleState } from '../../src/core/battle/types';
 
@@ -7,6 +7,23 @@ type ChargeBattle = Phaser.Scene & {
   syncViews(): void;
   showCommands(): void;
 };
+
+async function expectChargeGauge(gauge: Locator, ratio: number) {
+  const value = gauge.locator('b');
+  await expect(value).toBeVisible();
+  await expect(value).toHaveText(String(ratio * 100));
+  // 空ゲージの一列表示から展開すると幅が変わる。毎回同じフレームで枠と塗りを測る。
+  await expect(async () => {
+    const { width, filled, offset } = await gauge.locator('.nq-orchard-track i').evaluate((bar) => {
+      const track = bar.parentElement!.getBoundingClientRect();
+      const fill = bar.getBoundingClientRect();
+      return { width: track.width, filled: fill.width, offset: fill.x - track.x };
+    });
+    expect(width).toBeGreaterThan(0);
+    expect(filled).toBeCloseTo(width * ratio, 0);
+    expect(offset).toBeCloseTo(0, 0);
+  }).toPass({ timeout: 5000 });
+}
 
 for (const width of [960, 640]) {
   test(`チャージ切替と発動、HPから独立したゲージ (${width}px)`, async ({ page }, info) => {
@@ -37,19 +54,8 @@ for (const width of [960, 640]) {
       battle.state.player.subjectGauges.sansu = 50;
       battle.syncViews();
     });
-    await expect(kokugo.locator('b')).toHaveText('100');
-    await expect(sansu.locator('b')).toHaveText('50');
-    for (const [gauge, ratio] of [
-      [kokugo, 1],
-      [sansu, 0.5],
-    ] as const) {
-      const track = gauge.locator('.nq-orchard-track');
-      const full = await track.boundingBox();
-      const fill = track.locator('i');
-      expect(full!.width).toBeGreaterThan(0);
-      await expect.poll(async () => (await fill.boundingBox())?.width).toBeCloseTo(full!.width * ratio, 0);
-      expect((await fill.boundingBox())!.x).toBeCloseTo(full!.x, 0);
-    }
+    await expectChargeGauge(kokugo, 1);
+    await expectChargeGauge(sansu, 0.5);
     await expect(toggle).toHaveAccessibleDescription(/こくご 100\/100、さんすう 50\/100/);
     await expect(toggle).toHaveClass(/nq-charge-ready/);
     await page.screenshot({ path: info.outputPath('subject-charge-gauges.png') });
@@ -192,14 +198,7 @@ for (const width of [960, 640]) {
       ['eigo', 0],
     ] as const) {
       const gauge = toggle.locator('.nq-orchard-gauge[data-subject="' + subject + '"]');
-      await expect(gauge).toBeVisible();
-      await expect(gauge.locator('b')).toHaveText(String(ratio * 100));
-      const track = gauge.locator('.nq-orchard-track');
-      const full = await track.boundingBox();
-      expect(full!.width).toBeGreaterThan(0);
-      await expect
-        .poll(() => track.locator('i').evaluate((fill) => fill.getBoundingClientRect().width))
-        .toBeCloseTo(full!.width * ratio, 0);
+      await expectChargeGauge(gauge, ratio);
     }
     expect(
       await toggle.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth),
