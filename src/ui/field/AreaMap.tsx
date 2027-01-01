@@ -8,6 +8,7 @@
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -500,7 +501,7 @@ export function AreaMapOverlay({
           {zoom > 1 && <span class="nq-amap-pan-hint">{t('field.areaMapPanHint')}</span>}
           {mode === 'places' && (
             <button type="button" class="nq-opt nq-amap-world" onClick={onWorldMap}>
-              <PixelIcon name="map" scale={2} />
+              <MenuIcon name="map" size={22} />
               {worldLabel}
             </button>
           )}
@@ -509,7 +510,7 @@ export function AreaMapOverlay({
         <div class="nq-wmap-right">
           <div class="nq-wmap-head">
             <span class="nq-wmap-title">
-              <PixelIcon name="warp" scale={3} />
+              <MenuIcon name={mode === 'places' ? 'warp' : 'roadmap'} size={24} />
               {mode === 'places' ? t('field.places') : t('field.journalTitle')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
@@ -572,7 +573,7 @@ export function AreaMapOverlay({
                       }}
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
-                      <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
+                      <span class="nq-amap-cur">{k === sel && <MenuIcon name="chevron" size={20} />}</span>
                       <PixelIcon name={p.icon} scale={2} />
                       <RubyLabel text={p.name} class="nq-opt-name" />
                     </button>
@@ -582,7 +583,7 @@ export function AreaMapOverlay({
             ) : (
               <div id="nq-amap-warp-unavailable" class="nq-amap-empty" role="status">
                 <span class="nq-amap-empty-icon" aria-hidden="true">
-                  <PixelIcon name="warp" scale={4} />
+                  <MenuIcon name="warp" size={46} />
                 </span>
                 <p>{t('field.placesEmpty')}</p>
               </div>
@@ -621,12 +622,12 @@ export function AreaMapOverlay({
               </div>
             ) : place ? (
               <button type="button" class="nq-opt nq-wmap-go" onClick={go}>
-                <PixelIcon name="warp" scale={3} />
+                <MenuIcon name="warp" size={24} />
                 <RubyLabel text={t('field.placeGo')} />
               </button>
             ) : (
               <span class="nq-wmap-next" aria-describedby="nq-amap-warp-unavailable">
-                <PixelIcon name="star" scale={2} />
+                <MenuIcon name="star" size={18} />
                 <RubyLabel text={t('field.placeGoUnavailable')} />
               </span>
             )}

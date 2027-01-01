@@ -137,7 +137,7 @@ export function FieldHud({
             aria-pressed={dev.on}
             onClick={dev.onToggle}
           >
-            <PixelIcon name="warp" scale={3} />
+            <MenuIcon name="warp" size={24} />
             {dev.label}
           </button>
         )}
@@ -257,7 +257,7 @@ export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDon
           </div>
           <div class="nq-cutin-text">
             <span class="nq-cutin-title">
-              <PixelIcon name="star" scale={3} />
+              <MenuIcon name="star" size={24} />
               {title}
             </span>
             <RubyLabel text={name} class="nq-cutin-name" />
