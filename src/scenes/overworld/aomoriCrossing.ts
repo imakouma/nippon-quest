@@ -1,3 +1,4 @@
+import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap } from '../../shared/walkTowns';
 import type { AomoriStage } from './aomori3d';
 
@@ -8,9 +9,10 @@ export class AomoriCrossing {
   private expiry?: ReturnType<typeof setTimeout>;
 
   prepare(from: string, to: string) {
-    const town = townFromMap(from) ?? townFromMap(to);
-    const field = town + '-field';
-    this.target = town && (from === field || to === field) ? to : undefined;
+    const inside = from.endsWith('-field') ? to : from;
+    const outside = inside === to ? from : to;
+    const id = townFromMap(inside) ?? dungeonFromMap(inside)?.id;
+    this.target = id && outside === id + '-field' ? to : undefined;
   }
 
   get pending() {
