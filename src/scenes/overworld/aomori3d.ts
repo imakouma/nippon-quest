@@ -6,7 +6,7 @@ import { createTownResident } from '../../../experiments/aomori-3d/townResident'
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import { animateFieldBoss, createFieldBoss } from '../../rendering/aomoriAvatar/fieldBoss';
-import type { HeroAppearance } from '../../rendering/characters';
+import type { Dir, HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
 import { mountFieldPassages } from '../../../experiments/aomori-3d/fieldPassages';
@@ -136,6 +136,7 @@ function createLayer(
   town: boolean,
   dungeon: boolean,
 ) {
+  const relief = source?.relief ?? (() => 0);
   const outdoor = !!source;
   const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, dungeon, view.refreshShadows);
   const passages = mountFieldPassages(view.scene, source, dungeon, view.refreshShadows);
@@ -196,15 +197,16 @@ function createLayer(
       if (!actor.active || !actor.visible || !actor.frame) continue;
       if (actor.texture.key === 'fld.michiru') {
         const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
+        const mx = actor.x / tileSize - 0.5,
+          mz = (actor.y + elevation * ELEVATION_UNIT_PX + 14) / tileSize - 0.5;
         michiru.root.visible = true;
         michiru.root.position.set(
-          actor.x / tileSize - 0.5,
-          elevation * 0.35 + 0.53 + Math.sin(now / 180) * 0.082,
-          (actor.y + elevation * ELEVATION_UNIT_PX + 14) / tileSize - 0.5,
+          mx,
+          relief(mx, mz) + elevation * 0.35 + 0.53 + Math.sin(now / 180) * 0.082,
+          mz,
         );
-        michiru.root.rotation.y = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 }[
-          locomotion.facing
-        ];
+        const heading: Dir = actor.getData('michiruFacing') ?? locomotion.facing;
+        michiru.root.rotation.y = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 }[heading];
         michiru.animate(now / 1000);
         continue;
       }
@@ -250,7 +252,7 @@ function createLayer(
       }
       if (actor.texture.key === 'fld.gate') {
         // Exit markers are anchored at the far edge of the tile.
-        passages.exit(x, z - 0.5, elevation * 0.35);
+        passages.exit(x, z - 0.5, elevation * 0.35 + relief(x, z - 0.5));
         continue;
       }
       if (actor.texture.key.startsWith('fld.sign')) {
@@ -288,7 +290,11 @@ function createLayer(
       if (partner) {
         companion = partner;
         object.visible = true;
-        object.position.set(partner.x, elevation * 0.35 + partner.lift, partner.z);
+        object.position.set(
+          partner.x,
+          relief(partner.x, partner.z) + elevation * 0.35 + partner.lift,
+          partner.z,
+        );
         const heading = Math.atan2(player.x - partner.x, player.y - partner.z);
         animateFieldBoss(object, now, delta, heading, reducedMotion.matches);
         continue;
@@ -335,7 +341,7 @@ function createLayer(
     view.frame(now, {
       x,
       z: y,
-      y: elevation * 0.35,
+      y: elevation * 0.35 + relief(x, y),
       facing: facing[locomotion.facing],
       phase: locomotion.walkPhase,
       moving: locomotion.phase === 'stepping',

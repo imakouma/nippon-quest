@@ -15,70 +15,60 @@
       "id": "dogo-onsen",
       "name": "道後温泉[どうごおんせん]",
       "kind": "landmark",
-      "imageKey": "motif.ehime.dogo-onsen",
       "blurb": "とても 古[ふる]くからの 温泉[おんせん]。木[き]づくりの 大[おお]きな 湯屋[ゆや]が 有名[ゆうめい]。"
     },
     {
       "id": "shimanami",
       "name": "しまなみ海道[かいどう]",
       "kind": "landmark",
-      "imageKey": "motif.ehime.shimanami",
       "blurb": "今治市[いまばりし]から 広島県[ひろしまけん]の 尾道[おのみち]まで、島[しま]と 島[しま]を 橋[はし]で むすぶ 道[みち]。自転車[じてんしゃ]でも わたれる。"
     },
     {
       "id": "uchiko",
       "name": "内子[うちこ]の 町[まち]なみ",
       "kind": "history",
-      "imageKey": "motif.ehime.uchiko",
       "blurb": "むかし ろうそく作[づく]りで さかえた 町[まち]。白[しろ]い かべの 家[いえ]が ならぶ。"
     },
     {
       "id": "ishizuchisan",
       "name": "石鎚山[いしづちさん]",
       "kind": "nature",
-      "imageKey": "motif.ehime.ishizuchisan",
       "blurb": "西日本[にしにほん]で いちばん 高[たか]い 山[やま]。"
     },
     {
       "id": "sadamisaki",
       "name": "佐田岬[さだみさき]",
       "kind": "nature",
-      "imageKey": "motif.ehime.sadamisaki",
       "blurb": "四国[しこく]で いちばん 西[にし]に つき出[で]た、細長[ほそなが]い 半島[はんとう]の 先[さき]。"
     },
     {
       "id": "besshi-dozan",
       "name": "別子銅山[べっしどうざん]",
       "kind": "history",
-      "imageKey": "motif.ehime.besshi-dozan",
       "blurb": "むかし 銅[どう]を ほった 鉱山[こうざん]の あと。山[やま]の 中[なか]に 石[いし]づくりの 建物[たてもの]の あとが のこる。"
     },
     {
       "id": "imabari-towel",
       "name": "今治[いまばり]の タオル",
       "kind": "craft",
-      "imageKey": "motif.ehime.imabari-towel",
       "blurb": "今治市[いまばりし]は、タオル作[づく]りが とても さかんな 町[まち]。"
     },
     {
       "id": "ehime-mikan",
       "name": "愛媛[えひめ]の みかん",
       "kind": "food",
-      "imageKey": "motif.ehime.ehime-mikan",
       "blurb": "海[うみ]に 面[めん]した 山[やま]の だんだん畑[ばたけ]で、みかんなどの かんきつが たくさん 作[つく]られる。"
     },
     {
       "id": "jakoten",
       "name": "じゃこ天[てん]",
       "kind": "food",
-      "imageKey": "motif.ehime.jakoten",
       "blurb": "小[ちい]さな 魚[さかな]を 骨[ほね]ごと すりつぶして あげた、宇和島[うわじま]の 名物[めいぶつ]。"
     },
     {
       "id": "tobeyaki",
       "name": "砥部焼[とべやき]",
       "kind": "craft",
-      "imageKey": "motif.ehime.tobeyaki",
       "blurb": "砥部町[とべちょう]で 作[つく]られる、白[しろ]い 地[じ]に 青[あお]い もようの やきもの。"
     }
   ],
@@ -376,7 +366,6 @@
       {
         "id": "npc-ehime-shop",
         "name": "みかん屋[や]の おばちゃん",
-        "spriteKey": "char.npc-ehime-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -387,7 +376,6 @@
       {
         "id": "npc-ehime-smith",
         "name": "砥部焼[とべやき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-ehime-smith",
         "role": "smith",
         "dialogue": [
           {

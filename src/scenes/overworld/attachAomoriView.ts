@@ -3,7 +3,6 @@ import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap } from '../../shared/walkTowns';
 import Phaser from 'phaser';
-import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { show3dError } from '../../ui/require3d';
 import type { AomoriCrossing } from './aomoriCrossing';
 import { attachAppleDoor, type AppleDoorPorts } from './appleDoor';
@@ -17,11 +16,7 @@ function isFieldActor(object: Phaser.GameObjects.GameObject): object is Actor {
   if (!object.visible || object.scrollFactorX !== 1 || object.scrollFactorY !== 1) return false;
   const key = object.texture.key;
   if (key === 'fld.gate.open') return false;
-  return (
-    /^(char\.npc\.|fld\.(michiru|chest|gate|sign|boss\.q))/.test(key) ||
-    object.data?.has('fieldPartner') ||
-    object.data?.get(ENEMY_BILLBOARD_DATA_KEY) === true
-  );
+  return /^(char\.npc\.|fld\.(michiru|partner|chest|gate|sign|boss\.q))/.test(key);
 }
 
 export function attachAomoriView(

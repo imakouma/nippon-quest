@@ -15,70 +15,60 @@
       "id": "takachiho",
       "name": "高千穂峡[たかちほきょう]",
       "kind": "nature",
-      "imageKey": "motif.miyazaki.takachiho",
       "blurb": "川[かわ]が けずった 深[ふか]い 谷[たに]。真名井[まない]の 滝[たき]が 流[なが]れ落[お]ちる。"
     },
     {
       "id": "aoshima",
       "name": "青島[あおしま]の 鬼[おに]の 洗濯板[せんたくいた]",
       "kind": "nature",
-      "imageKey": "motif.miyazaki.aoshima",
       "blurb": "青島[あおしま]の まわりの 海[うみ]に ある、せんたく板[いた]のような でこぼこの 岩[いわ]。"
     },
     {
       "id": "udo-jingu",
       "name": "鵜戸神宮[うどじんぐう]",
       "kind": "landmark",
-      "imageKey": "motif.miyazaki.udo-jingu",
       "blurb": "海[うみ]ぞいの どうくつの 中[なか]に 建[た]つ 神社[じんじゃ]。"
     },
     {
       "id": "toimisaki",
       "name": "都井岬[といみさき]の 馬[うま]",
       "kind": "nature",
-      "imageKey": "motif.miyazaki.toimisaki",
       "blurb": "都井岬[といみさき]には、むかしから 野生[やせい]の 馬[うま]「御崎馬[みさきうま]」が くらしている。"
     },
     {
       "id": "ebino-kogen",
       "name": "えびの高原[こうげん]",
       "kind": "nature",
-      "imageKey": "motif.miyazaki.ebino-kogen",
       "blurb": "霧島山[きりしまやま]の 中[なか]の 高原[こうげん]。秋[あき]には ススキが えびのような 色[いろ]に なる。"
     },
     {
       "id": "obi",
       "name": "飫肥[おび]の 町[まち]なみ",
       "kind": "history",
-      "imageKey": "motif.miyazaki.obi",
       "blurb": "日南市[にちなんし]の 飫肥[おび]には、石垣[いしがき]と 古[ふる]い 屋敷[やしき]の 町[まち]なみが のこる。"
     },
     {
       "id": "miyazaki-mango",
       "name": "宮崎[みやざき]の マンゴー",
       "kind": "food",
-      "imageKey": "motif.miyazaki.miyazaki-mango",
       "blurb": "あたたかい 宮崎[みやざき]で、温室[おんしつ]の 中[なか]で 育[そだ]てる あまい マンゴー。"
     },
     {
       "id": "chicken-nanban",
       "name": "チキン南蛮[なんばん]",
       "kind": "food",
-      "imageKey": "motif.miyazaki.chicken-nanban",
       "blurb": "あげた とり肉[にく]に、あまずっぱい たれと タルタルソースを かけた 宮崎[みやざき]の 料理[りょうり]。"
     },
     {
       "id": "hyuganatsu",
       "name": "日向夏[ひゅうがなつ]",
       "kind": "food",
-      "imageKey": "motif.miyazaki.hyuganatsu",
       "blurb": "宮崎[みやざき]で 生[う]まれた かんきつ。白[しろ]い わたごと 食[た]べる。"
     },
     {
       "id": "miyakonojo-daikyu",
       "name": "都城[みやこのじょう]の 大弓[だいきゅう]",
       "kind": "craft",
-      "imageKey": "motif.miyazaki.miyakonojo-daikyu",
       "blurb": "都城市[みやこのじょうし]で 作[つく]られる 竹[たけ]の 弓[ゆみ]。弓道[きゅうどう]で 使[つか]う 弓[ゆみ]の 多[おお]くが ここで 作[つく]られる。"
     }
   ],
@@ -377,7 +367,6 @@
       {
         "id": "npc-miyazaki-shop",
         "name": "チキン南蛮[なんばん]屋[や]の おじさん",
-        "spriteKey": "char.npc-miyazaki-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -388,7 +377,6 @@
       {
         "id": "npc-miyazaki-smith",
         "name": "都城[みやこのじょう]の 弓[ゆみ]職人[しょくにん]",
-        "spriteKey": "char.npc-miyazaki-smith",
         "role": "smith",
         "dialogue": [
           {
@@ -399,7 +387,6 @@
       {
         "id": "npc-miyazaki-inn",
         "name": "宿[やど]の おかみさん",
-        "spriteKey": "char.npc-miyazaki-inn",
         "role": "inn",
         "dialogue": [
           {

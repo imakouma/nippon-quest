@@ -1,31 +1,22 @@
 /**
- * 名所を見つけたときの絵はがき。個別の完成画像がなければ SVG を組み立てる。
+ * 名所を見つけたときの絵はがき。名所ごとの構図と色からSVGを組み立てる。
  * 名所（landmark・nature・festival・history）ごとに「場面」（城・滝・花火…）と その えらび（v）を きめて かく。
  * 特産品（food・craft）は どうぐの アイコン（itemIcons）を つかうので ここには ない。
  */
 import type { Motif } from '../../core/content/schemas';
-import { existingAssetUrl } from '../assetCatalog';
-import { makeGrid, type Grid } from '../grid';
 import { architecture } from './architecture';
 import { landscapes } from './landscapes';
 import { festivals } from './festivals';
 import { postcard } from './postcard';
-import { BUILDINGS, type BuildingKey } from './buildings';
-import { EVENTS, type EventKey } from './events';
-import { frame, MA, type SceneFn } from './kit';
-import { NATURE, type NatureKey } from './nature';
-
-export type SceneKey = BuildingKey | NatureKey | EventKey;
 
 const paintings = { ...architecture, ...landscapes, ...festivals };
-
-export const SCENES: Readonly<Record<SceneKey, SceneFn>> = { ...BUILDINGS, ...NATURE, ...EVENTS };
+type SceneKey = keyof typeof paintings;
 
 /**
  * motif の id → 場面（'key' または 'key:v'）。名所は ぜんぶ ここに のせる（テストで たしかめる）。
  * 同じ id が ほかの 県に あっても 同じ 場面で よいものだけ（今は かさなりなし）
  */
-export const MOTIF_SCENES: Readonly<Record<string, string>> = {
+export const MOTIF_SCENES: Readonly<Record<string, SceneKey | `${SceneKey}:${string}`>> = {
   // ── 名所（landmark）
   kakunodate: 'oldTown:sakura',
   osorezan: 'pinwheels',
@@ -341,22 +332,10 @@ export function motifScene(motif: Pick<Motif, 'id'>): { key: SceneKey; v?: strin
 
 const seedOf = (s: string): number => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7);
 
-/** 既存の教材・パレット監査用の32×32原図。ゲーム画面には使わない。 */
-export function motifArtGrid(areaId: string, motif: Pick<Motif, 'id'>): Grid | null {
-  const sc = motifScene(motif);
-  if (!sc) return null;
-  const g = makeGrid(MA, MA);
-  SCENES[sc.key](g, { v: sc.v, seed: seedOf(`${areaId}.${motif.id}`) });
-  frame(g);
-  return g;
-}
-
 const urls = new Map<string, string>();
 
 /** カットインの <img> 用（data URL。名所ごとに 1 回だけ 作る） */
 export function motifArtUrl(areaId: string, motif: Pick<Motif, 'id'>): string | undefined {
-  const asset = existingAssetUrl(`motifs/${areaId}/${motif.id}.png`);
-  if (asset) return asset;
   const k = `${areaId}.${motif.id}`;
   let url = urls.get(k);
   if (url === undefined) {

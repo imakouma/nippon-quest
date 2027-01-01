@@ -1,7 +1,6 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "blurb": "すっきりした あじの マナの みず。のむと MPが 20 かいふくする。",
-  "iconKey": "item.common-mana-mizu",
   "id": "common-mana-mizu",
   "kind": "consumable",
   "name": "マナのみず",

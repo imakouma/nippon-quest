@@ -1,4 +1,5 @@
 /** 小1の具体物・比較・位置の図版を再生成し、既存の問題へ接続する。 */
+import { sharedQuestionImages } from './dedupe-question-images';
 import { strict as assert } from 'node:assert';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { PICTURES, type PictureKey } from '../src/questions/renderers/shared/pictures';
@@ -662,7 +663,8 @@ assert.equal(
   before,
   'Do not change the learning target or correct answer',
 );
-for (const { file, questions } of sets) writeFileSync(file, JSON.stringify(questions, null, 2) + '\n');
+const shareImage = sharedQuestionImages(all);
+for (const { file, questions } of sets) writeFileSync(file, JSON.stringify(questions, shareImage, 2) + '\n');
 const review = all.map((q) => ({
   id: q.id,
   decision: changed.has(q.id)

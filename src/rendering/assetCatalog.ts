@@ -10,18 +10,12 @@ export function setAssetCatalog(catalog: AssetCatalog, base = ''): void {
   files.clear();
   if (Array.isArray(catalog.files))
     for (const path of catalog.files)
-      if (
-        typeof path === 'string' &&
-        path &&
-        !path.startsWith('sprites/') &&
-        !path.startsWith('/') &&
-        !path.includes('..')
-      )
+      if (typeof path === 'string' && path && path.startsWith('treasures/') && !path.includes('..'))
         files.add(path);
   assetBase = base.replace(/\/$/, '');
 }
 
-/** 完成画像が存在するときだけ配信用URLを返す。未制作なら生成画像へフォールバックできる。 */
+/** お宝図鑑の紋章が存在するときだけ配信用URLを返す。 */
 export function existingAssetUrl(path: string): string | undefined {
   return files.has(path) ? `${assetBase}/assets/${path}` : undefined;
 }

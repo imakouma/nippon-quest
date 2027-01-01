@@ -250,7 +250,7 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/kokugo/visuals/g2-dog-running.svg",
+      "promptImage": "questions/kokugo/visuals/g1-dog-running.svg",
       "promptSpeech": "「犬が走る。」という文の「述語（どうする・どんなだ・なんだ）」はどれですか？ 犬が足をのばして走っている絵。"
     },
     "explanation": "動作を表す「走る」が述語です。文の最後にくることが多いです。"
@@ -362,7 +362,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/kokugo/visuals/g2-dog-running.svg",
+      "promptImage": "questions/kokugo/visuals/g1-dog-running.svg",
       "promptSpeech": "「大[おお]きな犬[いぬ]が走[はし]る。」の主語[しゅご]はどれ？ 犬が足をのばして走っている絵。"
     },
     "explanation": "「なにが」に当[あ]たる「犬[いぬ]が」が主語[しゅご]です。"
@@ -400,7 +400,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/kokugo/visuals/g2-book-reading.svg",
+      "promptImage": "questions/kokugo/visuals/g1-book-reading.svg",
       "promptSpeech": "「弟が本を読む。」という文の主語はどれですか？ 子どもの手元に開いた本。読書中の場面。"
     },
     "explanation": "動作の主体である「弟が」が主語です（「本を」は目的語）。"
@@ -474,7 +474,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/kokugo/visuals/g2-bird-singing.svg",
+      "promptImage": "questions/kokugo/visuals/g1-bird-singing.svg",
       "promptSpeech": "「小鳥がさえずる。」という文の「主語（だれが・なにが）」はどれですか？ 枝にとまって鳴く小鳥。声を表す曲がった線。"
     },
     "explanation": "「なにが」にあたる「小鳥が」が主語です。"

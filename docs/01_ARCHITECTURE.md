@@ -107,7 +107,7 @@ Phaser は移動、判定、戦闘の進行とポーズ番号を管理する。�
 店・バッグ・試着の装備は [共通の描画処理](../src/rendering/aomoriAvatar/gearPortrait.ts) で着用時と同じ部品を撮影する。[アイコン取得処理](../src/rendering/itemIcons.ts) は結果をページ内で再利用し、別の画像ファイルやドット絵の定義を参照しない。
 旧モンスターの描画原本は `scripts/animation-production/monster-references/` で保管する。本編は `portraitOrder.ts` と地域別の3Dモデルの一覧を使う。教材画像は `scripts/game-asset-policy.ts` で元の問題と表示用コードから選び、開発サーバー・配信カタログ・権利監査・ビルドの基準を揃える。名所の配置定義は ID と `frame.w`、`frame.h` だけを使う。
 
-旧アニメーションの制作検査用原本はゲーム用カタログ、先読み、配布物から除外する。`spriteKey`、方向・ポーズ番号、マップ上の座標・通行判定、3Dの材質は引き続き使用する。
+旧アニメーションの制作検査用原本はゲーム用カタログ、先読み、配布物から除外する。敵の`spriteKey`、方向・ポーズ番号、マップ上の座標・通行判定、3Dの材質は引き続き使用する。
 紙芝居、教材、地図と操作記号は用途に応じた平面表示を続ける。
 
 ### 3.1 登場人物
@@ -207,7 +207,7 @@ export interface QuestionQuery {
 - 未承認ファイル数は検証時に情報として表示する。未承認を「確認済み」とみなしてはならない。
 - 未承認数は通常の `validate:content` では情報として表示し、ビルド不具合の警告と混ぜない。
   人による承認をリリース条件にする場合は `pnpm audit:academic-review:strict` を使う。
-- 名所等の画像とマナビモノの3Dモデルを区別する。`spriteKey` は進行用の識別子として維持する。キャラクターはモデルと一覧画像の両方を検査する。
+- 名所等の画像とマナビモノの3Dモデルを区別する。敵の`spriteKey` は進行用の識別子として維持する。キャラクターはモデルと一覧画像の両方を検査する。
 
 ### 3.4 問題レビュー（両チームの共通デバッグ画面）
 
@@ -245,7 +245,7 @@ interface Area {
   missions: Mission[];
   town: { name: RubyText; npcs: Npc[] };
 }
-interface Motif { id: string; name: RubyText; kind: 'landmark'|'food'|'craft'|'nature'|'festival'|'history'; blurb: RubyText; imageKey: string }
+interface Motif { id: string; name: RubyText; kind: 'landmark'|'food'|'craft'|'nature'|'festival'|'history'; blurb: RubyText }
 
 // content/monsters/*.json
 interface Monster {
@@ -260,7 +260,7 @@ interface Monster {
 interface Item {
   id: string; name: RubyText; kind: 'weapon'|'head'|'chest'|'legs'|'feet'|'consumable'|'material'|'key';
   stats?: Partial<Stats>; element?: Element; grantsSkill?: string; setId?: string;
-  price?: number; iconKey: string; blurb: RubyText; areaOrigin?: string;
+  price?: number; blurb: RubyText; areaOrigin?: string;
 }
 
 // content/skills.json（わざ）

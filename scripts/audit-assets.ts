@@ -1,4 +1,4 @@
-/** 静的画像へ差し替える作業を、県と種類ごとに並べた制作バックログを作る。 */
+/** お宝図鑑で使う県ごとの紋章を確認する。道具と発見イラストは描画テストで検査する。 */
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -7,7 +7,7 @@ import { loadContent, type FileReader } from '../src/core/content/loader';
 interface MissingAsset {
   key: string;
   path: string;
-  kind: 'portrait' | 'motif';
+  kind: 'crest';
   area: string;
   priority: number;
 }
@@ -30,23 +30,10 @@ const areaOrder = new Map(
 );
 const missing: MissingAsset[] = [];
 
-function add(key: string, path: string, kind: MissingAsset['kind'], area: string): void {
-  if (existsSync(resolve(ROOT, path))) return;
-  missing.push({ key, path, kind, area, priority: priorityFor(area, areaOrder) });
-}
-
-for (const area of content.areas.values()) {
-  for (const motif of area.motifs) {
-    const id = motif.imageKey.replace(/^motif\.[^.]+\./, '');
-    add(motif.imageKey, `assets/motifs/${area.id}/${id}.png`, 'motif', area.id);
-  }
-  for (const npc of area.town?.npcs ?? []) {
-    // NPCの姿は3Dモデルで描くため、会話用の顔絵だけを確認する。
-    if (npc.face) {
-      const face = npc.face.replace(/^face\./, '');
-      add(npc.face, `assets/portraits/${face}.png`, 'portrait', area.id);
-    }
-  }
+for (const { id: area } of content.areas.values()) {
+  const path = `assets/treasures/${area}.webp`;
+  if (!existsSync(resolve(ROOT, path)))
+    missing.push({ key: `crest.${area}`, path, kind: 'crest', area, priority: priorityFor(area, areaOrder) });
 }
 
 missing.sort(
@@ -57,9 +44,7 @@ missing.sort(
     a.key.localeCompare(b.key),
 );
 
-const byKind = Object.fromEntries(
-  ['motif', 'portrait'].map((kind) => [kind, missing.filter((item) => item.kind === kind).length]),
-);
+const byKind = { crest: missing.length };
 const byArea = Object.fromEntries(
   [...new Set(missing.map((item) => item.area))].map((area) => [
     area,
@@ -78,4 +63,4 @@ const report = {
 
 await mkdir(resolve(ROOT, 'imports'), { recursive: true });
 await writeFile(resolve(ROOT, 'imports/asset-backlog.json'), `${JSON.stringify(report, null, 2)}\n`);
-console.log(`assets: ${missing.length} static replacements pending (${JSON.stringify(byKind)})`);
+console.log(`assets: ${missing.length} missing treasure crests (${JSON.stringify(byKind)})`);

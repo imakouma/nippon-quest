@@ -1,4 +1,3 @@
-import type { BuildingKey } from './buildings';
 import {
   type Painting,
   path,
@@ -162,7 +161,7 @@ const mounds: Painting = (_, s) =>
   oval(64, 85, 49, 27, 'water') +
   oval(64, 81, 44, 23, 'pine') +
   path('M36 119L53 83H75L92 119Z', 'lawn');
-export const architecture: Record<BuildingKey, Painting> = {
+export const architecture = {
   castle,
   castleRed: (_, s) =>
     hillsAndTrees('', s) +
@@ -307,4 +306,4 @@ export const architecture: Record<BuildingKey, Painting> = {
     repeat(7, (i) => rect(58 - i * 6, 64 + i * 10, 12 + i * 12, 9, 'stone')) +
     place(20, 109, 3, tree()) +
     place(108, 109, 3, tree()),
-};
+} satisfies Record<string, Painting>;

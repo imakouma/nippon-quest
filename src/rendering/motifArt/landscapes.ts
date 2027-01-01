@@ -1,4 +1,3 @@
-import type { NatureKey } from './nature';
 import {
   type Painting,
   path,
@@ -177,7 +176,7 @@ const reeds = repeat(6, (i) =>
     line('M0 0Q-2 -16 -11 -18M0 0Q0 -17 8 -23M0 0V-32', '#71a23d', 3) + oval(0, -34, 3, 8, 'sand'),
   ),
 );
-export const landscapes: Record<NatureKey, Painting> = {
+export const landscapes = {
   mountain,
   snowPeak: mountain,
   volcano: eruption,
@@ -292,4 +291,4 @@ export const landscapes: Record<NatureKey, Painting> = {
   jade: (_, s) =>
     shore('', s) + path('M37 77L54 64H81L99 78L70 114Z', 'pine') + path('M37 77L72 83L81 64L54 64Z', 'ice'),
   sacredRock: (_, s) => forest('', s) + path('M0 128L13 21L69 53L45 128ZM68 128L96 31L128 25V128Z', 'stone'),
-};
+} satisfies Record<string, Painting>;

@@ -17,7 +17,7 @@ if (reviewQueue.summary.pendingFiles > 0) {
   );
 }
 if (tohokuAssets.length > 0) {
-  blockers.push(`東北の未完成静的素材: ${tohokuAssets.length}件`);
+  blockers.push(`東北のお宝図鑑で欠けている紋章: ${tohokuAssets.length}件`);
 }
 if (!Array.isArray(reviewLedger.reviews) || reviewLedger.reviews.length === 0) {
   blockers.push('教材承認記録: 0件');

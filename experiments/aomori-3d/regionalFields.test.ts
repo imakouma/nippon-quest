@@ -2,7 +2,7 @@ import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { expect, test } from 'vitest';
 import { canTraverseElevation } from '../../src/core/world/terrainElevation';
 import { createField } from './fieldModel';
-import { areas, routeFor, selectRegion } from './regions';
+import { areas, regionIds, routeFor, selectRegion } from './regions';
 
 const expected = [
   ['hokkaido', 33, 55, 60],
@@ -290,4 +290,38 @@ test('本土と島、島どうしの全航路で原図の着岸地点を使う',
     }
   }
   expect(ports).toBe(78);
+});
+
+test('全国の標高は海面を保ち、既存の通行判定に影響せず低い段丘になる', () => {
+  const prefectures = new Set<string>();
+  for (const id of regionIds) {
+    const f = createField(id);
+    let peak = 0,
+      maxDelta = 0,
+      water = 0,
+      error = 0;
+    for (let z = 0; z < f.fieldHeight; z++)
+      for (let x = 0; x < f.fieldWidth; x++) {
+        const y = f.relief(x, z);
+        peak = Math.max(peak, y);
+        error = Math.max(error, Math.abs(y / 0.15 - Math.round(y / 0.15)));
+        if (f.tileAt(x, z) === 3) water = Math.max(water, y);
+        for (const [dx, dz] of [
+          [1, 0],
+          [0, 1],
+        ] as const) {
+          const other = f.relief(x + dx, z + dz);
+          maxDelta = Math.max(maxDelta, Math.abs(y - other));
+          error = Math.max(error, Math.abs(f.relief(x + dx / 2, z + dz / 2) - (y + other) / 2));
+        }
+      }
+    if (!id.includes('-')) {
+      prefectures.add(id);
+      expect(peak, id).toBeGreaterThan(0);
+    }
+    expect(water, id).toBe(0);
+    expect(maxDelta, id).toBeLessThanOrEqual(0.150001);
+    expect(error, id).toBeLessThan(1e-6);
+  }
+  expect(prefectures.size).toBe(47);
 });

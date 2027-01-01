@@ -3,14 +3,9 @@ import type { ContentIndex } from '../../core/content/loader';
 import { aomoriFollowerId } from './aomoriRescueRoute';
 import type { GameState } from '../../core/state/schema';
 import type { Monster } from '../../core/content/schemas';
-import {
-  FIELD_ELEVATION_DATA_KEY,
-  interpolateElevation,
-  projectedWorldY,
-} from '../../core/world/terrainElevation';
+import { FIELD_ELEVATION_DATA_KEY, interpolateElevation } from '../../core/world/terrainElevation';
 import type { Dir } from '../../shared/world';
-import { ensureMonsterTexture } from '../battle/monsterStage';
-import { positionKagurabiFollower } from './aomoriOpeningBattle';
+import { addPoseTexture } from '../../rendering/sheet';
 import type { MapKind } from './geography';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
@@ -28,16 +23,9 @@ const offsets: Record<Dir, Tile> = { up: [0, -1], down: [0, 1], left: [-1, 0], r
 interface Trail {
   hero: Tile;
   partner: Tile;
-  facing: Dir;
 }
 
 const distance = (a: Tile, b: Tile) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
-
-function direction(from: Tile, to: Tile, fallback: Dir): Dir {
-  if (from[0] !== to[0]) return from[0] < to[0] ? 'right' : 'left';
-  if (from[1] !== to[1]) return from[1] < to[1] ? 'down' : 'up';
-  return fallback;
-}
 
 // A guest can join at a wall or facing the camera. Prefer an open side over hiding behind Haru.
 function guestStart(hero: Tile, facing: Dir, passable: (x: number, y: number) => boolean): Tile {
@@ -64,17 +52,17 @@ export function companionTrail(
     const steps = distance(trail.hero, hero);
     if (steps === 0) return trail;
     if (steps === 1) {
-      return { hero, partner: trail.hero, facing: direction(trail.partner, trail.hero, trail.facing) };
+      return { hero, partner: trail.hero };
     }
   }
-  if (guest) return { hero, partner: guestStart(hero, facing, passable), facing };
+  if (guest) return { hero, partner: guestStart(hero, facing, passable) };
   const [dx, dy] = offsets[facing];
   const behind: Tile = [hero[0] - dx, hero[1] - dy];
-  return { hero, partner: passable(...behind) ? behind : hero, facing };
+  return { hero, partner: passable(...behind) ? behind : hero };
 }
 
 export class FieldPartner {
-  private story?: Phaser.GameObjects.Image;
+  private guest = false;
   private sprite?: Phaser.GameObjects.Image;
   private trail?: Trail;
   private renderedProgress?: number;
@@ -83,7 +71,6 @@ export class FieldPartner {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly player: Phaser.GameObjects.Sprite,
     private readonly locomotion: PlayerLocomotionController,
     private readonly tileSize: number,
     private readonly terrain: {
@@ -93,14 +80,13 @@ export class FieldPartner {
   ) {}
 
   clearStory(): void {
-    if (!this.story) return;
-    this.story.destroy();
-    this.story = undefined;
+    if (!this.guest) return;
+    this.guest = false;
+    this.sprite?.setVisible(false);
     this.trail = undefined;
   }
 
   update(
-    delta: number,
     game: GameState | null | undefined,
     content: ContentIndex | null | undefined,
     mapKey: string,
@@ -111,20 +97,7 @@ export class FieldPartner {
     const storyId = game && aomoriFollowerId(game, mapKey, region);
     const guest = storyId ? content?.monsters.get(storyId) : undefined;
     if (guest) {
-      const previous = this.story;
-      this.story = positionKagurabiFollower({
-        scene: this.scene,
-        player: this.player,
-        facing,
-        delta,
-        sprite: this.story,
-        definition: guest,
-      });
-      if (previous !== this.story) {
-        this.sprite?.setVisible(false);
-        this.trail = undefined;
-      }
-      this.follow(this.story, guest.id, this.locomotion.tile(), facing, stepProgress);
+      this.present(guest, this.locomotion.tile(), facing, stepProgress, true);
       return;
     }
     this.clearStory();
@@ -142,40 +115,36 @@ export class FieldPartner {
     this.present(definition, this.locomotion.tile(), facing, stepProgress);
   }
 
-  private present(definition: Monster | undefined, hero: Tile, facing: Dir, progress: number): void {
+  private present(
+    definition: Monster | undefined,
+    hero: Tile,
+    facing: Dir,
+    progress: number,
+    guest = false,
+  ): void {
     if (!definition) {
-      this.sprite?.setVisible(false);
+      if (this.sprite?.visible) this.sprite.setVisible(false);
       this.trail = undefined;
       return;
     }
 
-    if (!this.sprite || this.monsterId !== definition.id) {
-      const key = ensureMonsterTexture(this.scene.textures, definition, 32);
-      if (this.sprite) this.sprite.setTexture(key);
-      else this.sprite = this.scene.add.image(0, 0, key).setOrigin(0.5, 1);
-      this.sprite.setScale(24 / Math.max(this.sprite.width, this.sprite.height));
-      this.monsterId = definition.id;
-      this.renderedProgress = undefined;
+    // One marker carries the active 3D model and interpolated pose for both kinds of companion.
+    if (!this.sprite) {
+      addPoseTexture(this.scene.textures, 'fld.partner', 1, 1);
+      this.sprite = this.scene.add.image(0, 0, 'fld.partner');
     }
-
-    this.follow(this.sprite, definition.id, hero, facing, progress);
-  }
-
-  private follow(
-    actor: Phaser.GameObjects.Image,
-    id: string,
-    hero: Tile,
-    facing: Dir,
-    progress: number,
-  ): void {
+    if (this.guest !== guest || (guest && this.monsterId !== definition.id)) this.trail = undefined;
+    this.guest = guest;
     const trail = companionTrail(
       this.trail,
       hero,
       facing,
       (x, y) => this.terrain.passable(x, y, ...hero),
-      actor === this.story,
+      guest,
     );
-    if (trail === this.trail && progress === this.renderedProgress) return;
+    if (trail === this.trail && progress === this.renderedProgress && this.monsterId === definition.id)
+      return;
+    this.monsterId = definition.id;
     this.trail = trail;
     this.renderedProgress = progress;
     const [tx, ty] = trail.partner;
@@ -187,20 +156,17 @@ export class FieldPartner {
     );
     const x = tx + (hx - tx) * progress;
     const z = ty + (hy - ty) * progress;
-    const ground = projectedWorldY((z + 1) * this.tileSize - 1, elevation);
-    const moving = progress > 0 && distance(trail.partner, hero) > 0;
-    const hop = moving ? Math.sin(Math.PI * progress) * 2 : 0;
-    const pose: FieldPartnerPose = { id, x, z, lift: hop / this.tileSize };
-    if (actor === this.story) {
+    const separated = distance(trail.partner, hero) > 0;
+    const hop = separated && progress > 0 ? Math.sin(Math.PI * progress) * 2 : 0;
+    const pose: FieldPartnerPose = { id: definition.id, x, z, lift: hop / this.tileSize };
+    if (guest) {
       // Offset the story partner so the south-facing camera can see both travelers.
       const behind = Math.max(0, this.locomotion.fieldPosition.y - z);
-      pose.x += distance(trail.partner, hero) === 0 ? 0.7 * (1 - progress) : 0.65 * behind;
-    } else
-      actor
-        .setVisible(progress > 0 || distance(trail.partner, hero) > 0)
-        .setPosition((x + 0.5) * this.tileSize, ground - hop)
-        .setDepth(ground - this.tileSize / 2)
-        .setFlipX((moving ? direction(trail.partner, hero, trail.facing) : trail.facing) === 'left');
-    actor.setData('fieldPartner', pose).setData(FIELD_ELEVATION_DATA_KEY, elevation);
+      pose.x += separated ? 0.65 * behind : 0.7 * (1 - progress);
+    }
+    this.sprite
+      .setVisible(guest || progress > 0 || separated)
+      .setData('fieldPartner', pose)
+      .setData(FIELD_ELEVATION_DATA_KEY, elevation);
   }
 }

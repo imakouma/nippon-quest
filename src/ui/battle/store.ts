@@ -175,13 +175,6 @@ export interface QuestionView {
   hint: string;
 }
 
-/** 問題の 枠の 上の 帯に 出す「-12」など（問題の あいだに おきた こと） */
-export interface StripPopView {
-  id: number;
-  text: string;
-  kind: 'hurt' | 'damage' | 'info';
-}
-
 export interface ResultView {
   kind: 'victory' | 'defeat' | 'fled' | 'recruited';
   xp: number;
@@ -233,9 +226,6 @@ export interface HudState {
   banner: BannerView | null;
   popups: PopupView[];
   question: QuestionView | null;
-  stripPops: StripPopView[];
-  /** 問題の あいだに うけた こうげきの 回数（ふえるたびに 帯を ゆらして 赤く 光る） */
-  shake: number;
   result: ResultView | null;
 }
 
@@ -269,8 +259,6 @@ export const initialHudState = (): HudState => ({
   banner: null,
   popups: [],
   question: null,
-  stripPops: [],
-  shake: 0,
   result: null,
 });
 

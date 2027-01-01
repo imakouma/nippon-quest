@@ -91,3 +91,25 @@ test('アスパムの足元は通れず、近くで調べられる。海上・�
   ] as const)
     expect(walkable({ x, z })).toBe(false);
 });
+
+test('青森の山地は津軽平野より高く、起伏は緩やかで海岸と段丘につながる', () => {
+  const f = createField('aomori');
+  const high = (x: number, z: number) =>
+    Math.max(...Array.from({ length: 49 }, (_, i) => f.height(x + (i % 7) - 3, z + Math.floor(i / 7) - 3)));
+  for (const [x, z] of [
+    [32, 82],
+    [70, 81],
+    [24, 102],
+  ] as const)
+    expect(high(x, z)).toBeGreaterThan(0.4);
+  expect(f.height(43, 73)).toBeLessThan(0.7);
+  expect(f.height(61, 69)).toBeCloseTo(1.4);
+  let worst = 0;
+  for (let z = 0; z < fieldHeight; z++)
+    for (let x = 0; x < fieldWidth; x++) {
+      const rise = (a: number, b: number) => f.height(a, b) - f.level(a, b) * 0.35;
+      if (f.tileAt(x, z) === 3) expect(rise(x, z)).toBe(0);
+      worst = Math.max(worst, Math.abs(rise(x, z) - rise(x + 1, z)), Math.abs(rise(x, z) - rise(x, z + 1)));
+    }
+  expect(worst).toBeLessThanOrEqual(0.150001);
+});

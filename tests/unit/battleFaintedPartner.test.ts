@@ -23,7 +23,7 @@ describe('たおれた仲間の表示', () => {
         hero: () => hero,
         partner: () => partner,
         of: (id: string) => (id === 'hero' ? hero : partner),
-        stopBob: vi.fn(),
+        stopPose: vi.fn(),
         tween,
       },
       motion: { effects: () => ({}) },

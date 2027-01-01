@@ -215,7 +215,7 @@ export interface LandmarkCutinProps {
   name: string;
   kind: string;
   kindLabel: string;
-  /** 本番の名所イラスト（assets/motifs/<県>/<id>.png）。無ければ種類のアイコン */
+  /** 発見時のイラスト。無ければ種類のアイコン */
   image?: string;
   /** 絵が無いときのアイコン（省略時は名所の種類 motif-<kind>。宝箱の中身は chest） */
   icon?: string;

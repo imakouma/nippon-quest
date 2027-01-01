@@ -15,70 +15,60 @@
       "id": "kinkaku",
       "name": "金閣[きんかく]",
       "kind": "landmark",
-      "imageKey": "motif.kyoto.kinkaku",
       "blurb": "京都[きょうと]の お寺[てら]に ある、金[きん]ぴかの 建物[たてもの]。池[いけ]に うつる すがたが 美[うつく]しい。"
     },
     {
       "id": "kiyomizu",
       "name": "清水[きよみず]の 舞台[ぶたい]",
       "kind": "landmark",
-      "imageKey": "motif.kyoto.kiyomizu",
       "blurb": "京都[きょうと]の 清水寺[きよみずでら]に ある、がけの 上[うえ]に 大[おお]きく せり出[だ]した 木[き]の 舞台[ぶたい]。"
     },
     {
       "id": "amanohashidate",
       "name": "天橋立[あまのはしだて]",
       "kind": "nature",
-      "imageKey": "motif.kyoto.amanohashidate",
       "blurb": "海[うみ]に のびる、松[まつ]の 生[は]えた 細長[ほそなが]い 砂[すな]の 道[みち]。日本三景[にほんさんけい]の ひとつ。"
     },
     {
       "id": "ine-funaya",
       "name": "伊根[いね]の 舟屋[ふなや]",
       "kind": "history",
-      "imageKey": "motif.kyoto.ine-funaya",
       "blurb": "海[うみ]ぎわに、1かいが 船[ふね]の 車庫[しゃこ]に なった 家[いえ]「舟屋[ふなや]」が ならぶ。"
     },
     {
       "id": "byodoin",
       "name": "平等院[びょうどういん]",
       "kind": "history",
-      "imageKey": "motif.kyoto.byodoin",
       "blurb": "宇治市[うじし]に ある お寺[てら]。10円玉[えんだま]に えがかれている 建物[たてもの]「鳳凰堂[ほうおうどう]」が ある。"
     },
     {
       "id": "miyama-kayabuki",
       "name": "美山[みやま]の かやぶきの 里[さと]",
       "kind": "history",
-      "imageKey": "motif.kyoto.miyama-kayabuki",
       "blurb": "南丹市[なんたんし]の 美山[みやま]には、かやぶき屋根[やね]の 家[いえ]が たくさん のこる。"
     },
     {
       "id": "ujicha",
       "name": "宇治茶[うじちゃ]",
       "kind": "food",
-      "imageKey": "motif.kyoto.ujicha",
       "blurb": "和束町[わづかちょう]など 京都[きょうと]の 南[みなみ]で 作[つく]られる お茶[ちゃ]。山[やま]の しゃめんに 茶畑[ちゃばたけ]が 広[ひろ]がる。"
     },
     {
       "id": "tango-chirimen",
       "name": "丹後[たんご]ちりめん",
       "kind": "craft",
-      "imageKey": "motif.kyoto.tango-chirimen",
       "blurb": "京丹後市[きょうたんごし]で 作[つく]られる、細[こま]かい しわの ある 絹[きぬ]の 布[ぬの]。着物[きもの]に 使[つか]われる。"
     },
     {
       "id": "manganji",
       "name": "万願寺[まんがんじ]とうがらし",
       "kind": "food",
-      "imageKey": "motif.kyoto.manganji",
       "blurb": "舞鶴市[まいづるし]で 生[う]まれた、大[おお]きくて からくない とうがらし。"
     },
     {
       "id": "taiza-gani",
       "name": "間人[たいざ]がに",
       "kind": "food",
-      "imageKey": "motif.kyoto.taiza-gani",
       "blurb": "京丹後市[きょうたんごし]の 間人[たいざ]の 港[みなと]に あがる、大[おお]きな ずわいがに。"
     }
   ],
@@ -373,7 +363,6 @@
       {
         "id": "npc-kyoto-shop",
         "name": "宇治茶[うじちゃ]の お店[みせ]の おかみさん",
-        "spriteKey": "char.npc-kyoto-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -384,7 +373,6 @@
       {
         "id": "npc-kyoto-smith",
         "name": "丹後[たんご]ちりめんの 職人[しょくにん]",
-        "spriteKey": "char.npc-kyoto-smith",
         "role": "smith",
         "dialogue": [
           {
