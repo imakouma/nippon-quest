@@ -701,7 +701,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
         positionMichiruFollower(this.michiru, this.player, this.facing, time, delta);
     }
-    this.fieldPartner.update(delta, this.gs(), this.content(), this.mapKey, this.currentRegion, this.kind());
+    this.fieldPartner.update(this.gs(), this.content(), this.mapKey, this.currentRegion, this.kind());
     if (advancedMovement) return;
 
     this.updateWanderingNpcs(time);

@@ -6,7 +6,7 @@ import { createTownResident } from '../../../experiments/aomori-3d/townResident'
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import { animateFieldBoss, createFieldBoss } from '../../rendering/aomoriAvatar/fieldBoss';
-import type { HeroAppearance } from '../../rendering/characters';
+import type { Dir, HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
 import { mountFieldPassages } from '../../../experiments/aomori-3d/fieldPassages';
@@ -202,9 +202,8 @@ function createLayer(
           elevation * 0.35 + 0.53 + Math.sin(now / 180) * 0.082,
           (actor.y + elevation * ELEVATION_UNIT_PX + 14) / tileSize - 0.5,
         );
-        michiru.root.rotation.y = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 }[
-          locomotion.facing
-        ];
+        const heading: Dir = actor.getData('michiruFacing') ?? locomotion.facing;
+        michiru.root.rotation.y = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 }[heading];
         michiru.animate(now / 1000);
         continue;
       }

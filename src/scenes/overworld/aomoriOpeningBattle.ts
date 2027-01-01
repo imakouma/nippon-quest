@@ -1,8 +1,4 @@
-import type Phaser from 'phaser';
 import { aomoriPaper } from './aomoriPaper';
-import type { Monster } from '../../core/content/schemas';
-import type { Dir } from '../../rendering/characters';
-import { ensureMonsterTexture } from '../battle/monsterStage';
 import { completeAomoriFirstWild, isAomoriFirstWildPending } from '../../core/progression/battleTutorial';
 import type { GameState } from '../../core/state/schema';
 import type { DialogueLine } from '../../ui/dialogue';
@@ -53,27 +49,6 @@ export function kagurabiVictoryLines(): DialogueLine[] {
     ]),
     ...aomoriPaper(20, [{ text: t('field.aomoriOpening.kagurabiFollows') }]),
   ];
-}
-
-export function positionKagurabiFollower(options: {
-  scene: Phaser.Scene;
-  player: Phaser.GameObjects.Sprite;
-  facing: Dir;
-  delta: number;
-  sprite: Phaser.GameObjects.Image | undefined;
-  definition: Monster;
-}): Phaser.GameObjects.Image {
-  const { scene, player, facing, delta, sprite, definition } = options;
-  const texture = ensureMonsterTexture(scene.textures, definition, 32);
-  if (sprite && sprite.texture.key !== texture) sprite.destroy();
-  const guest =
-    (sprite?.active ? sprite : undefined) ??
-    scene.add.image(player.x, player.y, texture).setDisplaySize(22, 22);
-  const x = player.x + (facing === 'right' ? -14 : 14);
-  const y = player.y + 5;
-  const ratio = 1 - Math.exp(-delta / 100);
-  guest.setPosition(guest.x + (x - guest.x) * ratio, guest.y + (y - guest.y) * ratio);
-  return guest.setDepth(guest.y);
 }
 
 export function kodamaruRescueLines(): DialogueLine[] {

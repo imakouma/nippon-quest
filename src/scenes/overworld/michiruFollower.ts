@@ -1,7 +1,7 @@
 import { MICHIRU_SCALE } from '../../rendering/michiruDetail';
 import type Phaser from 'phaser';
 import { FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
-import { walkFrame, type Dir } from '../../rendering/characters';
+import type { Dir } from '../../rendering/characters';
 
 /** 主人公のそばを飛ぶミチルを生成し、案内を開く入力だけを接続する。 */
 export function createMichiruFollower(
@@ -41,9 +41,10 @@ export function positionMichiruFollower(
   const amount = distance ? Math.min(1 - Math.exp(-delta / 100), (delta * 0.13) / distance) : 1;
   michiru.setPosition(michiru.x + dx * amount, michiru.y + dy * amount);
   michiru.setData(FIELD_ELEVATION_DATA_KEY, player.getData(FIELD_ELEVATION_DATA_KEY));
-  const wingFrame = Math.floor(time / 100) % 4;
-  const frame = walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2));
-  if (Number(michiru.frame.name) !== frame) michiru.setFrame(frame);
-  const depth = player.y + 1;
-  if (michiru.depth !== depth) michiru.setDepth(depth);
+  setMichiruFacing(michiru, facing);
+}
+
+/** 案内と追従の向きをモデルへ伝え、羽ばたきは3D側の時刻に任せる。 */
+export function setMichiruFacing(sprite: Phaser.GameObjects.Sprite, facing: Dir) {
+  if (sprite.data?.get('michiruFacing') !== facing) sprite.setData('michiruFacing', facing);
 }

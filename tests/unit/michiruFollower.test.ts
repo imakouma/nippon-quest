@@ -6,24 +6,17 @@ function createFollowers() {
   const sprite = {
     x: 100,
     y: -14,
-    frame: { name: -1 },
-    depth: 0,
+    data: new Map<string, unknown>(),
     setPosition(x: number, y: number) {
       this.x = x;
       this.y = y;
       return this;
     },
-    setData() {
-      return this;
-    },
-    setFrame(frame: number) {
-      this.frame.name = frame;
-      return this;
-    },
-    setDepth(depth: number) {
-      this.depth = depth;
-      return this;
-    },
+    setData: vi.fn(function (this: { data: Map<string, unknown> }, key: string, value: unknown) {
+      this.data.set(key, value);
+    }),
+    setFrame: vi.fn(),
+    setDepth: vi.fn(),
   };
   const player = {
     x: 0,
@@ -47,18 +40,13 @@ it('遠くから主人公に戻るときは移動速度を抑え、近づくと�
   expect(sprite.x).toBeLessThan(-11);
 });
 
-it('固定位置の60フレームで羽と描画順を変化したときだけ更新する', () => {
-  const { sprite, player, follower, hero } = createFollowers();
-  const setFrame = vi.spyOn(sprite, 'setFrame');
-  const setDepth = vi.spyOn(sprite, 'setDepth');
-  const delta = 1000 / 60;
-  for (let frame = 0; frame < 60; frame++)
-    positionMichiruFollower(follower, hero, 'down', frame * delta, delta);
-
-  expect(setFrame).toHaveBeenCalledTimes(10);
-  expect(setDepth).toHaveBeenCalledTimes(1);
-  player.y++;
-  positionMichiruFollower(follower, hero, 'left', 990, delta);
-  expect(setFrame).toHaveBeenCalledTimes(11);
-  expect(setDepth).toHaveBeenLastCalledWith(2);
+it('追従時は主人公の向きを3Dに伝え、透明なコマや描画順は更新しない', () => {
+  const { sprite, follower, hero } = createFollowers();
+  for (let i = 0; i < 60; i++) positionMichiruFollower(follower, hero, 'down', i * 16, 16);
+  expect(sprite.setData).toHaveBeenCalledWith('michiruFacing', 'down');
+  positionMichiruFollower(follower, hero, 'left', 990, 16);
+  expect(sprite.setData).toHaveBeenCalledWith('michiruFacing', 'left');
+  expect(sprite.setData.mock.calls.filter(([key]) => key === 'michiruFacing')).toHaveLength(2);
+  expect(sprite.setFrame).not.toHaveBeenCalled();
+  expect(sprite.setDepth).not.toHaveBeenCalled();
 });

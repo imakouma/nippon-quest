@@ -26,7 +26,6 @@ export function createMapLayers(scene: Phaser.Scene, mapKey: string, tileSize: n
   // Tile indices remain the source of truth for encounters, elevation and collisions.
   // The visible landscape is owned exclusively by the 3D renderer.
   map.createLayer('background', tileset, 0, 0)?.setVisible(false);
-  if (map.getLayer('decor')) map.createLayer('decor', tileset, 0, 0)?.setVisible(false);
 
   const collision = map.createLayer('collision', tileset, 0, 0);
   collision?.setVisible(false);
