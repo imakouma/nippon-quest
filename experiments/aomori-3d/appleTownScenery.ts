@@ -1,4 +1,5 @@
 import { finishBuild } from './finishBuild';
+import { trunk, crown, needles } from './treeParts';
 import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { createRng } from '../../src/core/rng';
@@ -7,8 +8,6 @@ import { orchardTree, Scenery, clearRoad, stampPlant, PlantBatch } from './scene
 
 const { width, height } = town;
 const rock = new T.DodecahedronGeometry(0.5);
-const crown = new T.IcosahedronGeometry(0.5, 1);
-const pine = new T.ConeGeometry(0.5, 1, 8);
 const timber = new T.BoxGeometry();
 const post = new T.CylinderGeometry(0.45, 0.5, 1, 8);
 const bud = new T.OctahedronGeometry(0.5);
@@ -38,11 +37,22 @@ export function* prepareTownLandscape(world: Scenery, output = world, buildings:
     const model = new Scenery();
     const put = model.put.bind(model);
     const y = groundLevel(x, z);
-    put(post, 0x845034, x, y + h * 0.28, z, h * 0.12, h * 0.65, h * 0.12);
+    put(trunk, 0x845034, x, y + h * 0.31, z, h * 0.48, h * 0.64, h * 0.48, 0, x + z);
     if (evergreen) {
       for (let i = 0; i < 3; i++) {
         const w = h * (0.65 - i * 0.125);
-        put(pine, [0x1d624b, 0x297c51, 0x539e53][i]!, x, y + (0.43 + i * 0.19) * h, z, w, 0.49 * h, w, 0, i);
+        put(
+          needles,
+          [0x1d624b, 0x297c51, 0x539e53][i]!,
+          x,
+          y + (0.43 + i * 0.19) * h,
+          z,
+          w,
+          0.49 * h,
+          w,
+          0,
+          x + z + i,
+        );
       }
     } else {
       const tones = rng.pick([
@@ -52,7 +62,7 @@ export function* prepareTownLandscape(world: Scenery, output = world, buildings:
       ]);
       put(crown, tones[0]!, x, y + 0.54 * h, z, h * 0.84, h * 0.56, h * 0.77);
       for (let k = 0; k < 4; k++) {
-        const a = 1.57 * k + x;
+        const a = 1.57 * k + x + z * 2.4;
         put(
           crown,
           tones[1]!,

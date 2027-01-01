@@ -2,7 +2,7 @@ import { createRng, type Rng } from '../../core/rng';
 import type { BackdropKind } from '../battle/pixelArt';
 import { model, type Model, type Vec } from './geometry';
 import type { Object3D, renderer } from './renderer';
-import { meadow, horizon, orchard, sky, grasses, slope } from './scenery';
+import { bough, meadow, horizon, orchard, sky, grasses, slope } from './scenery';
 import { cave, festival } from './nightGrounds';
 
 const { sin, cos } = Math;
@@ -13,7 +13,9 @@ const blossoms = ['#f8a2b8', '#febcd0', '#ffdae1', '#f7b0cd'];
 function tree(m: Model, rng: Rng, x: number, y: number, z: number, size: number, cherry = false) {
   const bark = cherry ? '#6c4341' : '#92856d';
   const fork: Vec = [x + size * 0.36 * sin(x), y + size * (1.9 + 0.26 * cos(z)), z];
-  m.rod(bark, [x, y - 0.25, z], fork, 0.35 * size, 0.21 * size, 8);
+  const bend: Vec = [x + cos(x * 2) * size * 0.135, y + size * 0.87, z + size * 0.115];
+  m.rod(bark, [x, y - 0.25, z], bend, 0.4 * size, 0.246 * size, 8);
+  m.rod(bark, bend, fork, 0.252 * size, 0.19 * size, 8);
   for (let i = 0; i < 5; i++) {
     const a = i * 2.4 + z;
     m.rod(
@@ -29,13 +31,13 @@ function tree(m: Model, rng: Rng, x: number, y: number, z: number, size: number,
     const a = 2.4 * i,
       r = (1 + rng.next()) * size;
     const tip: Vec = [x + r * cos(a), y + (3.6 + rng.next() * 1.48) * size, z + r * sin(a)];
-    m.rod(bark, fork, tip, 0.17 * size, 0.066 * size, 7);
+    bough(m, bark, fork, tip, size, a);
     for (let j = 0; j < 5; j++) {
       const shade = rng.pick(cherry ? blossoms : foliage);
       const s = (0.66 + rng.next() * 0.58) * size;
       const u = tip[0] + cos(j * 2.4) * size * 0.78,
         v = tip[2] + sin(j * 2.4) * size * 0.78;
-      const h = tip[1] + (0.53 - rng.next()) * size;
+      const h = tip[1] + (0.5 - rng.next() + 0.24 * cos(j * 3 + a)) * size;
       m.ell(shade, u, h, v, s, s * 0.78, s, 0, a, 0, 8);
       for (let k = 0; k < 9; k++) {
         const t = k * 2.4,
@@ -43,7 +45,20 @@ function tree(m: Model, rng: Rng, x: number, y: number, z: number, size: number,
           dz = sin(t) * s,
           dy = sin(t * 0.41) * 0.33 * s;
         if (cherry) {
-          m.ell(blossoms[k % 4]!, u + dx, h + dy, v + dz, 0.19, 0.13, 0.19, 0, t, 0.27, 6);
+          const width = size * (0.12 + 0.058 * sin(t + a));
+          m.ell(
+            blossoms[k % 4]!,
+            u + dx * 0.93,
+            h + dy,
+            v + dz * 0.93,
+            width,
+            width * 0.8,
+            width,
+            0,
+            t,
+            0.27,
+            6,
+          );
           continue;
         }
         m.face(
