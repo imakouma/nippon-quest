@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
-import { hasItemGrid, ITEM_ICON_SIZE, itemIconDesign, itemIconGrid } from '../../src/rendering/itemIcons';
+import {
+  hasItemGrid,
+  ITEM_ICON_SIZE,
+  itemIconDesign,
+  itemIconGrid,
+  itemIconUrl,
+} from '../../src/rendering/itemIcons';
 import { NQ, NQ48 } from '../../src/rendering/palette';
 import { Box3, Mesh, Vector3 } from 'three';
 import { gearModel } from '../../src/rendering/aomoriAvatar/gearPortrait';
@@ -13,7 +19,35 @@ function gridItem({ id, kind }: Item) {
 }
 
 describe('アイテムのアイコン', () => {
-  it('消耗品・素材・大事なものに アイコンがあり、色は NQ-48 だけ・外周の輪郭が切れていない', async () => {
+  it('道具と特産品を、拡大しても滑らかなベクトル画像として描画する', async () => {
+    const c = await content();
+    const art = new Set<string>();
+    for (const item of c.items.values()) {
+      if (isEquip(item)) continue;
+      const url = itemIconUrl(item);
+      expect(url, item.id).toMatch(/^data:image\/svg\+xml,/);
+      const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1));
+      expect(svg, item.id).toContain('<radialGradient');
+      expect(svg, item.id).not.toMatch(/undefined|NaN|<image|<script|crispEdges/);
+      art.add(url);
+    }
+    expect(art.size).toBeGreaterThan(120);
+    for (const ids of [
+      ['mana-shizuku', 'mana-mizu', 'mana-drink', 'mana-elixir'],
+      [
+        'knowledge-talisman-sansu',
+        'knowledge-talisman-shakai',
+        'knowledge-talisman-eigo',
+        'knowledge-talisman-kokugo',
+        'knowledge-talisman-seikatsu',
+        'knowledge-talisman-rika',
+      ],
+    ]) {
+      const icons = ids.map((id) => itemIconUrl(c.items.get('common-' + id)!));
+      expect(new Set(icons).size).toBe(ids.length);
+    }
+  }, 15000);
+  it('旧素材の配色と輪郭の監査を保つ', async () => {
     const c = await content();
     expect(c.items.size).toBeGreaterThan(0);
     const palette = new Set<string>(NQ48);

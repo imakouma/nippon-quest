@@ -64,8 +64,7 @@ export async function startSorobanBattle(
     width: STAGE_W,
     height: STAGE_H,
     backgroundColor: '#0b0d16',
-    pixelArt: true,
-    roundPixels: true,
+    antialias: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     callbacks: {
       postBoot(game) {

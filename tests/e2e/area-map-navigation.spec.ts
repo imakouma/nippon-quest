@@ -170,7 +170,9 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   );
   expect(markerOverviewBoxes.length).toBeGreaterThan(0);
   const overviewResolution = await terrain.evaluate((canvas) => (canvas as HTMLCanvasElement).width);
-  await expect(terrain).toHaveAttribute('data-detail-scale', '1');
+  await expect(terrain).toHaveAttribute('data-detail-scale', '4');
+  await expect(terrain).toHaveCSS('image-rendering', 'auto');
+  expect(overviewResolution).toBeGreaterThanOrEqual((await terrain.boundingBox())!.width);
 
   const box = await mapView.boundingBox();
   expect(box).not.toBeNull();
@@ -179,10 +181,10 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await page.mouse.wheel(0, -100);
   await page.keyboard.up('Control');
   await expect(mapCanvas).toHaveCSS('transform', /matrix\(1\.5, 0, 0, 1\.5,/);
-  await expect(terrain).toHaveAttribute('data-detail-scale', '4');
+  await expect(terrain).toHaveAttribute('data-detail-scale', '8');
   await expect
     .poll(() => terrain.evaluate((canvas) => (canvas as HTMLCanvasElement).width))
-    .toBe(overviewResolution * 4);
+    .toBe(overviewResolution * 2);
   await expect
     .poll(() => heroMarker.evaluate((image) => image.getBoundingClientRect().width))
     .toBeCloseTo(heroOverviewBox!.width, 1);

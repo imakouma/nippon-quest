@@ -509,7 +509,7 @@ test('エリアの名前を切り替えると表示時間を最初から数え�
   await expect(title).toBeHidden();
 });
 
-test('名所はキーとタップで二重に起動せず、Enterで閉じた後に移動できる', async ({ page }) => {
+test('名所はキーとタップで二重に起動せず、Enterで閉じた後に移動できる', async ({ page }, info) => {
   test.setTimeout(180_000);
   await startField(page);
   await teleport(page, [68, 65]);
@@ -518,11 +518,20 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   await page.keyboard.press('Enter');
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await expect(page.locator('.nq-cutin')).toContainText('ねぶた');
+  const postcard = page.locator('.nq-cutin-pic img');
+  await expect(postcard).toBeVisible();
+  expect(
+    await postcard.evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      return image.naturalWidth;
+    }),
+  ).toBeGreaterThanOrEqual(128);
 
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(350);
   await page.keyboard.up('ArrowRight');
   await expect(page.locator('.nq-cutin')).toBeFocused();
+  await page.screenshot({ path: info.outputPath('nebuta-postcard.png') });
   await page.keyboard.press('Enter');
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);

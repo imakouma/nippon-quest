@@ -37,7 +37,7 @@ it('問題レビュー・作問で使う全キーと絵を維持し、本編の�
       answer: 'a',
     };
     expect(pictureWordPayloadSchema.parse(example).picture).toBe(picture);
-    expect(pictureSvg(picture)).toContain('<rect');
+    expect(pictureSvg(picture)).toContain('<path');
     const source = gamePicture(picture);
     if (source) expect(toPictureUrl(source), picture).toBe(pictureUrl(picture));
   }

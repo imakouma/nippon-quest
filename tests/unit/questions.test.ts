@@ -13,8 +13,7 @@ import { scoreBand } from '../../src/questions/contracts';
 import { createRng } from '../../src/core/rng';
 import type { QuestionBase, QuestionQuery } from '../../src/questions/contracts';
 import { MAX_MISSES, pictureWordScore } from '../../src/questions/renderers/picture-word/schema';
-import { PICTURES, PICTURE_KEYS, pictureSvg } from '../../src/questions/renderers/shared/pictures';
-import { NQ48 } from '../../src/rendering/palette';
+import { PICTURE_KEYS, pictureSvg } from '../../src/questions/renderers/shared/pictures';
 import { speechLang } from '../../src/ui/overlay';
 import { questionHasAnswerContext } from '../../src/questions/engine/questionQuality';
 import { read } from './helpers';
@@ -533,25 +532,14 @@ describe('picture-word レンダラー', () => {
 });
 
 describe('問題用の絵（renderers/shared/pictures）', () => {
-  it('どの絵も 16×16 で、使っている文字には 色がある', () => {
-    for (const key of PICTURE_KEYS) {
-      const { rows, colors } = PICTURES[key];
-      expect(rows, key).toHaveLength(16);
-      for (const row of rows) {
-        expect(row, key).toHaveLength(16);
-        for (const ch of row) if (ch !== '.') expect(colors[ch], `${key} の '${ch}'`).toBeDefined();
-      }
+  it('各カードは固有の絵をもち、ピクセル拡大せずにSVGで表示できる', () => {
+    const pictures = PICTURE_KEYS.map(pictureSvg);
+    expect(new Set(pictures).size).toBe(PICTURE_KEYS.length);
+    for (const svg of pictures) {
+      expect(svg).toContain('viewBox="0 0 64 64"');
+      expect(svg).toContain('<path');
+      expect(svg).not.toMatch(/crispEdges|undefined|NaN|<image/);
     }
-  });
-  it('色は NQ-48 パレットの中だけ', () => {
-    const palette = new Set(NQ48);
-    for (const key of PICTURE_KEYS)
-      for (const c of Object.values(PICTURES[key].colors)) expect(palette.has(c), `${key}: ${c}`).toBe(true);
-  });
-  it('SVG になる', () => {
-    const svg = pictureSvg('apple');
-    expect(svg.startsWith('<svg')).toBe(true);
-    expect(svg.match(/<rect /g)!.length).toBeGreaterThan(20);
   });
 });
 

@@ -1,7 +1,7 @@
 /** 小1の具体物・比較・位置の図版を再生成し、既存の問題へ接続する。 */
 import { strict as assert } from 'node:assert';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { pictureSvg, type PictureKey } from '../src/questions/renderers/shared/pictures';
+import { PICTURES, type PictureKey } from '../src/questions/renderers/shared/pictures';
 
 const out = 'assets/questions/sansu/g1/visuals';
 const relative = 'questions/sansu/g1/visuals';
@@ -9,9 +9,7 @@ mkdirSync(out, { recursive: true });
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const icons: Record<string, string> = {};
 for (const key of ['apple', 'orange', 'banana', 'cat', 'dog', 'rabbit', 'bird'] as PictureKey[])
-  icons[key] = `<g transform="scale(4)">${pictureSvg(key)
-    .replace(/^<svg[^>]*>/, '')
-    .replace('</svg>', '')}</g>`;
+  icons[key] = PICTURES[key];
 const outline = 'stroke="#273449" stroke-width="2.5" stroke-linejoin="round"';
 icons.pencil = `<path d="M8 14H49L60 32 49 50H8Z" fill="#ffd447" ${outline}/><path d="M49 14L60 32 49 50Z" fill="#e7bb8b" ${outline}/><path d="M56 26L60 32 56 38Z" fill="#273449"/><path d="M8 24H49M8 40H49" stroke="#c79a1a" stroke-width="3"/>`;
 icons.acorn = `<path d="M14 26Q10 52 32 60Q54 52 50 26" fill="#c08a55" ${outline}/><path d="M9 29Q9 10 32 10Q55 10 55 29Z" fill="#7a5230" ${outline}/><path d="M32 12V3" ${outline}/>`;
