@@ -13,7 +13,7 @@ import { buildGround } from './land';
 import { buildFieldRiver } from './river';
 import { prepareVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
-import { buildDungeon } from './dungeon/view';
+import { prepareDungeon } from './dungeon/view';
 import { populateAppleTown } from './appleTown';
 import { prepareTownGround } from './appleTownGround';
 import { prepareLandmarks, type buildLandmarks } from './landmarks';
@@ -134,7 +134,7 @@ export function* prepareFieldRenderer(
   let vegetation: T.Group | undefined;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
-  const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
+  const cave = dungeon ? yield* prepareDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
   if (cave) {
     bossScenery.push(...scene.children);
     scene.background = new T.Color(0x101020);

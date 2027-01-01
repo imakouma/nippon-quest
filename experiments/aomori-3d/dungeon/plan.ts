@@ -11,8 +11,12 @@ const maps = import.meta.glob<typeof original>('../../../maps/*-{dungeon,secret}
 const walls = new Set([
   44, 45, 48, 49, 52, 53, 223, 224, 227, 228, 231, 232, 235, 236, 239, 240, 243, 244, 247, 248, 251, 252,
 ]);
+export function dungeonMap(id: DungeonId, secret = false) {
+  return maps['../../../maps/' + id + (secret ? '-secret.json' : '-dungeon.json')]!;
+}
+
 export function dungeonPlan(id: DungeonId, secret = false) {
-  const map = maps['../../../maps/' + id + (secret ? '-secret.json' : '-dungeon.json')]!;
+  const map = dungeonMap(id, secret);
   const { width, height, tilewidth, tileheight } = map;
   const layer = (name: string) => map.layers.find((l) => l.name === name)!;
   const objects = layer('objects').objects!;
