@@ -276,22 +276,60 @@ function Banner({ b }: { b: BannerView }) {
   );
 }
 
-function Popups({ list }: { list: PopupView[] }) {
+function Popup({ p }: { p: PopupView }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const number = ref.current;
+    const stage = number?.parentElement;
+    const root = stage?.closest('.nq-battle-root');
+    if (!number || !stage || !root || !stage.offsetWidth) return;
+    const frame = stage.getBoundingClientRect();
+    const scale = frame.width / stage.offsetWidth;
+    if (!scale) return;
+    const occupied = [
+      ...root.querySelectorAll(
+        '.nq-party, .nq-foe, .nq-combo, .orchard-toggle, .orchard-plates .status, .nq-cmdwin, .nq-box, .nq-charge-dock',
+      ),
+    ]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width && r.height);
+    // 登場時だけ、浮かぶ範囲を含めて調べる。頭上が狭ければHPの横、次にその下を使う。
+    const half = number.offsetWidth * 0.54 + 5;
+    const height = number.offsetHeight;
+    const side = p.x < stage.offsetWidth / 2 ? -1 : 1;
+    const offsets = [
+      [0, 0],
+      [side, 60],
+      [-side, 60],
+      [side, 72 + height * 1.3],
+      [0, 72 + height * 1.3],
+    ] as const;
+    for (const [direction, down] of offsets) {
+      const x = Math.max(half, Math.min(stage.offsetWidth - half, p.x + direction * (96 + half)));
+      const y = p.y + down;
+      const left = frame.left + (x - half) * scale;
+      const right = frame.left + (x + half) * scale;
+      const top = frame.top + (y - height * 1.3) * scale;
+      const bottom = frame.top + (y + height * 0.62) * scale;
+      if (top < frame.top || bottom > frame.bottom) continue;
+      if (occupied.some((r) => right > r.left && left < r.right && top < r.bottom && bottom > r.top))
+        continue;
+      number.style.left = `${x}px`;
+      number.style.top = `${y}px`;
+      break;
+    }
+  }, [p.x, p.y, p.text]);
   return (
-    <>
-      {list.map((p) => (
-        <div
-          key={p.id}
-          class={`nq-pop nq-pop-${p.kind}`}
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          style={{ left: `${p.x}px`, top: `${p.y}px` }}
-        >
-          {p.text}
-        </div>
-      ))}
-    </>
+    <div
+      ref={ref}
+      class={`nq-pop nq-pop-${p.kind}`}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      style={{ left: `${p.x}px`, top: `${p.y}px` }}
+    >
+      {p.text}
+    </div>
   );
 }
 
@@ -379,7 +417,9 @@ export function BattleHud({ store }: { store: HudStore }) {
 
       {s.combo.count >= 2 && !s.result && <ComboBadge c={s.combo} />}
 
-      <Popups list={s.popups} />
+      {s.popups.map((p) => (
+        <Popup key={p.id} p={p} />
+      ))}
       {s.banner && <Banner b={s.banner} />}
 
       {!s.result && s.enemy && <EnemyWindow e={s.enemy} />}
@@ -396,7 +436,7 @@ export function BattleHud({ store }: { store: HudStore }) {
           {hasAllyEffects && (
             <div class="nq-party">
               {s.allies.map((a) => (
-                <AllyRow key={a.id} a={a} active={s.allies.length > 1 && s.actorId === a.id && menuOpen} />
+                <AllyRow key={a.id} a={a} />
               ))}
             </div>
           )}

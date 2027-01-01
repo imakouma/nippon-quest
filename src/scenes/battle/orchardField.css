@@ -22,9 +22,6 @@
 }
 .nq-orchard-field .orchard-plates {
   --unit: 18px;
-  --gutter: 18px;
-  --rail: 148px;
-  --charge: 150px;
   pointer-events: none;
   font:
     800 var(--unit)/1.2 'Hiragino Maru Gothic ProN',
