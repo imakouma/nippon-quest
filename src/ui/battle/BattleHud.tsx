@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
 import { t } from '../i18n';
 import { MenuIcon } from '../MenuIcon';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { QuestionFrame } from '../QuestionFrame';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -178,10 +178,10 @@ function SwapList({ s, store }: { s: HudState; store: HudStore }) {
               }
             >
               <Cursor on={s.cursor === i} />
-              <PixelIcon name={`el-${w.element}`} scale={2} />
+              <GameIcon name={`el-${w.element}`} scale={2} />
               <RubyLabel text={w.name} class="nq-opt-name" />
               <span class="nq-opt-side nq-opt-swap">
-                {w.passive && <PixelIcon name={`subj-${w.passive}`} scale={2} />}
+                {w.passive && <GameIcon name={`subj-${w.passive}`} scale={2} />}
                 <span>
                   {t('battle.lv')}
                   {w.level}

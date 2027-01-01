@@ -290,7 +290,7 @@
   height: 32px;
   flex: none;
   vertical-align: middle;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-cmd .nq-off {
   color: #a3aabb;

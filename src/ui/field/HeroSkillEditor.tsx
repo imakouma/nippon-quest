@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { Skill } from '../../core/content/schemas';
 import type { HeroSkillLoadout } from '../../core/progression/heroSkillLoadout';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import './hero-skill.css';
@@ -109,7 +109,7 @@ export function HeroSkillEditor({ initial, skills, levels, skillMp, onChange }: 
                 >
                   {skill ? (
                     <>
-                      <PixelIcon name={`el-${skill.element}`} scale={2} />
+                      <GameIcon name={`el-${skill.element}`} scale={2} />
                       <span>{skillName(skill)}</span>
                     </>
                   ) : (
@@ -173,7 +173,7 @@ export function HeroSkillEditor({ initial, skills, levels, skillMp, onChange }: 
                 aria-pressed={skill.id === preview?.id}
                 onClick={() => setPreviewId(skill.id)}
               >
-                <PixelIcon name={`el-${skill.element}`} scale={2} />
+                <GameIcon name={`el-${skill.element}`} scale={2} />
                 <span>{skillName(skill)}</span>
                 <small>{secondary(skill)}</small>
               </button>
@@ -189,7 +189,7 @@ export function HeroSkillEditor({ initial, skills, levels, skillMp, onChange }: 
         {preview && (
           <>
             <div class="nq-hero-skill-heading">
-              <PixelIcon name={`el-${preview.element}`} scale={3} />
+              <GameIcon name={`el-${preview.element}`} scale={3} />
               <div>
                 <h2>{skillName(preview)}</h2>
                 <small>{subject(preview)}</small>

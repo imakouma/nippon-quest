@@ -85,9 +85,12 @@ it('フィールドは判定・位置用の透明な領域だけを用意し、�
     });
     expect(Object.keys(shapes).some((key) => key.startsWith('ico.'))).toBe(false);
     expect(toDataURL).not.toHaveBeenCalled();
-    expect(iconUrl('cmd-skill')).toBe('data:image/png;base64,command');
-    expect(iconUrl('cmd-skill')).toBe('data:image/png;base64,command');
-    expect(toDataURL).toHaveBeenCalledOnce();
+    const icon = iconUrl('cmd-skill');
+    expect(icon).toMatch(/^data:image\/svg\+xml/);
+    expect(iconUrl('cmd-skill')).toBe(icon);
+    expect(iconUrl('unknown-name')).toBeNull();
+    expect(getContext).not.toHaveBeenCalled();
+    expect(toDataURL).not.toHaveBeenCalled();
   } finally {
     vi.unstubAllGlobals();
   }

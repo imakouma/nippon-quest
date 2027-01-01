@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { visibleBattleSkills, type HudState, type HudStore, type SkillOption } from './store';
@@ -68,7 +68,7 @@ export function SkillList({ s, store }: { s: HudState; store: HudStore }) {
               }
             >
               {/* 教科は色・ピクトだけで示す。狭い技一覧で「さんすう」等の文字を重ねない。 */}
-              <PixelIcon name={`subj-${k.subject}`} scale={2} />
+              <GameIcon name={`subj-${k.subject}`} scale={2} />
               <RubyLabel text={k.name} class="nq-opt-name" />
               <span class="nq-opt-mp">{t('battle.skillMp', { n: k.mp ?? 0, max: k.maxMp ?? 0 })}</span>
               {(k.reason || k.cost > 0) && (

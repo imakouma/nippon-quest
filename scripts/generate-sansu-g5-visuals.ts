@@ -2,7 +2,7 @@
 import { strict as assert } from 'node:assert';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { sharedQuestionImages } from './dedupe-question-images';
-import { pictureSvg } from '../src/questions/renderers/shared/pictures';
+import { PICTURES } from '../src/questions/renderers/shared/pictures';
 
 const dir = 'assets/questions/sansu/g5/visuals';
 mkdirSync(dir, { recursive: true });
@@ -13,14 +13,9 @@ const text = (s: string, x: number, y: number, size = 26) =>
 const rect = (x: number, y: number, w: number, h: number, fill = '#eaf3f7') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" ${line}/>`;
 const icons: Record<string, string> = {
-  apple: `<g transform="scale(4)">${pictureSvg('apple')
-    .replace(/^<svg[^>]*>/, '')
-    .replace('</svg>', '')}</g>`,
+  apple: PICTURES.apple,
 };
-for (const key of ['orange', 'peach', 'banana'] as const)
-  icons[key] = `<g transform="scale(4)">${pictureSvg(key)
-    .replace(/^<svg[^>]*>/, '')
-    .replace('</svg>', '')}</g>`;
+for (const key of ['orange', 'peach', 'banana'] as const) icons[key] = PICTURES[key];
 for (const [key, file] of [
   ['person', 'family-bread'],
   ['candy', 'share-candy'],

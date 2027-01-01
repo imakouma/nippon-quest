@@ -5,7 +5,7 @@ import kokugoSkills from '../../content/kokugo-skills.json';
 import seikatsuSkills from '../../content/seikatsu-skills.json';
 import { content } from './helpers';
 import elements from '../../content/balance/elements.json';
-import { ICONS } from '../../src/rendering/icons';
+import { ICONS, iconSvg } from '../../src/rendering/icons';
 
 describe('教科と属性の対応', () => {
   const expected = { sansu: 'mizu', kokugo: 'hino', seikatsu: 'mori' } as Record<string, string>;
@@ -30,16 +30,29 @@ describe('教科と属性の対応', () => {
     expect(elements.multipliers.mori.hino).toBeLessThan(1);
     expect(elements.multipliers.mizu.mori).toBeLessThan(1);
   });
-  it('教科と属性は同じドット絵で表す', () => {
+  it('水・火・木のマークを対応する教科と共有する', () => {
     expect(ICONS['subj-sansu']).toBe(ICONS['el-mizu']);
     expect(ICONS['subj-kokugo']).toBe(ICONS['el-hino']);
     expect(ICONS['subj-seikatsu']).toBe(ICONS['el-mori']);
-    for (const name of ['el-hino', 'el-mizu', 'el-mori']) {
-      const icon = ICONS[name];
-      expect(icon, name).toBeDefined();
-      if (!icon) throw new Error(`Missing icon: ${name}`);
-      expect(icon.rows).toHaveLength(8);
-      expect(icon.rows.every((row) => row.length === 8)).toBe(true);
+  });
+  it('全属性と地図の記号は滑らかなSVGで描く', () => {
+    for (const key of [
+      ...elements.elements.map((id) => 'el-' + id),
+      'town',
+      'dungeon',
+      'gate',
+      'chest',
+      'hero',
+      'boss',
+      'bridge',
+      'tunnel',
+      'rail',
+      'ship',
+    ]) {
+      const svg = iconSvg(key);
+      expect(svg, key).toContain('viewBox="0 0 24 24"');
+      expect(svg, key).toContain('stroke-linejoin="round"');
+      expect(svg, key).not.toContain('crispEdges');
     }
   });
 });

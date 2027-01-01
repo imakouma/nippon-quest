@@ -1,4 +1,4 @@
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { displayText } from '../ruby';
 import type { AreaMark, AreaMarkKind } from './areaMapTypes';
 
@@ -27,28 +27,23 @@ export function areaMarkAccessibleLabel(mark: AreaMark): string {
 }
 
 export function MarkIcon({ kind, open }: Pick<AreaMark, 'kind' | 'open'>) {
-  if (kind === 'sign-off') return <PixelIcon name="star-off" scale={2} />;
+  if (kind === 'sign-off') return <GameIcon name="star-off" scale={2} />;
   if (kind === 'sign-todo')
     return (
       <span class="nq-amap-todo">
-        <PixelIcon name="star" scale={2} />
+        <GameIcon name="star" scale={2} />
       </span>
     );
-  if (kind === 'sign-done') return <PixelIcon name="star" scale={2} />;
-  if (kind === 'box') return <PixelIcon name="chest" scale={2} />;
+  if (kind === 'sign-done') return <GameIcon name="star" scale={2} />;
+  if (kind === 'box') return <GameIcon name="chest" scale={2} />;
   if (kind === 'box-open')
     return (
       <span style={{ opacity: 0.45 }}>
-        <PixelIcon name="chest" scale={2} />
+        <GameIcon name="chest" scale={2} />
       </span>
     );
   // 中ボスは「？」（だれがいるかは行ってみるまでわからない）
   if (kind === 'boss') return <span class="nq-amap-boss">？</span>;
-  const icon =
-    kind === 'bridge' || kind === 'tunnel' || kind === 'rail' ? (
-      <span aria-hidden="true">{{ bridge: '橋', tunnel: 'ト', rail: '鉄' }[kind]}</span>
-    ) : (
-      <PixelIcon name={kind} scale={2} />
-    );
+  const icon = <GameIcon name={kind} scale={2} />;
   return open === false ? <span aria-hidden="true">×{icon}</span> : icon;
 }

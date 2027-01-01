@@ -12,7 +12,7 @@ import type {
   RoadmapViewModel,
 } from '../../shared/menuModel';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -428,7 +428,7 @@ export function MenuOverlay({
                 </span>
                 {!home && !showMonsterDexTitle && (
                   <span class="nq-menu-section-title">
-                    <PixelIcon name={tabIcon} scale={1} />
+                    <GameIcon name={tabIcon} scale={1} />
                     <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
                   </span>
                 )}
@@ -595,7 +595,7 @@ export function MenuOverlay({
                           )}
                           <div class="nq-party-head">
                             <div class={`nq-party-art ${e.known ? '' : 'nq-menu-unknown-art'}`}>
-                              {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
+                              {pic ? <img src={pic} alt="" /> : <GameIcon name="star-off" scale={6} />}
                             </div>
                             <div class="nq-party-who">
                               <div class="nq-dex-name-row">

@@ -604,7 +604,7 @@ button:disabled {
 .pg-thumb {
   display: block;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
   background: #f4f1e8;
 }
 
