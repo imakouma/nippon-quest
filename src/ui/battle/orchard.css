@@ -33,25 +33,30 @@
   text-rendering: optimizeLegibility;
 }
 
-/* 戦闘の中央を空け、左の2人と右の敵のHP直下に状態変化だけを並べる。 */
+/* HPは各モデルの頭上に追従し、状態変化とボスの印だけを上辺に置く。 */
 .nq-orchard .nq-bottom-rail {
   inset: 0;
   display: block;
 }
 .nq-orchard .nq-party {
   position: absolute;
-  top: 76px;
+  top: 14px;
   left: 18px;
   display: grid;
   grid-template-columns: 180px 180px;
   gap: 22px;
+}
+.nq-orchard .nq-ally {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
 }
 .nq-orchard .nq-ally:not(.nq-ally-hero) {
   grid-column: 2;
 }
 .nq-orchard .nq-panel {
   position: absolute;
-  top: 76px;
+  top: 14px;
   right: 18px;
   max-width: 382px;
 }
@@ -285,6 +290,10 @@
 }
 .nq-orchard .nq-menu-skill .nq-menu-foot-skill {
   bottom: 0;
+}
+.nq-orchard:has(.nq-menu-skill) .orchard-plates .status:not(.reserve) {
+  /* カメラを傾けても技一覧と詳細ボタンの上に収める。 */
+  top: clamp(156px, var(--anchor), 238px);
 }
 #ui-layer .nq-orchard .nq-skill-details-toggle {
   left: calc(100% + 16px);

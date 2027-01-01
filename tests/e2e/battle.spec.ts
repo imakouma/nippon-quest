@@ -456,7 +456,7 @@ test('バトル：ターン表示を出さず、こちらが動くと次のコ�
   await expect(command).toBeVisible();
 });
 
-test('バトル：左右の操作枠と上辺のHP表示がステージに収まる', async ({ page }) => {
+test('バトル：左右の操作枠とモデルに追従するHP表示がステージに収まる', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, 8);
   const [rail, foe, commandSlot, gauge, party, heroHp, foeHp] = await Promise.all([
@@ -542,7 +542,7 @@ test('バトル：左右の操作枠と上辺のHP表示がステージに収ま
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
 });
 
-test('バトル：ボスのHP枠は上辺に収まり、会話枠と重ならない', async ({ page }) => {
+test('バトル：ボスのHP枠は敵に追従し、会話枠と重ならない', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/?debug=battle&enemy=aomori-midboss-nebuta-taisho&lv=5');
   await expect(page.locator('.nq-panel-boss .nq-boss-tag')).toBeVisible({ timeout: 60_000 });

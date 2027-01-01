@@ -4,7 +4,7 @@ import { displayText } from '../ruby';
 import { RubyLabel } from '../RubyLabel';
 import type { AllyView, EnemyView, HudState, StatusEffectView } from './store';
 
-/** いれかえ候補のHP。戦闘中のHPは上辺のプレートで表示する。 */
+/** いれかえ候補のHP。戦闘中のHPは頭上のプレートで表示する。 */
 export function SwapHp({ value, max, label }: { value: number; max: number; label: string }) {
   const ratio = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   const tone = ratio > 0.5 ? 'hp' : ratio > 0.2 ? 'hp-mid' : 'hp-low';
@@ -94,6 +94,7 @@ export function AllyRow({ a }: { a: AllyView }) {
   if (a.effects.length === 0) return null;
   return (
     <div class={a.isHero ? 'nq-ally nq-ally-hero' : 'nq-ally'} role="group" aria-label={displayText(a.name)}>
+      <GameIcon name={a.isHero ? 'hero' : `el-${a.element}`} scale={2} />
       <StatusEffects effects={a.effects} />
     </div>
   );
