@@ -14,40 +14,47 @@ export function volcanicAir(
   const sulfur = plan.id === 'kanagawa' || unzen;
   const rng = createRng(unzen ? 'unzen:steam' : sulfur ? 'owakudani:steam' : 'aomori:steam');
   const plumes = sulfur ? [...vents, altar] : vents;
-  const stamp = document.createElement('canvas');
-  stamp.width = stamp.height = 64;
-  const ctx = stamp.getContext('2d')!;
-  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gradient.addColorStop(0, 'rgba(255,255,255,1)');
-  gradient.addColorStop(0.46, 'rgba(255,255,255,.49)');
-  gradient.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 64, 64);
-  const cloud = new T.CanvasTexture(stamp);
-  const halo = new T.InstancedMesh(
-    new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({
-      color: 0xff5315,
-      map: cloud,
-      blending: T.AdditiveBlending,
+  // A soft rim follows the surface normal as the camera turns. Each instance is a volume.
+  function vapor(color: number, opacity: number, glow = false) {
+    return new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      opacity: 0.44,
-    }),
-    seams.length + 1,
-  );
-  scene.add(halo);
+      blending: glow ? T.AdditiveBlending : T.NormalBlending,
+      uniforms: { tint: { value: new T.Color(color) }, density: { value: opacity } },
+      vertexShader: `
+        varying float coverage;
+        varying float shade;
+        void main() {
+          mat3 basis = mat3(instanceMatrix);
+          vec3 n = normalize(normalMatrix * (basis * (normal / max(vec3(0.00001),
+            vec3(dot(basis[0], basis[0]), dot(basis[1], basis[1]), dot(basis[2], basis[2]))))));
+          coverage = max(0., n.z);
+          shade = 0.85 + 0.15 * n.y;
+          gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
+        }`,
+      fragmentShader: `
+        uniform vec3 tint;
+        uniform float density;
+        varying float coverage;
+        varying float shade;
+        void main() {
+          gl_FragColor = vec4(tint * shade, density * pow(coverage, 2.8));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+  }
+  const puff = new T.IcosahedronGeometry(0.5, 2);
+  const halo = new T.InstancedMesh(puff, vapor(0xff5315, 0.42, true), seams.length + 1);
   const wisps = new T.InstancedMesh(
-    new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({
-      color: sulfur ? 0xfffcf2 : 0xffe8d7,
-      map: cloud,
-      transparent: true,
-      depthWrite: false,
-      opacity: unzen ? 0.39 : sulfur ? 0.46 : 0.31,
-    }),
+    puff,
+    vapor(sulfur ? 0xfffcf2 : 0xffe8d7, unzen ? 0.39 : sulfur ? 0.46 : 0.31),
     plumes.length * 9,
   );
+  wisps.name = 'volcanic-steam';
+  const fire = new T.PointLight(0xff7728, 2.4, 4.8, 1.7);
+  fire.position.set(altar.x, 1, altar.z);
+  scene.add(halo, fire);
   const dots = plan.background.flatMap((id, i) =>
     id === 230 ? [{ x: i % plan.width, z: Math.floor(i / plan.width) }] : [],
   );
@@ -64,29 +71,20 @@ export function volcanicAir(
   wisps.frustumCulled = embers.frustumCulled = false;
   scene.add(wisps, embers);
   const pen = new T.Object3D();
-  let lastYaw: number | undefined;
-  return (t: number, yaw: number) => {
-    pen.rotation.order = 'YXZ';
-    pen.rotation.set(-0.81, yaw, 0);
-    if (yaw !== lastYaw) {
-      lastYaw = yaw;
-      for (const [i, p] of seams.entries()) {
-        pen.position.set(p.x, p.y, p.z);
-        pen.scale.set(1.83, 1.8, 1);
-        pen.updateMatrix();
-        halo.setMatrixAt(i, pen.matrix);
-      }
-      pen.position.set(altar.x, 0.39, altar.z);
-      pen.scale.set(2.6, 2.6, 1);
-      pen.updateMatrix();
-      halo.setMatrixAt(seams.length, pen.matrix);
-      halo.instanceMatrix.needsUpdate = true;
-    }
+  for (const [i, p] of [...seams, { x: altar.x, y: 0.39, z: altar.z }].entries()) {
+    pen.position.set(p.x, p.y, p.z);
+    pen.scale.setScalar(i === seams.length ? 2.6 : 1.83);
+    pen.updateMatrix();
+    halo.setMatrixAt(i, pen.matrix);
+  }
+  return (t: number) => {
+    fire.intensity = 2.4 + 0.23 * Math.sin(t * 3.2);
     for (const [i, p] of plumes.entries()) {
       for (let j = 0; j < 9; j++) {
         const u = (t * 0.48 + j / 9 + i * 0.26) % 1;
         const size = (0.26 + u * (unzen ? 1.37 : sulfur ? 1.05 : 0.63)) * Math.sin(u * Math.PI);
-        pen.scale.set(size, size * 1.26, 1);
+        pen.scale.set(size, size * 1.26, size * 0.87);
+        pen.rotation.z = 0.28 * Math.sin(u * 9 + i);
         pen.position.set(
           p.x + Math.sin(u * 9 + t * 2 + i) * u * 0.24 + (unzen ? -0.72 * u * u : sulfur ? 0.52 * u * u : 0),
           (p === altar ? 0.2 : 0.61) + (sulfur ? 2.04 : 1.58) * u,
@@ -97,6 +95,7 @@ export function volcanicAir(
       }
     }
     wisps.instanceMatrix.needsUpdate = true;
+    pen.rotation.z = 0;
     for (const [i, p] of sparks.entries()) {
       const u = (t * p.speed + p.offset) % 1;
       const a = (i + u) * 5.6;

@@ -27,10 +27,10 @@ function volcano(scene: T.Scene, plan: DungeonPlan) {
   return {
     floor: floor.material,
     stone: rock.paint,
-    animate(t: number, angle: number) {
+    animate(t: number, _angle: number) {
       rock.glow.color.setScalar(0.93 + 0.07 * Math.cos(t * 2.7));
       altar.animate(t);
-      air(t, angle);
+      air(t);
     },
   };
 }
@@ -105,12 +105,8 @@ export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: Dun
   const terrain = build(scene, plan);
   scene.add(edgeDetail(build, plan));
   exitSteps(scene, plan);
-  const guardian = makeGuardian();
-  guardian.position.set(plan.boss.x, 0, plan.boss.z);
-  const seal = guardian.getObjectByName('seal')!;
-  seal.scale.setScalar(0.63);
-  guardian.visible = false;
-  scene.add(guardian);
+  let guardian: ReturnType<typeof makeGuardian> | undefined;
+  let seal: T.Object3D | undefined;
   const lamp = new T.PointLight(0xffbd70, 5, 6.8, 1.6);
   scene.add(lamp);
   return {
@@ -119,11 +115,22 @@ export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: Dun
     cool,
     ...mountChests(scene, plan.chests, refreshShadows),
     setBoss(visible: boolean) {
+      if (!guardian) {
+        if (!visible) return;
+        guardian = makeGuardian();
+        guardian.position.set(plan.boss.x, 0, plan.boss.z);
+        seal = guardian.getObjectByName('seal')!;
+        seal.scale.setScalar(0.63);
+        scene.add(guardian);
+      } else if (guardian.visible === visible) return;
       guardian.visible = visible;
+      refreshShadows();
     },
     animate(t: number, angle: number, x: number, z: number) {
-      guardian.rotation.y = angle;
-      seal.position.y = 0.44 + 0.033 * Math.sin(t * 2.5);
+      if (guardian?.visible && seal) {
+        guardian.rotation.y = angle;
+        seal.position.y = 0.44 + 0.033 * Math.sin(t * 2.5);
+      }
       lamp.position.set(x + Math.sin(angle) * 0.6, 2.43, z + Math.cos(angle) * 0.6);
       terrain.animate(t, angle);
     },

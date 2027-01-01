@@ -8,6 +8,8 @@ interface Lighting {
 
 const atNight = new WeakSet<Lighting>();
 
+export const festivalActive = (camera: Lighting) => atNight.has(camera);
+
 export async function withFestivalNight(camera: Lighting, show: () => Promise<void>) {
   atNight.add(camera);
   try {
@@ -24,6 +26,5 @@ export function fieldLight(camera: Lighting, reducedMotion = false): string {
   if (fade.isRunning) light = fade.direction ? 1 - fade.progress : fade.progress;
   else if (fade.isComplete && fade.direction) light = 0;
   if (!reducedMotion && flash.isRunning) light *= 1 + 0.15 * (1 - flash.progress);
-  if (atNight.has(camera)) return `brightness(${light * 0.5}) saturate(0.8) hue-rotate(22deg)`;
   return light === 1 ? '' : `brightness(${light})`;
 }

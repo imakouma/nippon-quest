@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldLight, withFestivalNight } from '../../src/scenes/overworld/fieldLight';
+import { festivalActive, fieldLight, withFestivalNight } from '../../src/scenes/overworld/fieldLight';
 
 describe('立体フィールドの明るさ', () => {
   const camera = () => ({
@@ -11,10 +11,12 @@ describe('立体フィールドの明るさ', () => {
     const cam = camera();
     await expect(
       withFestivalNight(cam, async () => {
-        expect(fieldLight(cam)).toContain('brightness(0.5)');
+        expect(festivalActive(cam)).toBe(true);
+        expect(fieldLight(cam)).toBe('');
         throw new Error('cancel');
       }),
     ).rejects.toThrow('cancel');
+    expect(festivalActive(cam)).toBe(false);
     expect(fieldLight(cam)).toBe('');
   });
 
