@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
+import type { FieldPartnerPose } from '../../src/scenes/overworld/fieldPartner';
 import { seedFirstSaveSlot } from './newGame';
 
 test('フィールドで出撃中のマナビモノ1体が主人公の通ったマスをたどる', async ({ page }, info) => {
@@ -27,16 +28,19 @@ test('フィールドで出撃中のマナビモノ1体が主人公の通った�
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-player-tile', '41,87', { timeout: 30_000 });
 
+  const view = page.locator('#aomori-field-3d');
   const snapshots = () =>
     page.evaluate(() => {
       const scene = window.__nq.scene.getScene('Overworld');
       return scene.children.list.flatMap((child) => {
-        if (!('texture' in child) || !('x' in child) || !('visible' in child) || !child.visible) return [];
-        const key = (child.texture as { key: string }).key;
-        return key === 'mon.aomori-nebutan' || key === 'mon.aomori-kokeppi' ? [{ key, x: child.x }] : [];
+        if (!child.active || !('visible' in child) || !child.visible || !child.data?.has('fieldPartner'))
+          return [];
+        const { id, x } = child.getData('fieldPartner') as FieldPartnerPose;
+        return [{ id, x }];
       });
     });
-  await expect.poll(snapshots).toEqual([{ key: 'mon.aomori-nebutan', x: 41 * 16 + 8 }]);
+  await expect(view).toHaveAttribute('data-field-partner', 'aomori-nebutan');
+  await expect.poll(snapshots).toEqual([{ id: 'aomori-nebutan', x: 41 }]);
   await page.evaluate(() => {
     const field = window.__nq.scene.getScene('Overworld') as unknown as {
       playerLocomotion: { tile(): [number, number] };
@@ -50,6 +54,7 @@ test('フィールドで出撃中のマナビモノ1体が主人公の通った�
     requestAnimationFrame(release);
   });
   await expect(canvas).toHaveAttribute('data-player-tile', '43,87');
-  await expect.poll(snapshots).toEqual([{ key: 'mon.aomori-nebutan', x: 42 * 16 + 8 }]);
+  await expect(view).toHaveAttribute('data-field-partner', 'aomori-nebutan');
+  await expect.poll(snapshots).toEqual([{ id: 'aomori-nebutan', x: 42 }]);
   await page.screenshot({ path: info.outputPath('field-partner.png') });
 });
