@@ -25,7 +25,8 @@ interface Trail {
   partner: Tile;
 }
 
-const distance = (a: Tile, b: Tile) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+// Both a cardinal step and one legal diagonal advance one tile in the trail.
+const distance = (a: Tile, b: Tile) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
 
 // A guest can join at a wall or facing the camera. Prefer an open side over hiding behind Haru.
 function guestStart(hero: Tile, facing: Dir, passable: (x: number, y: number) => boolean): Tile {

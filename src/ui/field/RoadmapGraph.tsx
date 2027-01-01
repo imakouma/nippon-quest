@@ -1,3 +1,4 @@
+import { MenuIcon } from '../MenuIcon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoadmapNode } from '../../shared/menuModel';
 import { t } from '../i18n';
@@ -15,11 +16,11 @@ let hasDismissedRoadmapGestureHint = false;
 
 type Point = { x: number; y: number };
 
-function marker(node: RoadmapNode): string {
+function marker(node: RoadmapNode) {
   if (node.visibility !== 'revealed') return '？';
-  if (node.state === 'cleared') return '★';
-  if (node.state === 'review') return '↻';
-  if (node.state === 'current') return '●';
+  if (node.state === 'cleared') return <MenuIcon name="star" size={23} />;
+  if (node.state === 'review') return <MenuIcon name="mistakes" size={22} />;
+  if (node.state === 'current') return <MenuIcon name="warp" size={26} />;
   if (node.state === 'locked') return '－';
   return '○';
 }
@@ -421,7 +422,9 @@ export function RoadmapGraph({
                   fogged ? displayText(label) : `${displayText(node.name)} ${Math.round(node.mastery * 100)}%`
                 }
               >
-                <span class="nq-roadmap-step">{marker(node)}</span>
+                <span class="nq-roadmap-step" aria-hidden="true">
+                  {marker(node)}
+                </span>
                 <RubyLabel text={label} class="nq-roadmap-node-name" />
               </button>
             );
@@ -539,7 +542,7 @@ export function RoadmapGraph({
             >
               <RubyLabel text={t('field.roadmapQuestStart')} class="nq-roadmap-practice-label" />
               <span class="nq-roadmap-practice-arrow" aria-hidden="true">
-                ▶
+                <MenuIcon name="chevron" size={22} />
               </span>
             </button>
           )}

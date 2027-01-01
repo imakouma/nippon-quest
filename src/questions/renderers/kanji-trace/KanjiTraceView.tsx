@@ -1,3 +1,4 @@
+import { MenuIcon } from '../../../ui/MenuIcon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { t } from '../../../ui/i18n';
@@ -146,7 +147,7 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
               aria-label={t('question.speak')}
               onClick={() => ctx.speak(payload.reading)}
             >
-              🔊
+              <MenuIcon name="sound" size={24} />
             </button>
           </QuestionHeaderPortal>
         )}

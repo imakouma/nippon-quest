@@ -39,14 +39,17 @@ test('状態チップを表示し、戦いの記録は表示しない', async ({
 
   const enemyEffects = page.locator('.nq-foe [data-status-effect]');
   await expect(enemyEffects).toHaveCount(3);
-  await expect(enemyEffects.filter({ hasText: 'こうげき▲3T' })).toBeVisible();
-  await expect(enemyEffects.filter({ hasText: 'ぼうぎょ▼2T' })).toBeVisible();
-  await expect(enemyEffects.filter({ hasText: 'うごけない×1T' })).toBeVisible();
+  for (const direction of ['up', 'down', 'neutral']) {
+    await expect(enemyEffects.locator(`svg[data-direction="${direction}"]`)).toBeVisible();
+  }
+  await expect(enemyEffects.filter({ hasText: 'こうげき3T' })).toBeVisible();
+  await expect(enemyEffects.filter({ hasText: 'ぼうぎょ2T' })).toBeVisible();
+  await expect(enemyEffects.filter({ hasText: 'うごけない1T' })).toBeVisible();
   await expect(page.locator('.nq-foe [data-status-effect="defense"]')).toHaveAttribute(
     'aria-label',
     'ぼうぎょ さがっている のこり 2ターン',
   );
-  await expect(page.locator('.nq-ally-hero [data-status-effect="defense"]')).toContainText('ぼうぎょ▲2T');
+  await expect(page.locator('.nq-ally-hero [data-status-effect="defense"]')).toContainText('ぼうぎょ2T');
 
   for (const viewport of [
     { width: 960, height: 540 },
@@ -70,9 +73,9 @@ test('状態チップを表示し、戦いの記録は表示しない', async ({
     await animator.play({ ...event, t: 'skipTurn', remain: 0 });
     return { afterSkip, afterStatus };
   });
-  expect(remaining).toEqual({ afterSkip: null, afterStatus: 'うごけない×1T' });
+  expect(remaining).toEqual({ afterSkip: null, afterStatus: 'うごけない1T' });
   await expect(stopped).toHaveCount(0);
-  await expect(enemyEffects.filter({ hasText: 'こうげき▲3T' })).toBeVisible();
-  await expect(enemyEffects.filter({ hasText: 'ぼうぎょ▼2T' })).toBeVisible();
+  await expect(enemyEffects.filter({ hasText: 'こうげき3T' })).toBeVisible();
+  await expect(enemyEffects.filter({ hasText: 'ぼうぎょ2T' })).toBeVisible();
   expect(errors).toEqual([]);
 });

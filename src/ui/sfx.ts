@@ -1,5 +1,5 @@
 /**
- * 効果音（既存のチップチューン合成SEと、先読みする探索・戦闘の単発音源）。
+ * 効果音（木やガラスの響きを重ねた操作音と、先読みする探索・戦闘の単発音源）。
  * 音源は assets/audio/se/<name>.mp3。再生ごとにfetchせず、読込待ちの遅延再生も行わない。
  * 再生できない環境（AudioContext 非対応・自動再生制限）では黙って何もしない。
  */
@@ -34,70 +34,75 @@ export type SfxName =
   | 'chest'
   | 'slash';
 
-interface Note {
-  f: number; // Hz（0 = ノイズ）
-  d: number; // 秒
-  at?: number; // 開始オフセット（秒）
-  to?: number; // 終わりの周波数（スライド）
-  type?: OscillatorType;
-  g?: number; // 音量 0〜1
+// 周波数 (Hz)、余韻を含む長さ (秒)、相対音量。周波数 0 は空気音。
+function layer(hz: number, duration: number, level: number, { at = 0, to = hz, attack = 0.005 } = {}) {
+  return { hz, duration, level, at, to, attack };
 }
 
-const N = (f: number, d: number, at = 0, extra: Partial<Note> = {}): Note => ({ f, d, at, ...extra });
-
-const SOUNDS: Partial<Record<SfxName, Note[]>> = {
-  blip: [N(880, 0.03, 0, { g: 0.25 })],
-  move: [N(660, 0.04, 0, { g: 0.4 })],
-  select: [N(784, 0.05), N(1175, 0.08, 0.05)],
-  back: [N(523, 0.05), N(392, 0.08, 0.05)],
-  // 戦闘音源が未読込・欠損のときは既存の合成音で即時再生する。
-  hit: [N(0, 0.12, 0, { g: 0.7 }), N(220, 0.1, 0, { to: 80, g: 0.5 })],
-  crit: [N(0, 0.2, 0, { g: 0.9 }), N(440, 0.18, 0, { to: 60, g: 0.6 }), N(1568, 0.1, 0.12, { g: 0.4 })],
-  hurt: [N(0, 0.15, 0, { g: 0.6 }), N(160, 0.15, 0, { to: 60, type: 'sawtooth', g: 0.4 })],
-  heal: [N(523, 0.07), N(659, 0.07, 0.07), N(784, 0.07, 0.14), N(1047, 0.14, 0.21)],
-  buff: [N(392, 0.08, 0, { to: 784 }), N(784, 0.1, 0.1, { to: 1175 })],
-  miss: [N(330, 0.12, 0, { to: 220, type: 'triangle' })],
-  ko: [N(0, 0.4, 0, { g: 0.5 }), N(600, 0.4, 0, { to: 40, g: 0.5 })],
-  run: [N(200, 0.06, 0, { to: 600 }), N(250, 0.06, 0.08, { to: 700 }), N(300, 0.08, 0.16, { to: 900 })],
+const SOUNDS: Partial<Record<SfxName, ReturnType<typeof layer>[]>> = {
+  // 文字とカーソルは短い木の音。決定と戻るは高さと余韻で区別する。
+  blip: [layer(385, 0.051, 0.13, { to: 310 }), layer(973, 0.031, 0.035)],
+  move: [layer(552, 0.078, 0.27, { to: 485 }), layer(1284, 0.042, 0.07)],
+  select: [layer(782, 0.22, 0.46), layer(1594, 0.085, 0.1), layer(1173, 0.18, 0.22, { at: 0.031 })],
+  back: [layer(470, 0.16, 0.36, { to: 370 }), layer(938, 0.08, 0.085)],
+  // 戦闘音源が未読込・欠損のときだけ使う。
+  hit: [layer(0, 0.1, 0.8), layer(214, 0.13, 0.67, { to: 80 })],
+  crit: [layer(0, 0.17, 0.88), layer(379, 0.21, 0.76, { to: 68 }), layer(1420, 0.2, 0.22, { at: 0.045 })],
+  hurt: [layer(0, 0.15, 0.6), layer(176, 0.2, 0.56, { to: 63 })],
+  slash: [layer(0, 0.14, 0.72, { attack: 0.03 }), layer(1060, 0.1, 0.17, { to: 252 })],
+  heal: [
+    layer(526, 0.42, 0.3),
+    layer(794, 0.36, 0.27, { at: 0.04 }),
+    layer(1052, 0.48, 0.21, { at: 0.065 }),
+    layer(2198, 0.15, 0.06, { at: 0.07 }),
+  ],
+  // 成功の合図は明るい残響、失敗時は柔らかな低音。
+  buff: [layer(435, 0.32, 0.38, { to: 666 }), layer(865, 0.33, 0.13, { to: 1310, at: 0.028 })],
+  miss: [layer(294, 0.16, 0.34, { to: 218 }), layer(581, 0.092, 0.09, { to: 430 })],
+  ko: [layer(0, 0.35, 0.5), layer(232, 0.44, 0.63, { to: 47 })],
+  run: [layer(0, 0.16, 0.52), layer(0, 0.18, 0.37, { at: 0.105 }), layer(370, 0.22, 0.12, { to: 180 })],
   victory: [
-    N(523, 0.1),
-    N(523, 0.1, 0.12),
-    N(523, 0.1, 0.24),
-    N(659, 0.3, 0.36),
-    N(587, 0.12, 0.7),
-    N(659, 0.12, 0.84),
-    N(784, 0.45, 0.98),
+    layer(392, 0.72, 0.42),
+    layer(589, 0.65, 0.3, { at: 0.025 }),
+    layer(987, 0.57, 0.21, { at: 0.075 }),
+    layer(1583, 0.39, 0.105, { at: 0.115 }),
   ],
   defeat: [
-    N(392, 0.25, 0, { type: 'triangle' }),
-    N(330, 0.25, 0.28, { type: 'triangle' }),
-    N(262, 0.6, 0.56, { type: 'triangle' }),
+    layer(264, 0.65, 0.32, { to: 193, attack: 0.04 }),
+    layer(393, 0.52, 0.19, { to: 287, attack: 0.04 }),
   ],
-  combo: [N(784, 0.06), N(988, 0.06, 0.06), N(1175, 0.06, 0.12), N(1568, 0.16, 0.18)],
+  combo: [layer(880, 0.28, 0.41), layer(1318, 0.24, 0.26, { at: 0.043 }), layer(1812, 0.13, 0.08)],
   encounter: [
-    N(220, 0.06),
-    N(440, 0.06, 0.07),
-    N(220, 0.06, 0.14),
-    N(440, 0.06, 0.21),
-    N(880, 0.25, 0.28, { to: 110 }),
+    layer(0, 0.35, 0.67, { attack: 0.09 }),
+    layer(93, 0.45, 0.73, { to: 234 }),
+    layer(431, 0.3, 0.21, { at: 0.075, to: 160 }),
   ],
-  scan: [N(1200, 0.05), N(1500, 0.05, 0.08), N(1800, 0.05, 0.16), N(2400, 0.1, 0.24)],
-  recruit: [N(659, 0.1), N(784, 0.1, 0.1), N(988, 0.1, 0.2), N(1319, 0.3, 0.3)],
-  // 名所を見つけた（はっけん！のジングル）
-  discover: [N(784, 0.08), N(988, 0.08, 0.09), N(1319, 0.08, 0.18), N(1568, 0.25, 0.27)],
-  // スタンプを押す「ポン」
-  stamp: [N(0, 0.05, 0, { g: 0.8 }), N(523, 0.05, 0.05), N(1047, 0.14, 0.1)],
-  // ワープホール
-  warp: [N(200, 0.6, 0, { to: 1600, type: 'triangle' }), N(400, 0.5, 0.12, { to: 2400, g: 0.3 })],
-  // 壁にぶつかった
-  bump: [N(110, 0.06, 0, { type: 'triangle', g: 0.6 })],
-  slash: [N(0, 0.08, 0, { g: 0.6 }), N(1800, 0.08, 0, { to: 300, type: 'sawtooth', g: 0.25 })],
+  scan: [layer(846, 0.24, 0.24, { to: 1280 }), layer(1316, 0.29, 0.14, { at: 0.106 })],
+  recruit: [
+    layer(492, 0.48, 0.42),
+    layer(742, 0.52, 0.28, { at: 0.035 }),
+    layer(995, 0.47, 0.21, { at: 0.08 }),
+  ],
+  discover: [
+    layer(658, 0.53, 0.39),
+    layer(987, 0.43, 0.25, { at: 0.048 }),
+    layer(2014, 0.27, 0.08, { at: 0.07 }),
+  ],
+  stamp: [layer(0, 0.072, 0.4), layer(241, 0.17, 0.58, { to: 126 }), layer(726, 0.13, 0.12, { at: 0.03 })],
+  warp: [
+    layer(0, 0.48, 0.48, { attack: 0.15 }),
+    layer(264, 0.55, 0.33, { to: 987, attack: 0.085 }),
+    layer(555, 0.56, 0.16, { at: 0.055, to: 1420, attack: 0.12 }),
+  ],
+  bump: [layer(166, 0.113, 0.46, { to: 95 }), layer(425, 0.05, 0.1)],
 };
 
 let ctx: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 let volume = 0.5;
 let muted = false;
+const lastPlayed = new Map<SfxName, number>();
+const repeatGap: Partial<Record<SfxName, number>> = { move: 0.055, blip: 0.125, bump: 0.15 };
 
 const FIELD_SOUNDS: Partial<Record<SfxName, number>> = {
   'step-grass': 0.3,
@@ -164,10 +169,14 @@ export function getGameAudioContext(): AudioContext | null {
     // ノイズ用バッファは決定論的な LCG で作る（乱数直呼び禁止のため）
     const buf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
     const data = buf.getChannelData(0);
+    // 高域を抑えた風の音を一度だけ生成し、ワープや衝撃の下地にする。
+    const smoothing = 1 - Math.exp((-2 * Math.PI * 1350) / ctx.sampleRate);
+    let filtered = 0;
     let seed = 1234567;
     for (let i = 0; i < data.length; i++) {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      data[i] = (seed / 0x7fffffff) * 2 - 1;
+      filtered += smoothing * ((seed / 0x7fffffff) * 2 - 1 - filtered);
+      data[i] = filtered;
     }
     noise = buf;
   } catch {
@@ -187,6 +196,11 @@ export function playSfx(name: SfxName): void {
   if (!a) return;
   resumeGameAudio();
   const t0 = a.currentTime + 0.01;
+  const gap = repeatGap[name];
+  if (gap) {
+    if (t0 - (lastPlayed.get(name) ?? -Infinity) < gap) return;
+    lastPlayed.set(name, t0);
+  }
   const sampleVolume = FILE_SOUNDS[name];
   if (sampleVolume !== undefined) {
     const buffer = samples.get(name);
@@ -207,27 +221,35 @@ export function playSfx(name: SfxName): void {
       return;
     }
   }
-  for (const n of SOUNDS[name] ?? []) {
-    const start = t0 + (n.at ?? 0);
+  for (const { hz, duration, at, level, to, attack } of SOUNDS[name] ?? []) {
+    const start = t0 + at;
+    const end = start + duration;
     const gain = a.createGain();
-    const peak = 0.12 * volume * (n.g ?? 0.5);
-    gain.gain.setValueAtTime(peak, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
+    // 発音時・停止時のクリックを防ぐ。音量が小さくても減衰の向きは変わらない。
+    const peak = 0.15 * volume * level;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(peak, start + attack);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.004, end - 0.004);
+    gain.gain.linearRampToValueAtTime(0, end);
     gain.connect(a.destination);
-    if (n.f === 0 && noise) {
+    let source: AudioScheduledSourceNode;
+    if (hz === 0) {
       const src = a.createBufferSource();
       src.buffer = noise;
-      src.connect(gain);
-      src.start(start);
-      src.stop(start + n.d);
+      source = src;
     } else {
       const osc = a.createOscillator();
-      osc.type = n.type ?? 'square';
-      osc.frequency.setValueAtTime(n.f, start);
-      if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, start + n.d);
-      osc.connect(gain);
-      osc.start(start);
-      osc.stop(start + n.d + 0.02);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(hz, start);
+      if (to !== hz) osc.frequency.exponentialRampToValueAtTime(to, end);
+      source = osc;
     }
+    source.connect(gain);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(start);
+    source.stop(end);
   }
 }

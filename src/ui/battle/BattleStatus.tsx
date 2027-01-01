@@ -25,12 +25,17 @@ export function SwapHp({ value, max, label }: { value: number; max: number; labe
   );
 }
 
+const statusPaths = {
+  up: 'M7 12V2.5M2.5 7 7 2.5 11.5 7',
+  down: 'M7 2v9.5M2.5 7 7 11.5 11.5 7',
+  neutral: 'M5 3v8M9 3v8',
+};
+
 function StatusEffects({ effects }: { effects: StatusEffectView[] }) {
   if (effects.length === 0) return null;
   return (
     <div class="nq-effects" aria-label={t('battle.statusEffects')}>
       {effects.map((effect) => {
-        const marker = effect.direction === 'up' ? '▲' : effect.direction === 'down' ? '▼' : '×';
         return (
           <span
             key={effect.kind}
@@ -43,7 +48,22 @@ function StatusEffects({ effects }: { effects: StatusEffectView[] }) {
             })}
           >
             <RubyLabel text={t(`battle.status.${effect.kind}`)} />
-            <span aria-hidden="true">{marker}</span>
+            <svg
+              data-direction={effect.direction}
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 14 14"
+            >
+              <path
+                d={statusPaths[effect.direction]}
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
             <span>{t('battle.statusTurns', { n: effect.turns })}</span>
           </span>
         );
