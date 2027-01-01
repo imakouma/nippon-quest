@@ -1,11 +1,3 @@
-.nq-orchard-field .orchard-plates {
-  --plate: calc(10 * var(--unit));
-}
-.nq-orchard-field .orchard-plates .row > strong {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
 .orchard-plates {
   /* Floating nameplates share the enemy's typography, meter and position marker.
    Keep the lead between the two outer labels as the camera rotates. */
@@ -169,4 +161,60 @@
     paint-order: stroke fill;
     text-shadow: 0 1px 2px #112638;
   }
+}
+
+/* 本編のHUDはカメラを回しても上辺に固定。控えの詳細は「いれかえ」で見る。 */
+.nq-orchard-field .orchard-plates:not(:empty) {
+  background: linear-gradient(180deg, #09162de8, #0a1832ad 55px, transparent 126px);
+}
+.nq-orchard-field .orchard-plates .bench,
+.nq-orchard-field .orchard-plates .status::after {
+  display: none;
+}
+.nq-orchard-field .orchard-plates .status:not(.reserve) {
+  top: 14px;
+  left: 18px;
+  width: 180px;
+  transform: none;
+  padding: 0 0 19px;
+  text-shadow: 0 1px 3px #06122580;
+  font-size: 18px;
+}
+.nq-orchard-field .orchard-plates .status.ally {
+  left: 220px;
+}
+.nq-orchard-field .orchard-plates .status.enemy {
+  left: auto;
+  right: 18px;
+}
+.nq-orchard-field .orchard-plates .row {
+  align-items: center;
+  gap: 6px;
+}
+.nq-orchard-field .orchard-plates .row > strong {
+  letter-spacing: 0;
+}
+.nq-orchard-field .orchard-plates .status .level {
+  padding: 0;
+  color: #d0e0ef;
+  background: none;
+  font-size: 14px;
+}
+.nq-orchard-field .orchard-plates .bar {
+  margin-top: 6px;
+  height: 7px;
+  background: #07132b;
+  overflow: visible;
+  box-shadow: 0 0 0 1px #ffffff21;
+}
+.nq-orchard-field .orchard-plates .bar div {
+  border-radius: inherit;
+  box-shadow: none;
+}
+.nq-orchard-field .orchard-plates .bar span {
+  inset: 11px 0 auto auto;
+  font: 700 15px/1 var(--nq-font);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #061225bf;
+  -webkit-text-stroke: 0;
 }
