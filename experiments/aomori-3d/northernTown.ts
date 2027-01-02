@@ -6,6 +6,7 @@ import { akitaShopfront } from './akitaShopfronts';
 import { yamagataShopfront } from './yamagataShopfronts';
 import { fukushimaShopfront } from './fukushimaShopfronts';
 import { moriokaShopfront } from './moriokaShopfronts';
+import type { AddTownBuilding } from './townRoadMask';
 import { townShopfront } from './townShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
@@ -150,12 +151,14 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
   return finishBuild(prepareNorthernBuildings(scene, id));
 }
 
-function* prepareNorthernBuildings(scene: Scenery, id: NorthTown) {
+function* prepareNorthernBuildings(scene: Scenery, id: NorthTown, add?: AddTownBuilding) {
   const bounds: T.Box3[] = [];
   const identity = new T.Matrix4();
   function place(model: Scenery) {
-    bounds.push(model.bounds());
-    scene.stamp(model, identity);
+    const box = model.bounds();
+    bounds.push(box);
+    if (add) add(model, box);
+    else scene.stamp(model, identity);
   }
   const map = townMaps[id];
   const { width, height } = map;
@@ -266,8 +269,13 @@ function* prepareNorthernBuildings(scene: Scenery, id: NorthTown) {
   }
   return bounds;
 }
-export function* prepareNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery, houses = world) {
-  const bounds = yield* prepareNorthernBuildings(houses, id);
+export function* prepareNorthernTown(
+  world: Scenery,
+  id: NorthTown,
+  fixtures: Scenery,
+  add?: AddTownBuilding,
+) {
+  const bounds = yield* prepareNorthernBuildings(world, id, add);
   yield* prepareNorthernTownScenery(world, id, fixtures, world, bounds);
   yield;
   return yield* northernGround(id);

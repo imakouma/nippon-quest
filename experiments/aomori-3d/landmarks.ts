@@ -107,7 +107,7 @@ export function* prepareLandmarks(world: Scenery, fixtures: Scenery, source = fi
     const placed = placeLandmark(object, source);
     if (!placed) continue;
     const { model, center, front, width, depth } = placed;
-    const batch = model.userData.cutaway === false ? fixtures : world;
+    const batch = model.userData.isFestivalFloat ? fixtures : world;
     // Only extend the underwater foundation after fitting the model to its lot.
     // Its top and the approach never move, even on a mixed land / sea footprint.
     if (model.userData.bridgeEnds) {
