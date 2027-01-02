@@ -1,3 +1,11 @@
+#ui-layer .nq-title-dawn {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--nq-extend-top, 0px));
+  width: 100%;
+  height: calc(100% + var(--nq-extend-top, 0px) + var(--nq-extend-bottom, 0px));
+  pointer-events: none;
+}
 .nq-title {
   position: absolute;
   inset: 0;
@@ -146,7 +154,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(-1 * var(--nq-extend-bottom, 0px));
   margin: 0;
   padding: 10px 12px 6px;
   background: linear-gradient(transparent, #141b35c9 40%, #141b35ed);
@@ -410,7 +418,7 @@
 .nq-title-google {
   position: absolute;
   right: 18px;
-  bottom: 44px;
+  bottom: calc(44px - var(--nq-extend-bottom, 0px));
   display: grid;
   place-items: center;
   padding: 0;

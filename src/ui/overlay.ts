@@ -4,12 +4,14 @@
  */
 export const STAGE_W = 960;
 export const STAGE_H = 540;
+export const TOUCH_SCREEN = '(pointer: coarse) and (hover: none)';
 
 export function attachOverlay(
   gameRoot: HTMLElement,
   layer: HTMLElement,
   fitCanvas?: (width: number, height: number) => void,
 ): () => void {
+  const touch = window.matchMedia(TOUCH_SCREEN);
   let canvas: HTMLCanvasElement | null = null;
   const sync = (): boolean => {
     // Phaser may resize the canvas a frame after the viewport rotates.
@@ -24,6 +26,11 @@ export function attachOverlay(
     if (!canvas) return false;
     const r = canvas.getBoundingClientRect();
     const scale = r.width / STAGE_W;
+    if (!scale) return false;
+    // 入力座標と問題枠は16:9のまま。PCの3D背景とHUDだけ上下に広げる。
+    const bounds = touch.matches ? r : gameRoot.getBoundingClientRect();
+    layer.style.setProperty('--nq-extend-top', `${Math.max(0, r.top - bounds.top) / scale}px`);
+    layer.style.setProperty('--nq-extend-bottom', `${Math.max(0, bounds.bottom - r.bottom) / scale}px`);
     layer.style.left = `${r.left}px`;
     layer.style.top = `${r.top}px`;
     layer.style.transform = `scale(${scale})`;
@@ -42,6 +49,7 @@ export function attachOverlay(
     sync();
   });
   ro.observe(gameRoot);
+  touch.addEventListener('change', sync);
   window.addEventListener('resize', sync);
   window.addEventListener('orientationchange', sync);
   // Phaser の canvas が非同期で追加される場合だけ DOM の変更を監視し、発見後すぐ停止する。
@@ -53,6 +61,7 @@ export function attachOverlay(
     observer.disconnect();
     positionObserver.disconnect();
     ro.disconnect();
+    touch.removeEventListener('change', sync);
     window.removeEventListener('resize', sync);
     window.removeEventListener('orientationchange', sync);
   };
