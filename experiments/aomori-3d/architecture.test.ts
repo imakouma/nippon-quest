@@ -37,7 +37,7 @@ test('非表示の名所と未登録の印は配置しない', () => {
   expect(placeLandmark({ ...landmarks[0]!, name: 'unknown' })).toBeUndefined();
 });
 
-test('青森の山車は台座ごと不透明な描画にまとめ、大きな建物は透過の対象に残す', () => {
+test('青森の山車は台座ごと建物と別のグループにまとめる', () => {
   const buildings = new Scenery();
   const floats = new Scenery();
   const buildingModels = vi.spyOn(buildings, 'model');
@@ -50,9 +50,9 @@ test('青森の山車は台座ごと不透明な描画にまとめ、大きな�
     'aomori-sansha-dashi',
     'aomori-tachineputa',
   ]);
-  const cutaway = buildingModels.mock.calls.map(([model]) => model.name);
-  expect(cutaway).toContain('aomori-tachineputa-hall');
-  expect(cutaway.filter((name) => names.includes(name))).toEqual([]);
+  const buildingNames = buildingModels.mock.calls.map(([model]) => model.name);
+  expect(buildingNames).toContain('aomori-tachineputa-hall');
+  expect(buildingNames.filter((name) => names.includes(name))).toEqual([]);
 });
 
 test('名所の立体範囲に入る背景パーツを除き、周囲の背景を残す', () => {
