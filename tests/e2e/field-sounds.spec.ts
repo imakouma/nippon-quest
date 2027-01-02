@@ -173,7 +173,8 @@ test('実音源をデコードし、歩行・停止・壁・消音・入口・�
       ...state,
       progress: {
         ...state.progress,
-        counters: { ...state.progress.counters, 'story.prologue': 1, 'dev:all': 1 },
+        // 初訪問の物語が町の描画を止めるため、入場音は再訪時の一歩で検査する。
+        counters: { ...state.progress.counters, 'story.prologue': 1, 'story.town.aomori': 1, 'dev:all': 1 },
       },
       battle: { ...state.battle, active: null },
     });
