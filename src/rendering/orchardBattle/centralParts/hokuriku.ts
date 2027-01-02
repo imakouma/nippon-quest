@@ -50,12 +50,15 @@ function stoat(winter: boolean) {
   for (const s of sides) {
     ell(color, 0.359 * s, 1.721, 0.004, 0.163, 0.21, 0.107, 0, 0, -s * 0.302);
     ell(winter ? p.sky : p.sand, 0.359 * s, 1.742, 0.083, 0.095, 0.126, 0.044, 0, 0, -s * 0.302);
+    m.part(13);
     ell(color, s * 0.401, 0.731, 0.147, 0.124, 0.26, 0.128, -0.297, 0, s * (winter ? 0.985 : 0.3));
+    m.part(0);
     if (winter)
       for (let j = 0; j < 2; j++) gem(s * (0.759 - j * 0.1), 0.773 + j * 0.633, 0.137, 0.088, p.ice);
   }
   ell(winter ? p.cloud : p.cream, 0, 1.181, 0.439, 0.214, 0.139, 0.121);
   ell(p.bark, 0, 1.245, 0.561, 0.066, 0.043, 0.038);
+  m.part(15);
   shape(
     m,
     color,
@@ -68,6 +71,7 @@ function stoat(winter: boolean) {
     true,
   );
   ell(p.night, 0.759, 1.082, -0.285, 0.103, 0.156, 0.101, -0.225);
+  m.part(0);
   return m;
 }
 function sushi(layered: boolean) {
@@ -108,14 +112,18 @@ function kutani(guard: boolean) {
     const a = (i * tau) / 13;
     blossom(m, 0.582 * sin(a), 0.452, 0.529 * cos(a), 0.093, colors[i % 5]!);
   }
+  m.part(13);
   for (const s of sides) ell(p.red, s * 0.629, 0.988, 0.021, 0.135, 0.173, 0.109, 0, 0, -s * 0.409);
+  m.part(0);
   if (guard) {
+    m.part(14);
     ell(p.blue, -0.711, 0.677, 0.451, 0.361, 0.419, 0.095);
     ell(p.paper, -0.711, 0.677, 0.526, 0.301, 0.35, 0.079);
     blossom(m, -0.711, 0.677, 0.61, 0.217, p.green);
     rod(p.brown, [0.783, 0.26, 0.256], [0.916, 1.432, 0.149], 0.044);
     rod(p.ink, [0.916, 1.432, 0.149], [0.952, 1.719, 0.075], 0.105, 0.004);
     ell(p.sand, 0.847, 0.744, 0.195, 0.111, 0.124, 0.112);
+    m.part(0);
   }
   return m;
 }

@@ -128,6 +128,8 @@ export function DialogueOverlay({ lines, choices, onComplete, appearance, heroNa
   }, [choices]);
 
   if (!line) return null;
+  // The field adds the boss's last words and rewards around the chapter script.
+  const shot = line.shot ?? lines.find((l) => l.shot?.startsWith('journey/'))?.shot;
   return (
     <div
       ref={dialogRef}
@@ -138,23 +140,25 @@ export function DialogueOverlay({ lines, choices, onComplete, appearance, heroNa
       tabindex={-1}
       onClick={advance}
     >
-      {line.shot && (
+      {shot && (
         <div class="nq-dlg-art">
           <StoryStage
             className="nq-dlg-stage"
             appearance={appearance}
-            shot={line.shot}
+            shot={shot}
             cue={
               line.speaker === t('field.prologueFairy')
                 ? 'fairy'
-                : line.speaker && line.speaker === heroName
-                  ? 'hero'
-                  : 'both'
+                : line.speaker === t('field.storyHaru')
+                  ? 'shiori'
+                  : line.speaker && line.speaker === heroName
+                    ? 'hero'
+                    : 'both'
             }
           />
         </div>
       )}
-      {!line.shot && line.speaker === t('field.prologueFairy') && (
+      {!shot && line.speaker === t('field.prologueFairy') && (
         <MichiruPortrait className="nq-dlg-speaking-portrait" />
       )}
       {asking && choices && (

@@ -1,3 +1,33 @@
+export interface MotionFrame {
+  time: number;
+  phase: number;
+  moving: number;
+  windup: number;
+  strike: number;
+  sweep?: number;
+  overhead?: number;
+  thrust?: number;
+  sip?: number;
+  offer?: number;
+  cast: number;
+  guard: number;
+  hurt: number;
+  dodge: number;
+  down: number;
+  victory: number;
+  level: number;
+  enter: number;
+  command: number;
+  still: boolean;
+}
+
+/** A rigid joint per vertex, or four packed, normalized weights for soft joints. */
+export interface Rig {
+  joints: Uint8Array;
+  weights?: Uint8Array;
+  pose(frame: MotionFrame): Float32Array;
+}
+
 /** All geometry uses a right-handed, Y-up space. The local front is +Z. */
 export type Vec = [number, number, number];
 const { cos, sin, PI } = Math;
@@ -102,7 +132,12 @@ export function model() {
   function part(id: number) {
     parts.push({ start: vertices.length / 9, id });
   }
-  return { vertices, indices, ell, rod, face, parts, part };
+  // Tag the complete leg from front to back. A long shell or curled tail
+  // shifts the model centre and makes vertex depth unreliable for this.
+  function walkingLeg(row: number, rows = 3) {
+    part(row === 0 ? 12 : row === rows - 1 ? 11 : 21);
+  }
+  return { vertices, indices, ell, rod, face, parts, part, walkingLeg, rig: undefined as Rig | undefined };
 }
 export type Model = ReturnType<typeof model>;
 

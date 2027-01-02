@@ -4,10 +4,10 @@ import { expect, it } from 'vitest';
 import catalog from '../../assets/catalog.json';
 import { isGameAssetPath } from '../../scripts/game-asset-policy';
 
-it('教材画像は元の問題・サンプル・表示補助が参照するものだけをカタログと配信に含める', () => {
+it('教材画像は元の問題・表示補助が参照するものだけをカタログと配信に含める', () => {
   const used = new Set(['questions/eigo/apple.png']);
   for (const file of readdirSync('content/questions', { recursive: true, encoding: 'utf8' })) {
-    if (!file.endsWith('.json')) continue;
+    if (!file.endsWith('.json') || file.startsWith('_samples/')) continue;
     JSON.parse(readFileSync(join('content/questions', file), 'utf8'), (_, value: unknown) => {
       if (
         typeof value === 'string' &&
@@ -64,4 +64,14 @@ it('本編の道具・名所・町人は旧画像のキーや顔絵を必要と�
       expect(readFileSync(path, 'utf8'), path).not.toMatch(/"(?:spriteKey|iconKey|imageKey|face)"\s*:/);
     }
   }
+});
+
+it('レビュー専用のサンプル素材は本編から分け、数づくりのりんごは残す', () => {
+  for (const name of ['peach', 'grape']) {
+    const path = 'assets/questions/eigo/' + name + '.png';
+    expect(isGameAssetPath(path)).toBe(false);
+    expect(isGameAssetPath(path, true)).toBe(true);
+    expect(existsSync(path)).toBe(true);
+  }
+  expect(isGameAssetPath('assets/questions/eigo/apple.png')).toBe(true);
 });

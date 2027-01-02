@@ -89,12 +89,16 @@ function crab(boiling: boolean) {
     for (let i = 0; i < 4; i++) {
       const x = 0.95 + 0.102 * i,
         z = 0.49 - 0.321 * i;
+      m.walkingLeg(i, 4);
       rod(p.brick, [0.42 * s, 0.89, z * 0.61], [x * s, 0.704 + 0.026 * i, z], 0.119, 0.083);
       rod(p.vermilion, [x * s, 0.704 + 0.026 * i, z], [(x + 0.146) * s, 0.205, z], 0.087, 0.028);
       ell(p.apricot, x * s, 0.694 + 0.026 * i, z, 0.103, 0.103, 0.108);
+      m.part(0);
     }
+    m.part(13);
     rod(p.red, [0.601 * s, 0.935, 0.064], [1.011 * s, 1.292, 0.101], 0.137, 0.111);
     talon(s, 1.008, 1.324, 0.124, boiling ? 1.62 : 1.19, p.red);
+    m.part(0);
     for (let j = 0; j < 3; j++)
       ell(
         boiling ? p.gold : p.apricot,

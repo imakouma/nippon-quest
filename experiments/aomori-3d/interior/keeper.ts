@@ -13,7 +13,7 @@ const sides = [-1, 1];
 
 // Hair, sleeves, apron or waistcoat, and accent follow the town sprite sheets
 // picked by townNpcSpriteId. The apple seller has silver hair under her kerchief.
-type Costume = Service | 'guide' | 'elder' | 'traveller' | 'baker' | 'student';
+export type Costume = Service | 'guide' | 'elder' | 'traveller' | 'baker' | 'student';
 const costumes: Record<Costume, [number, number, number, number]> = {
   guide: [0x34263c, ivory, 0xb9702c, 0xffdfb8],
   elder: [0xafa1b8, 0x778061, 0x4c473e, ivory],
@@ -68,7 +68,11 @@ function uniformCap(a: RoomArt, captain: boolean) {
   }
 }
 
-export function shopkeeper(a: RoomArt, role: Costume, town: TownId = 'aomori') {
+type Joint = (name: string, parent: string, x: number, y: number, z: number) => RoomArt;
+
+export function shopkeeper(surface: RoomArt | Joint, role: Costume, town: TownId = 'aomori') {
+  // Use exactly the same design for static bounds checks and the animated cast.
+  const part = typeof surface === 'function' ? surface : () => surface;
   const [baseHair, coat, baseApron, baseAccent] = costumes[role];
   const local = town !== 'aomori' && role === 'shop';
   const vendor = local && merchantCap(town);
@@ -77,23 +81,34 @@ export function shopkeeper(a: RoomArt, role: Costume, town: TownId = 'aomori') {
   const accent = local ? (vendor ? navy : town === 'yamagata' ? 0xe77490 : ivory) : baseAccent;
   const skin = role === 'smith' || role === 'arena' ? 0xe69961 : 0xffce98;
   const uniform = role === 'arena' || role === 'review-exchange';
+  const torso = part('torso', 'root', 0, 0.33, 0);
   for (const s of sides) {
-    a.box(0x503132, s * 0.122, 0.101, 0.042, 0.189, 0.202, 0.29);
-    a.box(ink, s * 0.122, 0.247, 0, 0.177, 0.196, 0.217);
-    a.oval(coat, s * 0.279, 0.629, 0, 0.231, 0.353, 0.287, 0, s * 0.27);
-    a.oval(accent, s * 0.316, 0.541, 0.108, 0.191, 0.101, 0.198);
-    a.oval(skin, s * 0.316, 0.495, 0.166, 0.183, 0.194, 0.176);
+    const side = s > 0 ? 'left' : 'right';
+    const hip = part(side + 'Hip', 'root', s * 0.122, 0.33, 0);
+    const knee = part(side + 'Knee', side + 'Hip', s * 0.122, 0.24, 0);
+    const ankle = part(side + 'Ankle', side + 'Knee', s * 0.122, 0.15, 0);
+    hip.box(ink, s * 0.122, 0.29, 0, 0.177, 0.11, 0.217);
+    knee.box(ink, s * 0.122, 0.196, 0, 0.177, 0.094, 0.217);
+    ankle.box(0x503132, s * 0.122, 0.101, 0.042, 0.189, 0.202, 0.29);
+    const shoulder = part(side + 'Shoulder', 'torso', s * 0.25, 0.744, 0);
+    const elbow = part(side + 'Elbow', side + 'Shoulder', s * 0.301, 0.567, 0.024);
+    const wrist = part(side + 'Wrist', side + 'Elbow', s * 0.316, 0.529, 0.124);
+    shoulder.oval(coat, s * 0.279, 0.629, 0, 0.231, 0.353, 0.287, 0, s * 0.27);
+    elbow.oval(accent, s * 0.316, 0.541, 0.108, 0.191, 0.101, 0.198);
+    wrist.oval(skin, s * 0.316, 0.495, 0.166, 0.183, 0.194, 0.176);
   }
-  a.cylinder(coat, 0, 0.535, 0, 0.298, 0.549, 0.224);
-  a.cylinder(apron, 0, 0.382, 0, 0.324, 0.245, 0.285);
-  a.cylinder(accent, 0, 0.31, 0, 0.322, 0.035);
-  a.box(apron, 0, 0.608, 0.216, 0.36, 0.292, 0.103);
+  torso.cylinder(coat, 0, 0.535, 0, 0.298, 0.549, 0.224);
+  torso.cylinder(apron, 0, 0.382, 0, 0.324, 0.245, 0.285);
+  torso.cylinder(accent, 0, 0.31, 0, 0.322, 0.035);
+  torso.box(apron, 0, 0.608, 0.216, 0.36, 0.292, 0.103);
   for (const s of sides) {
-    a.box(uniform ? gold : apron, s * 0.135, 0.732, 0.202, 0.07, 0.214, 0.099, 0, -s * 0.36);
-    a.oval(gold, s * 0.111, 0.672, 0.274, 0.048, 0.048, 0.026);
+    torso.box(uniform ? gold : apron, s * 0.135, 0.732, 0.202, 0.07, 0.214, 0.099, 0, -s * 0.36);
+    torso.oval(gold, s * 0.111, 0.672, 0.274, 0.048, 0.048, 0.026);
   }
-  a.oval(accent, 0, 0.797, 0.089, 0.539, 0.161, 0.445);
+  torso.oval(accent, 0, 0.797, 0.089, 0.539, 0.161, 0.445);
 
+  const a = part('head', 'torso', 0, 0.866, 0);
+  const eyes = part('eyes', 'head', 0, 1.155, 0);
   // The face tilts up toward the room camera. Keep the fringe clear of the eyes.
   a.oval(hair, 0, 1.19, -0.055, 0.846, 0.821, 0.768);
   a.oval(skin, 0, 1.128, 0.067, 0.771, 0.702, 0.631);
@@ -101,8 +116,8 @@ export function shopkeeper(a: RoomArt, role: Costume, town: TownId = 'aomori') {
     a.oval(skin, s * 0.36, 1.095, 0.081, 0.15, 0.186, 0.144);
     a.oval(hair, s * 0.336, 1.246, 0.155, 0.134, 0.353, 0.211, 0, s * 0.217);
     a.oval(hair, s * 0.18, 1.403, 0.208, 0.424, 0.201, 0.228, 0, -s * 0.54);
-    a.oval(ink, s * 0.153, 1.155, 0.353, 0.081, 0.138, 0.048);
-    a.oval(0xfffcf3, s * 0.153 - 0.013, 1.185, 0.374, 0.029, 0.033, 0.014);
+    eyes.oval(ink, s * 0.153, 1.155, 0.353, 0.081, 0.138, 0.048);
+    eyes.oval(0xfffcf3, s * 0.153 - 0.013, 1.185, 0.374, 0.029, 0.033, 0.014);
     a.oval(0xf48977, s * 0.237, 1.074, 0.31, 0.094, 0.052, 0.034, s * 0.62);
     a.oval(0x873f37, s * 0.025, 1.017, 0.367, 0.062, 0.022, 0.022, 0, s * 0.34);
     if (role === 'smith' || role === 'arena' || vendor) {

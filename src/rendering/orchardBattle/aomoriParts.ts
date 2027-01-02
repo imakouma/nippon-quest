@@ -99,9 +99,11 @@ export function face(
 
 export function boots(m: Model, c: string, gap = 0.34, scale = 1) {
   for (const s of sides) {
+    m.part(11);
     m.rod(c, [s * gap, 0.1 * scale, 0], [s * gap * 0.88, 0.41 * scale, 0], 0.127 * scale, 0.119 * scale);
     m.ell(c, s * gap, 0.105 * scale, 0.066 * scale, 0.181 * scale, 0.105 * scale, 0.23 * scale, 0, s * 0.12);
   }
+  m.part(0);
 }
 
 export function sprout(m: Model, x: number, y: number, z: number, s: number) {

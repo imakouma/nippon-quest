@@ -97,7 +97,8 @@ function shrimp(big: boolean) {
       0.032,
       0.011,
     );
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
+      m.walkingLeg(i);
       pipe(
         m,
         p.azure,
@@ -109,6 +110,8 @@ function shrimp(big: boolean) {
         0.041,
         0.019,
       );
+    }
+    m.part(0);
     const h = big ? 0.964 : 0.542;
     m.rod(p.vermilion, [0.484 * s, 0.661, 0.045], [0.763 * s, h, 0.318], 0.087, 0.122);
     for (const k of sides)

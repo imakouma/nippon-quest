@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 1573,
-  "totalBytes": 57481433,
+  "fileCount": 1571,
+  "totalBytes": 57471664,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -58,7 +58,7 @@
       ]
     },
     "questions": {
-      "fileCount": 1499,
+      "fileCount": 1497,
       "extensions": ["jpg", "md", "png", "svg"],
       "subdirectories": ["eigo", "kokugo", "legacy", "rika", "sansu", "shakai"]
     },
@@ -139,8 +139,6 @@
     "field-objects/yamaguchi/landmarks.json",
     "field-objects/yamanashi/landmarks.json",
     "questions/eigo/apple.png",
-    "questions/eigo/grape.png",
-    "questions/eigo/peach.png",
     "questions/kokugo/PROVENANCE.md",
     "questions/kokugo/visuals/g1-bird-singing.svg",
     "questions/kokugo/visuals/g1-book-reading.svg",

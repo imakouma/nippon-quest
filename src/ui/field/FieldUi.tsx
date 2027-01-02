@@ -239,27 +239,36 @@ export function LandmarkCutin({
 }: LandmarkCutinProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [picture, setPicture] = useState(image);
+  const [loaded, setLoaded] = useState(false);
+  const done = useOnce(onDone);
+  const announcement = [title, name, kindLabel].map(displayText).join(' ');
   useEffect(() => {
-    if (image || !motifId || !motifScene({ id: motifId })) return;
+    buttonRef.current?.focus({ preventScroll: true });
+    if (image) return;
+    if (!motifId || !motifScene({ id: motifId })) {
+      setLoaded(true);
+      return;
+    }
     let current = true;
     void import('../../rendering/motifArt/discovery')
       .then(({ motifModel }) => {
-        if (current) setPicture(portrait('site:' + motifId, () => motifModel(motifId), 224, -0.31, 0.41));
+        if (!current) return;
+        const src = portrait('site:' + motifId, () => motifModel(motifId), 224, -0.31, 0.41);
+        if (src) setPicture(src);
+        else setLoaded(true);
       })
       .catch(() => {
-        if (current) setPicture(undefined);
+        if (current) setLoaded(true);
       });
     return () => {
       current = false;
     };
   }, [image, motifId]);
-  const done = useOnce(onDone);
-  const announcement = [title, name, kindLabel].map(displayText).join(' ');
   useEffect(() => {
-    buttonRef.current?.focus({ preventScroll: true });
-    const id = setTimeout(done, 2200);
+    // Give the model its full viewing time. A stalled import must not block play.
+    const id = setTimeout(done, loaded ? 2200 : 8000);
     return () => clearTimeout(id);
-  }, []);
+  }, [loaded]);
   return (
     <button
       ref={buttonRef}
@@ -277,7 +286,14 @@ export function LandmarkCutin({
         <div class="nq-win nq-cutin-card">
           <div class="nq-cutin-pic">
             {picture ? (
-              <CollectionPicture src={picture} onError={() => setPicture(undefined)} />
+              <CollectionPicture
+                src={picture}
+                onLoad={() => setLoaded(true)}
+                onError={() => {
+                  setPicture(undefined);
+                  setLoaded(true);
+                }}
+              />
             ) : (
               <GameIcon name={icon ?? `motif-${kind}`} scale={9} />
             )}

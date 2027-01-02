@@ -65,7 +65,7 @@ function sha256(path: string): string {
 }
 
 function mediaFiles(): string[] {
-  const copiedAssets = walk('assets', isGameAssetPath).filter((path) =>
+  const copiedAssets = walk('assets', (path) => isGameAssetPath(path, true)).filter((path) =>
     MEDIA_EXTENSIONS.has(extname(path).toLowerCase()),
   );
   const bundledFonts = walk('src/ui/fonts').filter((path) =>

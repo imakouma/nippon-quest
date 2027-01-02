@@ -8,7 +8,7 @@ import { buildStorySet } from './storySet';
 import { disposeStoryObjects } from './storyShapes';
 import { storyActors } from './storyActors';
 
-export type StoryCue = 'hero' | 'fairy' | 'both' | 'alone';
+export type StoryCue = 'hero' | 'fairy' | 'shiori' | 'both' | 'alone';
 
 /** One renderer for the entire conversation. Offstage arrivals still use the live field behind the actors. */
 export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppearance) {
@@ -32,6 +32,7 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
   let shot: ReturnType<typeof storyShot> | undefined;
   let cue: StoryCue = 'both';
   let pan = 0;
+  let focus = 0;
   let last = -Infinity;
   const wide = canvas.classList.contains('nq-cutscene-stage');
   function resize() {
@@ -84,7 +85,8 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
     const time = reduced.matches ? 0 : now / 1000;
     const dt = Math.min(0.08, (now - last) / 1000);
     last = now;
-    const target = cue === 'fairy' ? 1 : cue === 'hero' ? -1 : 0;
+    const reading = cue === 'shiori';
+    const target = reading || cue === 'fairy' ? 1 : cue === 'hero' ? -1 : 0;
     pan = reduced.matches ? 0 : T.MathUtils.damp(pan, target, 6, dt);
     if (shot) {
       // Keep feet just above the dialogue on wide cutscenes, or centre the full
@@ -92,8 +94,9 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
       const frame = Math.max(wide ? 3.99 : 2.92, 5.39 / camera.aspect);
       const aim = wide ? 0.54 : 1.13;
       const drift = 0.072 * Math.sin(time * 0.46);
-      camera.position.set(pan * 0.28 + drift, aim + 1.12, frame * 2);
-      camera.lookAt(pan * 0.09, aim, 0);
+      focus = reduced.matches ? 0 : T.MathUtils.damp(focus, reading && shot.journey ? 1 : 0, 5, dt);
+      camera.position.set(pan * 0.28 + drift, aim + 1.12, frame * (2 - 0.09 * focus));
+      camera.lookAt(pan * 0.09 + 0.28 * focus, aim + focus * 0.05, 0);
     } else {
       camera.position.set(pan * 0.2, 1.35, 5.22 - Math.abs(pan) * 0.1);
       camera.lookAt(pan * 0.08, 1.1, 0);
@@ -112,8 +115,8 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
       fairy.root.rotation.set(0.33 + 0.024 * lift, -0.55 + pan * 0.13, 0.04 * Math.sin(time * 1.7));
       fairy.animate(time);
     }
-    set?.animate(time);
-    actors?.animate(time, reduced.matches);
+    set?.animate(time, reading);
+    actors?.animate(time, reduced.matches, reading);
     renderer.render(scene, camera);
     slow?.submitted(now);
   }
@@ -129,6 +132,8 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
       const nextShot = token ? storyShot(token, beat) : undefined;
       const changed =
         shot?.id !== nextShot?.id ||
+        shot?.journey?.kind !== nextShot?.journey?.kind ||
+        shot?.journey?.area !== nextShot?.journey?.area ||
         shot?.prop !== nextShot?.prop ||
         shot?.resident !== nextShot?.resident ||
         shot?.partner !== nextShot?.partner ||

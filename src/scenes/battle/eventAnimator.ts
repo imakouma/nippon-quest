@@ -1,3 +1,4 @@
+import { walkMs, type Strike } from '../../rendering/orchardBattle/battleBlocking';
 import { timing } from '../../rendering/orchardBattle/effectTiming';
 import { FAINTED_MONSTER_ALPHA } from './monsterAnimation';
 import { isMusubiDama } from '../../shared/musubiDama';
@@ -46,7 +47,7 @@ export interface BattleEventAnimationPort {
   };
   motion: {
     effects(): Motions;
-    heroAttack(): Promise<void>;
+    heroAttack(kind: Strike): Promise<void>;
     partnerAttack(sprite: Sprite): Promise<void>;
     enemyAttack(sprite: Sprite): Promise<void>;
     skill(
@@ -95,7 +96,7 @@ export class BattleEventAnimator {
     this.port.hud.patchEnemy({ effects: next });
   }
 
-  async play(event: BattleEvent, stageHandlesSkill = false): Promise<void> {
+  async play(event: BattleEvent, stageHandlesSkill = false, strike: Strike = 'slash'): Promise<void> {
     const p = this.port;
     const state = p.state();
     const enemy = p.sprites.enemy();
@@ -132,7 +133,7 @@ export class BattleEventAnimator {
           await p.clock.wait(350);
         } else if (event.command === 'attack') {
           if (event.side === 'enemy') await p.motion.enemyAttack(sprite);
-          else if (sprite === hero) await p.motion.heroAttack();
+          else if (sprite === hero) await p.motion.heroAttack(strike);
           else await p.motion.partnerAttack(sprite);
         }
         return;
@@ -267,7 +268,7 @@ export class BattleEventAnimator {
         await Promise.all(
           [hero, p.sprites.partner()]
             .filter((sprite): sprite is Sprite => !!sprite)
-            .map((sprite) => p.sprites.walk(sprite, sprite.x + 420, 450)),
+            .map((sprite) => p.sprites.walk(sprite, sprite.x + 420, walkMs.escape)),
         );
         return;
       case 'ko': {
@@ -299,7 +300,7 @@ export class BattleEventAnimator {
       }
       case 'bossTargetWarning':
         p.audio.play('buff');
-        await p.clock.wait(2 * PULSE_MS);
+        await p.clock.wait(timing.warning);
         return;
       case 'bossPhase': {
         p.audio.play('crit');

@@ -63,7 +63,9 @@ function lemon(solar: boolean) {
   const skin = rind(m, '#ffdf28', 0.684, 0.8, 0.9, '#dc9221');
   for (const s of sides) {
     m.ell('#ffda22', 0, 0.9 + s * 0.76, 0, 0.148, 0.14, 0.143);
+    m.part(13);
     m.ell('#ffce23', s * 0.638, 0.826, 0, 0.164, 0.115, 0.107, 0, 0, -s * 0.34);
+    m.part(0);
   }
   if (solar) {
     // A scalloped orange sunburst behind the fruit, visible edge-on between the leaves.
@@ -76,10 +78,14 @@ function lemon(solar: boolean) {
       m.rod(i % 2 ? gold : sun, p, q, 0.156, 0.011, 9);
       m.ell(gold, q[0], q[1], q[2], 0.038, 0.04, 0.04);
     }
+    m.part(7);
     sprout(m, -0.054, 1.62, -0.012, -1.14);
     blossom(m, -0.134, 1.662, 0.196, 0.184);
+    m.part(0);
   } else halo(m, 1.981, 0.296);
+  m.part(7);
   sprout(m, 0.044, 1.623, 0.018, 1.184);
+  m.part(0);
   face(m, skin, 0.94, 0.265, 0.912);
   return m;
 }
@@ -93,7 +99,9 @@ function yuzu(shining: boolean) {
     m.ell('#ffce25', 0.607 * sin(a), 0.791 + 0.503 * cos(a), -0.099, 0.206, 0.209, 0.238);
   }
   for (const s of sides) {
+    m.part(7);
     m.ell(leaf, s * 0.095, 1.438, 0.014, 0.182, 0.066, 0.136, 0, 0, -0.19 * s);
+    m.part(0);
     if (shining) {
       star(m, s * 1.038, 1.098, 0.041, 0.18);
       for (let i = 0; i < 3; i++) {
@@ -108,7 +116,9 @@ function yuzu(shining: boolean) {
       }
     }
   }
+  m.part(7);
   sprout(m, -0.054, 1.46, 0, -1.055);
+  m.part(0);
   halo(m, 1.912, shining ? 0.614 : 0.38);
   face(m, skin, 0.835, 0.275, 1.024, shining ? 'stern' : 'smile');
   return m;
@@ -157,12 +167,14 @@ function bonito(blazing: boolean) {
   }
   for (const s of sides) {
     const tail = blazing ? 0.728 : 0.525;
+    m.part(15);
     shape(m, navy, [
       [s * tail, 0.008, -0.14, 0.018],
       [s * tail * 0.583, 0.094, -0.075, 0.134, 0.119],
       [s * 0.183, 0.18, 0.008, 0.191, 0.157],
       [s * 0.131, 0.33, 0.018, 0.108],
     ]);
+    m.part(0);
     if (blazing) {
       flame(m, s * 0.64, 1.202, -0.16, 0.777, s);
       flame(m, s * 0.48, 1.422, -0.093, 0.924, s);
@@ -219,12 +231,16 @@ function muscat(gem: boolean) {
   for (const s of sides) {
     berry(s * 0.542, 1.334, 0.001, 0.237);
     if (gem || s < 0) {
+      m.part(7);
       sprout(m, 0, 1.611, 0.018, s * 1.137);
       m.ell(shade, s * 0.409, 1.789, 0, 0.257, 0.103, 0.098, 0, 0, -s * 0.31);
+      m.part(0);
     }
     if (gem) star(m, s * 0.822, 0.888, 0.153, 0.135);
   }
+  m.part(7);
   m.rod('#80532d', [0, 1.373, -0.003], [0.02, 1.795, 0.002], 0.068, 0.046);
+  m.part(0);
   const skin = body(m, c, [0, 1.232, 0.288], [0.465, 0.448, 0.425]);
   face(m, skin, 1.285, 0.189, 0.726);
   halo(m, 2.054, gem ? 0.517 : 0.321);
