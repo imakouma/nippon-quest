@@ -45,8 +45,6 @@ export function watchFieldControls(hud: HTMLElement) {
     if (!stage.width) return;
     const scale = stage.width / layer.offsetWidth;
     const occupied: Box[] = fixed.map((el) => el.getBoundingClientRect());
-    const enter = hud.ownerDocument.querySelector('body > .apple-enter');
-    if (enter) occupied.push(enter.getBoundingClientRect());
     for (const el of controls) el.style.translate = '';
     const boxes = controls.map((el) => ({ el, box: el.getBoundingClientRect() }));
     boxes.forEach(({ el, box }) => {
@@ -59,9 +57,8 @@ export function watchFieldControls(hud: HTMLElement) {
   };
   const size = new ResizeObserver(place);
   for (const el of [...fixed, ...controls]) size.observe(el);
-  // 町の「はいる」は画面の外側に付け外しされる。端末回転後の拡大率の確定も待つ。
+  // 端末回転後の拡大率の確定も待つ。
   const viewport = new MutationObserver(place);
-  viewport.observe(hud.ownerDocument.body, { childList: true });
   viewport.observe(layer, { attributes: true, attributeFilter: ['style'] });
   place();
   return () => {

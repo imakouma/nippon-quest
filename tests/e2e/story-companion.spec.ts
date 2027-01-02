@@ -84,16 +84,18 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   const arrival = page.locator('.nq-cutscene-arrival');
   await expect(arrival).toBeVisible({ timeout: 30_000 });
   await expect(arrival).toHaveCSS('user-select', 'none', { timeout: 30_000 });
-  await expect(arrival.locator('canvas[data-rendered="true"]')).toBeVisible({ timeout: 30_000 });
-  const town = page.locator('#iwate-town-3d[data-view][data-field-tile]');
-  await expect(town).toBeVisible({ timeout: 30_000 });
-  await expect(town).toHaveCSS('filter', /^blur\(/);
+  // 岩手の初到着は専用の3D舞台が町を覆い、終わるまで町の描画を休止する。
+  const stage = arrival.locator('canvas.nq-stage-covers-field[data-rendered="true"]');
+  await expect(stage).toBeVisible({ timeout: 30_000 });
+  await expect(stage).toHaveAttribute('data-shot', 'journey/town/iwate');
   await page.screenshot({ path: testInfo.outputPath('dialogue-no-selection.png'), fullPage: true });
   for (let step = 0; step < 10 && (await arrival.isVisible()); step += 1) {
     await page.locator('.nq-cutscene-advance').click();
     await page.waitForTimeout(120);
   }
   await expect(arrival).toHaveCount(0);
+  const town = page.locator('#iwate-town-3d[data-view][data-field-tile="25,35"]');
+  await expect(town).toBeVisible({ timeout: 30_000 });
   await expect(town).not.toHaveCSS('filter', /^blur\(/);
 
   // 南口から中央通りを北へ進み、道の西側にいる守り人に向き合う。

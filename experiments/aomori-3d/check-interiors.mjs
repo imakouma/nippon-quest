@@ -10,14 +10,18 @@ const profiles = [
 ];
 if (only && !profiles.some(([name]) => name === only)) throw new Error('Unknown profile: ' + only);
 
-// Keep the expected town directory independent of the 3D layout generator.
+// Keep the expected town directory and return positions independent of the 3D layout generator.
+const shops = {
+  shop: '13,19',
+  inn: '6,19',
+  smith: '37,19',
+  dex: '44,19',
+  arena: '13,30',
+  barber: '37,30',
+  'review-exchange': '6,30',
+};
 const houses = [
-  'inn',
-  'smith',
-  'dex',
-  'arena',
-  'barber',
-  'review-exchange',
+  ...Object.keys(shops),
   ...[6, 13, 20, 30, 37, 44].map((x) => 'house-' + x + '-7'),
   'house-44-29',
   ...[6, 13, 37, 44].map((x) => 'house-' + x + '-35'),
@@ -43,7 +47,8 @@ for (const [name, engine, profile] of profiles) {
     const canvas = room.locator('canvas[data-room]');
     const stick = room.locator('.nq-virtual-stick');
     const leave = room.locator('.apple-leave');
-    const enter = page.locator('.apple-enter');
+    const field = page.locator('#field');
+    const fieldStick = page.locator('#ui-layer .nq-virtual-stick');
     const directory = page.locator('.apple-directory');
     const press = (target, position) =>
       profile.hasTouch ? target.tap({ position }) : target.click({ position });
@@ -67,10 +72,19 @@ for (const [name, engine, profile] of profiles) {
     }
     async function outside(id) {
       await expect(room).toBeHidden();
-      await expect(enter).toHaveAttribute('data-door', id, { timeout: 30000 });
-      await expect(enter).toBeInViewport({ ratio: 0.98 });
+      const [, x, z] = id.split('-');
+      await expect(field).toHaveAttribute('data-player-tile', shops[id] ?? x + ',' + (Number(z) + 1));
+      await expect(page.locator('.apple-enter')).toHaveCount(0);
+      await expect(fieldStick).toBeInViewport({ ratio: 0.98 });
       expect(errors, name + ' ' + id).toEqual([]);
-      console.log(name, id, 'OK');
+    }
+    async function walkIn(id) {
+      await outside(id);
+      if (profile.hasTouch) {
+        const pad = await fieldStick.boundingBox();
+        await press(fieldStick, { x: pad.width / 2, y: pad.height * 0.2 });
+      } else await page.keyboard.press('ArrowUp');
+      await inside(id);
     }
 
     await page.goto(new URL('?town=apple&room=shop', url).href, { timeout: 60000 });
@@ -116,7 +130,7 @@ for (const [name, engine, profile] of profiles) {
     await outside('shop');
     await capture('shop-door');
 
-    for (const id of profile.hasTouch ? ['inn', 'smith', 'house-6-7'] : houses) {
+    for (const id of profile.hasTouch ? ['shop', 'inn', 'smith', 'barber', 'house-6-7'] : houses) {
       if (id === 'house-6-7' && profile.hasTouch) await page.setViewportSize(profile.viewport);
       await press(page.locator('.apple-map'));
       if (id === 'inn' || id === 'house-6-7') {
@@ -125,9 +139,7 @@ for (const [name, engine, profile] of profiles) {
       }
       await press(directory.locator('button[data-house="' + id + '"]'));
       await expect(directory).toBeHidden();
-      await expect(enter).toHaveAttribute('data-door', id);
-      await press(enter);
-      await inside(id);
+      await walkIn(id);
       if (id === 'inn') {
         // Crossing the threshold must use the same return point as the exit button.
         await step(1);
@@ -139,6 +151,7 @@ for (const [name, engine, profile] of profiles) {
         await press(leave);
       }
       await outside(id);
+      console.log(name, id, 'OK');
     }
     if (!profile.hasTouch) {
       // Entering through the field sign must lead back to these same doors.
@@ -149,8 +162,7 @@ for (const [name, engine, profile] of profiles) {
       await expect(page.locator('#field')).toHaveAttribute('data-player-tile', '25,35', { timeout: 30000 });
       await page.keyboard.press('KeyM');
       await press(directory.locator('button[data-house="shop"]'));
-      await press(enter);
-      await inside('shop');
+      await walkIn('shop');
       await page.keyboard.press('ArrowDown');
       await outside('shop');
       console.log('aomori ↔ apple town OK');

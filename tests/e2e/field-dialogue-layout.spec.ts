@@ -122,5 +122,6 @@ test('3行の会話でも舞台・話者・本文・選択肢がそれぞれ見�
   );
   await page.getByRole('menuitem', { name: 'いいえ' }).tap();
   await expect(page.locator('.nq-dlg')).toHaveCount(0);
-  await expect(page.locator('.apple-enter')).toBeVisible();
+  await expect(page.locator('.apple-enter')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'はなす', exact: true })).toBeVisible();
 });
