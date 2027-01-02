@@ -83,6 +83,7 @@ body {
 /* ui-layer は JS で canvas と同じ矩形に合わせる。pointer-events は子要素だけ有効にする */
 #ui-layer {
   pointer-events: none;
+  --nq-scene-inset: calc(-1 * var(--nq-extend-top, 0px)) 0 calc(-1 * var(--nq-extend-bottom, 0px));
   width: var(--nq-stage-w);
   height: var(--nq-stage-h);
   transform-origin: top left;
@@ -119,26 +120,9 @@ body {
   font-size: 48px;
   line-height: 48px;
 }
-@media (orientation: portrait) {
+@media (orientation: portrait) and (pointer: coarse) and (hover: none) {
   #nq-orientation-notice {
     display: grid;
-  }
-}
-/* PC の縦長パネルでは、中央の 16:9 のステージを避けて下の余白に案内を置く。 */
-@media (orientation: portrait) and (min-width: 640px) and (pointer: fine) {
-  #nq-orientation-notice {
-    top: calc(50% + 28.125vw);
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    background: transparent;
-    color: var(--nq-cloud);
-    pointer-events: none;
-  }
-  #nq-orientation-notice p,
-  .nq-orientation-icon {
-    font-size: 18px;
-    line-height: 1.5;
   }
 }
 #ui-layer button {

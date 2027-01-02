@@ -98,8 +98,11 @@ export class FieldInputController {
       return step;
     }
     const pointer = this.scene.input.activePointer;
+    const canvas = this.scene.game.canvas;
+    const inExtendedField =
+      pointer.downElement === canvas.parentElement && pointer.x >= 0 && pointer.x < this.scene.scale.width;
     if (
-      pointer.downElement !== this.scene.game.canvas ||
+      (pointer.downElement !== canvas && !inExtendedField) ||
       !pointer.leftButtonDown() ||
       pointer.getDuration() <= 150
     )

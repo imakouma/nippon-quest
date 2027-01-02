@@ -58,6 +58,15 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
 
   await page.setViewportSize({ width: 480, height: 720 });
   await expect(scene).toBeVisible();
+  await expect(page.locator('#nq-orientation-notice')).toBeHidden();
+  await expect
+    .poll(() => scene.locator('.nq-cutscene-stage').boundingBox())
+    .toEqual({
+      x: 0,
+      y: 0,
+      width: 480,
+      height: 720,
+    });
   await page.screenshot({ path: testInfo.outputPath('opening-narrow.png'), fullPage: true });
   await page.setViewportSize({ width: 960, height: 540 });
 

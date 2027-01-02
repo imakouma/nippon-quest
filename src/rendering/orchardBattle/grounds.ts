@@ -109,9 +109,20 @@ function grove(forest: boolean) {
   return m;
 }
 
+type TreeFootprint = { x: number; z: number; radius: number };
+
+// Reserve the widest low branches or roots, plus a small gap for the tilted trunks.
+function rockRoom(trees: TreeFootprint[], x: number, z: number) {
+  let room = Infinity;
+  for (const tree of trees) room = Math.min(room, Math.hypot(x - tree.x, z - tree.z) - tree.radius - 0.12);
+  return room;
+}
+
 function highlands() {
   const m = model(),
     rng = createRng('iwaki-trail');
+  const trees: TreeFootprint[] = [];
+  const rocks: { x: number; z: number; size: number; color: string; angle: number }[] = [];
   for (let i = 0; i < 200; i++) {
     const x = rng.next() * 36 - 18,
       z = rng.next() * 22 - 18;
@@ -119,22 +130,12 @@ function highlands() {
     if (r < 7.8) continue;
     const s = 0.18 + rng.next() ** 2 * Math.min(2.8, (r - 7.4) * 0.42);
     const y = slope(x, z);
-    m.ell(
-      rng.pick(['#8d8d84', '#797e80', '#a89c86', '#777780']),
-      x,
-      y - s * 0.18,
-      z,
-      s,
-      s * 1.23,
-      s * 0.87,
-      0.21,
-      i,
-      0.36,
-      6,
-    );
-    // Wind-shaped evergreens stand on broken shelves of rock.
+    // Keep the seeded order, but place rocks only after all pines are known.
+    const color = rng.pick(['#8d8d84', '#797e80', '#a89c86', '#777780']);
+    rocks.push({ x, z, size: s, color, angle: i });
     if (i % 8 === 0 && r > 10) {
       const h = 2.4 + rng.next() * 2.1;
+      trees.push({ x, z, radius: h * 0.32 });
       m.rod('#694a39', [x, y - 0.3, z], [x + 0.21, y + h, z], 0.18, 0.06, 7);
       for (let k = 0; k < 4; k++) {
         const start = y + h * (0.2 + k * 0.18);
@@ -149,12 +150,19 @@ function highlands() {
       }
     }
   }
-  scatter(m, false);
+  for (const { x, z, size, color, angle } of rocks) {
+    // The distant forest starts at radius 19, with crowns reaching ~2 units inward.
+    const room = Math.min(rockRoom(trees, x, z), 17 - Math.hypot(x, z));
+    const s = Math.min(size, room / 1.23);
+    if (s < 0.18) continue;
+    m.ell(color, x, slope(x, z) - s * 0.18, z, s, s * 1.23, s * 0.87, 0.21, angle, 0.36, 6);
+  }
+  scatter(m, false, trees);
   return m;
 }
 
 // Low details in the foreground help convey camera motion without obscuring feet.
-function scatter(m: Model, beach: boolean) {
+function scatter(m: Model, beach: boolean, trees: TreeFootprint[] = []) {
   const rng = createRng(beach ? 'seashells' : 'scree');
   for (let i = 0; i < 180; i++) {
     const x = rng.next() * 21 - 11,
@@ -165,7 +173,7 @@ function scatter(m: Model, beach: boolean) {
     const color = beach
       ? rng.pick(['#fdf3df', '#eaad87', '#b6815d'])
       : rng.pick(['#837562', '#c9b393', '#726860']);
-    m.ell(color, x, y, z, s * 1.42, s * 0.54, s, 0, i, 0.11, 6);
+    if (s * 1.42 <= rockRoom(trees, x, z)) m.ell(color, x, y, z, s * 1.42, s * 0.54, s, 0, i, 0.11, 6);
     if (!beach && i % 3 === 0) {
       for (let j = -3; j <= 3; j++) {
         const u = x + j * 0.056;
@@ -215,11 +223,18 @@ function waterside(lake: boolean) {
     [73, -0.15, -6],
     [73, -0.15, -76],
   );
+  const treeSize = 1.18;
+  const trees = (lake ? [-14, -10, 11, 14] : []).map((x) => ({
+    x,
+    z: edge(x) + 2,
+    radius: (0.77 + 0.055) * treeSize,
+  }));
   for (let i = 0; i < 115; i++) {
     const x = rng.next() * 34 - 17,
       z = edge(x) + rng.next() * 2.3;
     const s = lake ? 0.12 + rng.next() ** 3 * 0.72 : 0.045 + rng.next() ** 2 * 0.09;
-    props.ell(rng.pick(['#b3ab91', '#817c74', '#eee2c7']), x, -0.05, z, s, s * 0.73, s * 0.86, 0, i, 0.24, 7);
+    const color = rng.pick(['#b3ab91', '#817c74', '#eee2c7']);
+    if (s <= rockRoom(trees, x, z)) props.ell(color, x, -0.05, z, s, s * 0.73, s * 0.86, 0, i, 0.24, 7);
     if (lake && i % 3 === 0) {
       for (let j = -3; j <= 3; j++) {
         const u = x + j * 0.093,
@@ -234,7 +249,7 @@ function waterside(lake: boolean) {
     }
   }
   if (lake) {
-    for (const x of [-14, -10, 11, 14]) tree(props, rng, x, 0, edge(x) + 2, 1.18);
+    for (const { x, z } of trees) tree(props, rng, x, 0, z, treeSize);
   } else {
     scatter(props, true);
     // A striped light on a rocky headland gives the open strait a sense of scale.

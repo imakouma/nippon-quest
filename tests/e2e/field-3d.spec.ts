@@ -50,6 +50,9 @@ test('3Dの描画を待ち、旧タイルや歩行シートを読み込まずに
   await page.setViewportSize({ width: 960, height: 540 });
   await expect.poll(coverage).toBeLessThan(1);
   await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false);
+  await page.setViewportSize({ width: 682, height: 899 });
+  await expect(page.locator('#nq-orientation-notice')).toBeHidden();
+  await expect.poll(() => canvas.boundingBox()).toEqual({ x: 0, y: 0, width: 682, height: 899 });
   await walkOneTile(page, 'ArrowLeft', [70, 64]);
   await expect(canvas).toHaveAttribute('data-field-tile', '70,64');
   expect(retired).toEqual([]);

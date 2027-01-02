@@ -73,7 +73,8 @@ export function buildStorySet(shot: StoryShot) {
   add('block', grass, 0, -0.23, 2.59, 32, 0.46, 9);
   add('block', road, 0, -0.03, 1.85, town || ocean ? 32 : 5.7, 0.08, 7.4);
   if (town) {
-    for (let i = 0; i < 11; i++)
+    // 縦長の画面でも手前の石畳が途中で切れないよう、地面の端まで敷く。
+    for (let i = 0; i < 28; i++)
       for (let j = -9; j <= 9; j++) {
         const tint = [0xefc28b, 0xd9a970, 0xe8b476, 0xecc094][(i * 13 + j * j + i * j) % 4]!;
         add('block', tint, (j + (i % 2) * 0.5) * 0.54, 0.011, i * 0.31 - 1.65, 0.526, 0.032, 0.299);

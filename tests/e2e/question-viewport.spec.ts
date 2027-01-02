@@ -216,47 +216,50 @@ for (const [type, id, selector] of [
   });
 }
 
-test('ゲームは問題中も横画面を案内し、横に戻すと解答できる', async ({ page }, testInfo) => {
-  test.setTimeout(90_000);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=1');
-  await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 60_000 });
-  await expect(page.locator('.nq-box-next')).toBeVisible();
-  await page.locator('.nq-box').click();
-  await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-skill="sk-kazoe-giri"]').click();
-  const frame = page.locator('.nq-bq');
-  await expect(frame.locator('.nq-q')).toBeVisible();
-  await expect(frame.locator('.nq-bq-head').getByRole('progressbar')).toBeVisible();
-  await expect(frame.locator('.nq-bq-head .nq-chip, .nq-bq-head .nq-qstrip')).toHaveCount(0);
-  await expect(frame.locator('.nq-bq-host').getByRole('progressbar')).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath('timer-header.png') });
-  for (const size of [
-    { width: 390, height: 844 },
-    { width: 768, height: 1024 },
-    { width: 844, height: 390 },
-  ]) {
-    await page.setViewportSize(size);
-    const notice = page.locator('#nq-orientation-notice');
-    if (size.height > size.width) {
-      await expect(notice).toBeVisible();
-    } else {
-      await expect(notice).toBeHidden();
-      await expect.poll(() => frame.evaluate(inspectQuestion)).toEqual([]);
+test.describe('タッチ端末', () => {
+  test.use({ hasTouch: true });
+  test('ゲームは問題中も横画面を案内し、横に戻すと解答できる', async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=1');
+    await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 60_000 });
+    await expect(page.locator('.nq-box-next')).toBeVisible();
+    await page.locator('.nq-box').click();
+    await page.locator('.nq-cmd[data-cmd="skill"]').click();
+    await page.locator('[data-skill="sk-kazoe-giri"]').click();
+    const frame = page.locator('.nq-bq');
+    await expect(frame.locator('.nq-q')).toBeVisible();
+    await expect(frame.locator('.nq-bq-head').getByRole('progressbar')).toBeVisible();
+    await expect(frame.locator('.nq-bq-head .nq-chip, .nq-bq-head .nq-qstrip')).toHaveCount(0);
+    await expect(frame.locator('.nq-bq-host').getByRole('progressbar')).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath('timer-header.png') });
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 844, height: 390 },
+    ]) {
+      await page.setViewportSize(size);
+      const notice = page.locator('#nq-orientation-notice');
+      if (size.height > size.width) {
+        await expect(notice).toBeVisible();
+      } else {
+        await expect(notice).toBeHidden();
+        await expect.poll(() => frame.evaluate(inspectQuestion)).toEqual([]);
+      }
+      await expect(page.locator('#ui-layer')).toHaveCSS('width', '960px');
     }
+    if (await frame.locator('.nq-choice').count()) {
+      await frame.locator('.nq-choice').first().click();
+    } else {
+      for (const input of await frame.locator('.nq-q-input input').all()) await input.fill('0');
+      await frame.locator('.nq-input-submit').click();
+    }
+    await advanceQuestionFeedback(page);
+    await expect(frame).toHaveCount(0);
     await expect(page.locator('#ui-layer')).toHaveCSS('width', '960px');
-  }
-  if (await frame.locator('.nq-choice').count()) {
-    await frame.locator('.nq-choice').first().click();
-  } else {
-    for (const input of await frame.locator('.nq-q-input input').all()) await input.fill('0');
-    await frame.locator('.nq-input-submit').click();
-  }
-  await advanceQuestionFeedback(page);
-  await expect(frame).toHaveCount(0);
-  await expect(page.locator('#ui-layer')).toHaveCSS('width', '960px');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('#nq-orientation-notice')).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#nq-orientation-notice')).toBeVisible();
+  });
 });
 
 for (const id of ['kokugo.g1.kanji-onyomi.0004', 'kokugo.g2.kanji-onyomi.0158']) {
