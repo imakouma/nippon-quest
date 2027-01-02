@@ -1,6 +1,5 @@
 import world from '../../content/world/japan.json';
 import { areas, isRegion, isInset, type RegionId } from '../../experiments/aomori-3d/regions';
-import type { StoryShot } from './storyShots';
 
 type Prefecture = Exclude<RegionId, `${string}-enclave`>;
 const kinds = ['town', 'chapter', 'mid', 'sign', 'history', 'challenge', 'ending'] as const;
@@ -12,7 +11,7 @@ export interface Journey {
 }
 
 /** A place from each prefecture's own map, framed like the opening dioramas. */
-const vistas: Record<Prefecture, [StoryShot['location'], string]> = {
+const vistas = {
   hokkaido: ['lake', 'goryokaku'],
   aomori: ['orchard', 'hirosaki-jo'],
   iwate: ['woods', 'chusonji'],
@@ -60,9 +59,9 @@ const vistas: Record<Prefecture, [StoryShot['location'], string]> = {
   miyazaki: ['stream', 'takachiho'],
   kagoshima: ['harbor', 'sakurajima'],
   okinawa: ['harbor', 'shurijo'],
-};
+} as const satisfies Record<Prefecture, readonly [string, string]>;
 
-export function journeyShot(key: string): StoryShot {
+export function journeyShot(key: string) {
   const [, event, place, partner] = key.split('/');
   const kind = kinds.find((k) => k === event);
   const finale = kind === 'challenge' || kind === 'ending';
@@ -92,5 +91,5 @@ export function journeyShot(key: string): StoryShot {
     prop: journal ? 'book' : kind === 'mid' ? 'orb' : undefined,
     night: kind === 'history' || kind === 'challenge' || (kind === 'town' && area === 'akita'),
     journey: { kind, area, landmark },
-  };
+  } as const;
 }
