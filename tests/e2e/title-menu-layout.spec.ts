@@ -6,16 +6,15 @@ test('タイトルからセーブ枠まで同じ3Dの夜明けを表示する', 
   await page.goto('/');
   const scene = page.locator('#game-root canvas');
   await expect(scene).toHaveAttribute('data-title3d', 'ready', { timeout: 30_000 });
+  const background = await page.locator('.nq-title-dawn').elementHandle();
   const hasScene = () =>
-    page.evaluate(() => {
-      const textures = window.__nq.textures;
-      const background = textures.get('title.dawn').getSourceImage();
-      return (
-        background instanceof HTMLCanvasElement &&
-        !!background.getContext('webgl2') &&
-        !textures.exists('title.bg')
-      );
-    });
+    background!.evaluate(
+      (node) =>
+        node.isConnected &&
+        node instanceof HTMLCanvasElement &&
+        !!node.getContext('webgl2') &&
+        !window.__nq.textures.exists('title.bg'),
+    );
   expect(await hasScene()).toBe(true);
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await expect(page.getByRole('button', { name: /スロット 1/ })).toBeVisible();
@@ -42,15 +41,22 @@ test('セーブ枠と旅の準備は開いた直後のEscでタイトルに戻�
   await expect(start).toBeVisible();
 });
 
-test('縦長のPCパネルでも横向き案内がタイトルやセーブ枠を覆わない', async ({ page }) => {
+test('縦長のPCでは横向き案内が出ず、夜明けの景色が上下まで広がる', async ({ page }) => {
   await page.setViewportSize({ width: 775, height: 899 });
   await page.goto('/');
   const start = page.getByRole('menuitem', { name: 'はじめから' });
   await expect(start).toBeEnabled({ timeout: 30_000 });
   const notice = page.locator('#nq-orientation-notice');
-  await expect(notice).toBeVisible();
-  const game = (await page.locator('#ui-layer').boundingBox())!;
-  expect((await notice.boundingBox())!.y).toBeGreaterThanOrEqual(game.y + game.height - 1);
+  for (const width of [775, 390]) {
+    await page.setViewportSize({ width, height: 899 });
+    await expect(notice).toBeHidden();
+    await expect
+      .poll(async () => {
+        const box = (await page.locator('.nq-title-dawn').boundingBox())!;
+        return Math.max(Math.abs(box.y), Math.abs(box.width - width), Math.abs(box.height - 899));
+      })
+      .toBeLessThan(1);
+  }
   await start.click();
   await page.getByRole('button', { name: 'もどる' }).click();
   await expect(start).toBeFocused();

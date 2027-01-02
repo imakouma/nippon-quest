@@ -46,7 +46,7 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
   await expect(page.locator('.nq-bq-slot .nq-timer')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator('#nq-orientation-notice')).toBeVisible();
+  await expect(page.locator('#nq-orientation-notice')).toBeHidden();
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.locator('#nq-orientation-notice')).toBeHidden();
   await expect(page.locator('.nq-question-canvas')).toHaveAttribute('data-layout', 'landscape');

@@ -46,12 +46,19 @@ body {
 #nq-orientation-notice p {
   margin: 24px 0 0;
 }
-@container (orientation: portrait) {
-  #nq-orientation-notice {
-    display: block;
+@media (pointer: coarse) and (hover: none) {
+  @container (orientation: portrait) {
+    #nq-orientation-notice {
+      display: block;
+    }
+    #battle {
+      display: none;
+    }
   }
+}
+@media not all and (pointer: coarse) and (hover: none) {
   #battle {
-    display: none;
+    height: 100cqh;
   }
 }
 canvas {

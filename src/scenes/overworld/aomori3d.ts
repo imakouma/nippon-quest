@@ -1,4 +1,5 @@
 import { placeBoss } from '../../../experiments/aomori-3d/actorClearance';
+import { TOUCH_SCREEN } from '../../ui/overlay';
 import { show3dError } from '../../ui/require3d';
 import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap, type TownId } from '../../shared/walkTowns';
@@ -147,6 +148,7 @@ function createLayer(
   michiru.root.visible = false;
   const actors = new Map<Actor, NonNullable<ReturnType<typeof createFieldBoss>>>();
   const residents = new Map<string, ReturnType<typeof createTownResident>[]>();
+  const touch = matchMedia(TOUCH_SCREEN);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const shadowHeading = new WeakMap<Three.Mesh, number>();
   let guideLift = 0;
@@ -168,11 +170,12 @@ function createLayer(
     const delta = lastFrame ? Math.min(100, now - lastFrame) : 0;
     lastFrame = now;
     const rect = gameCanvas.getBoundingClientRect();
+    const bounds = touch.matches ? rect : (gameCanvas.parentElement?.getBoundingClientRect() ?? rect);
     Object.assign(canvas.style, {
       left: rect.left + 'px',
-      top: rect.top + 'px',
+      top: bounds.top + 'px',
       width: rect.width + 'px',
-      height: rect.height + 'px',
+      height: bounds.height + 'px',
     });
     for (const [actor, object] of actors) {
       const partner: FieldPartnerPose | undefined = actor.data?.get('fieldPartner');
