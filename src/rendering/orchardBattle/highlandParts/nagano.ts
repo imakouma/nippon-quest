@@ -55,6 +55,7 @@ function lettuce(samurai: boolean) {
     band(p.forest, 1.477, 0.082, 0.273);
     ell(p.green, 0, 1.601, -0.082, 0.243, 0.134, 0.272);
     band(p.gold, 1.524, 0.127, 0.049);
+    m.part(13);
     for (const s of sides) {
       shape(
         m,
@@ -68,6 +69,7 @@ function lettuce(samurai: boolean) {
       );
       rod(p.lime, [s * 0.539, 0.72, 0.143], [s * 0.926, 1.164, 0.041], 0.03, 0.01);
     }
+    m.part(14);
     rod(p.brown, [0.598, 0.246, 0.361], [0.824, 0.841, 0.479], 0.041);
     for (let j = -2; j <= 2; j++)
       ell(
@@ -82,6 +84,7 @@ function lettuce(samurai: boolean) {
         0,
         -0.432 * j,
       );
+    m.part(0);
   } else {
     sprout(m, 0, 1.394, 0, 0.727);
     ell(p.leaf, -0.125, 1.414, 0, 0.171, 0.206, 0.138, 0, 0, 0.735);
@@ -144,13 +147,20 @@ function smelt(armored: boolean) {
   head(p.silver, 0, y, 0, 0.588, armored ? 0.732 : 0.566, 0.503, armored, 0, 1.029);
   ell(p.navy, 0, y + (armored ? 0.438 : 0.361), -0.012, 0.583, 0.376, 0.486);
   for (const s of sides) {
+    m.part(11);
     ell(p.sky, 0.217 * s, 0.221, 0, 0.172, 0.326, 0.139, 0, 0, 0.834 * s);
+    m.part(5);
     ell(p.azure, 0.554 * s, y - 0.104, -0.073, 0.19, 0.093, 0.135, 0, 0, -0.33 * s);
+    m.part(0);
     gem(0.667 * s, y + 0.229, 0, 0.078, p.ice);
     if (armored) {
+      m.part(5);
       crystal(m, [0.412 * s, 0.839, 0], [0.783 * s, 0.388, 0.145], 0.187, p.sky, p.ice);
+      m.part(0);
       crystal(m, [0.221 * s, 1.584, 0], [0.354 * s, 1.982, -0.229], 0.114, p.blue, p.ice);
+      m.part(5);
       ell(p.blue, 0.481 * s, 0.919, -0.207, 0.186, 0.311, 0.207);
+      m.part(0);
     }
   }
   if (armored) {
@@ -204,7 +214,9 @@ function thunder(awake: boolean) {
   for (const s of sides) {
     wing(m, s, [s * 0.483, 0.824, -0.01], awake ? 0.951 : 0.83, p.white, awake ? p.gold : p.cloud);
     ell(p.red, s * 0.225, 1.509, 0.491, 0.148, 0.059, 0.061, 0, 0, s * 0.381);
+    m.part(15);
     ell(p.slate, 0.223 * s, 0.697, -0.593, 0.195, 0.119, 0.48, -0.196, -0.251 * s);
+    m.part(0);
     for (let j = 0; j < 3; j++) {
       const x = (0.167 + j * 0.104) * s;
       ell(p.cloud, x, 0.854 - (j % 2) * 0.144, 0.461 - j * 0.02, 0.071, 0.091, 0.051);

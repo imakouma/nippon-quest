@@ -13,11 +13,17 @@ const looks: Partial<Record<number, Parameters<typeof shopkeeper>[1]>> = {
   17: 'elder',
   18: 'traveller',
 } as const;
-export function residentModels(town: TownId = 'aomori') {
+export function residentSpots(town: TownId = 'aomori') {
   return townPlan(town).townPeople.map(({ x, z, role, name }) => {
-    const model = new Scenery();
     const id = townNpcSpriteId(role, town + '-town:' + name);
     const costume = services.find((s) => s === role) ?? looks[id] ?? 'guide';
+    return { x, z, costume };
+  });
+}
+
+export function residentModels(town: TownId = 'aomori') {
+  return residentSpots(town).map(({ x, z, costume }) => {
+    const model = new Scenery();
     shopkeeper(new RoomArt(model, x, z), costume, town);
     return { x, z, model };
   });

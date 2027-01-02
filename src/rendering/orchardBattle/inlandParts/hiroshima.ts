@@ -49,9 +49,12 @@ function okonomi(double: boolean) {
   }
   for (const i of [-1, 0, 1]) flame(m, i * 0.399, y + 0.606, -0.086, i ? 0.488 : 0.823);
   for (const s of sides) {
+    m.part(13);
     m.ell(p.amber, s * 0.738, y + 0.18, 0, 0.188, 0.093, 0.11);
+    m.part(14);
     m.rod(p.bark, [s * 0.873, y + 0.194, 0], [s * 0.915, y + 0.735, 0], 0.039);
     body(m, p.silver, [s * 0.931, y + 0.828, 0], [0.105, 0.15, 0.035], 0.41);
+    m.part(0);
   }
   return m;
 }
@@ -93,8 +96,11 @@ function bridgeTurtle(large: boolean) {
   face(m, skin, 0.597, 0.234, 0.952, large ? 'stern' : 'calm');
   m.ell(p.brown, 0, 0.51, -0.332, 0.753, 0.401, 0.49);
   for (const s of sides) {
+    m.part(11);
     m.ell(p.brown, s * 0.642, 0.266, -0.232, 0.227, 0.206, 0.214);
+    m.part(12);
     m.ell(p.amber, s * 0.602, 0.223, 0.329, 0.194, 0.138, 0.202);
+    m.part(0);
   }
   if (large) {
     for (const s of sides) body(m, p.gray, [s * 0.535, 1.074, 0], [0.267, 0.281, 0.654], 0.509);

@@ -270,6 +270,7 @@ export function weapon(id: string): T.Mesh | undefined {
   // Place the grip in the palm, accounting for the shoulder's resting roll.
   // Hold the bow upright so the upper limb clears the forearm.
   const roll = id === 'common-mikazuki-no-yumi' ? 2.14 : 1.32;
-  mesh.geometry.rotateZ(roll).rotateY(0.26).translate(-1, -62, 3);
+  mesh.geometry.rotateZ(roll).rotateY(0.26);
+  mesh.position.set(-1, -18, 3);
   return mesh;
 }

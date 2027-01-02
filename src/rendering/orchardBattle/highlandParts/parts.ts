@@ -11,6 +11,7 @@ export function crystal(m: Model, a: Vec, b: Vec, radius: number, color: string,
 // Sweep the outside feathers up and back, keeping the roots underneath the shoulder.
 export function wing(m: Model, side: number, shoulder: Vec, span: number, color: string, edge: string) {
   const [x, y, z] = shoulder;
+  m.part(5);
   for (let j = 0; j < 5; j++) {
     const arc = (j - 1) * 0.31;
     const root: Vec = [x, y + j * 0.052, z - 0.08 * j];
@@ -31,6 +32,7 @@ export function wing(m: Model, side: number, shoulder: Vec, span: number, color:
       side * (arc - 1.3),
     );
   }
+  m.part(0);
 }
 export function steam(m: Model, x: number, y: number, z: number, scale: number, color: string = p.ice) {
   shape(

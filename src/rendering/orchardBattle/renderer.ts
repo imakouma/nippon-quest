@@ -1,4 +1,6 @@
 import { createAcceleratedContext, isSoftwareRenderer, softwareFrames } from '../acceleratedCanvas';
+import type { MotionFrame } from './motion';
+import type { Rig } from './geometry';
 import { terrainShader } from './terrainShader';
 import { projectPoint, viewAxes, type View, type Model, type Vec } from './geometry';
 
@@ -6,7 +8,10 @@ const vertex = `#version 300 es
 layout(location=0) in vec3 position;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 color;
-layout(location=3) in float part;
+layout(location=3) in vec4 joints;
+layout(location=4) in vec4 weights;
+uniform mat4 bones[32];
+uniform int skin;
 uniform float clock, stance;
 uniform int material;
 mat2 turn(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
@@ -24,31 +29,18 @@ void main(){
     if(gl_VertexID%3==2 && color.g>color.r) p.x+=.069*gust;
     n=vec3(.04,.96,.17);
   }
-  if(material==2){
-    if(part==2.) {
-      mat2 ear=turn(.11*sin(clock*4.4)-.17*stance);
-      p.yz=ear*(p.yz-vec2(1.76,.41))+vec2(1.76,.41);
-      n.yz=ear*n.yz;
+  if(skin!=0) {
+    mat4 pose=bones[int(joints.x)];
+    if(skin==2){
+      pose*=weights.x;
+      if(weights.y>0.) pose+=bones[int(joints.y)]*weights.y;
+      if(weights.z>0.) pose+=bones[int(joints.z)]*weights.z;
+      if(weights.w>0.) pose+=bones[int(joints.w)]*weights.w;
     }
-    if(part==1.||part==2.){
-      mat2 nod=turn(.048*sin(clock*2.8)+stance*.29);
-      p.yz=nod*(p.yz-vec2(.86,.34))+vec2(.86,.34);n.yz=nod*n.yz;
-    }
-    if(part==3.||part==4.){
-      mat2 wag=turn(.31*sin(clock*3.84)+.13*sin(clock*5.0));
-      p.xy=wag*(p.xy-vec2(0.,.76))+vec2(0.,.76);n.xy=wag*n.xy;
-      if(part==4.)p.y+=max(0.,p.y-1.43)*(.15*sin(clock*11.+p.x*4.)+.09*sin(clock*14.));
-    }
-    if(part==5.||part==6.){
-      vec2 pivot=vec2(sign(p.x)*.39,part==5.?.73:1.);
-      mat2 flap=turn(sign(p.x)*(.18*sin(3.47*clock)+.34*stance));
-      p.xy=flap*(p.xy-pivot)+pivot;n.xy=flap*n.xy;
-    }
-    if(part==7.){
-      mat2 flutter=turn(.088*sin(clock*3.1)+.1*stance);
-      p.xy=flutter*(p.xy-vec2(0.,1.535))+vec2(0.,1.535);n.xy=flutter*n.xy;
-    }
-    if(part==8.)p.y=.944+(p.y-.944)*(.08+.92*smoothstep(.0,.096,abs(mod(clock,4.86)-2.2)));
+    p=(pose*vec4(p,1.)).xyz;
+    n=mat3(pose)*n;
+  } else if(material==2){
+    float part=joints.x;
     // Right sleeve and hand move together around the shoulder when giving a command.
     if(part==9.){
       mat2 signal=turn(-.92*stance);
@@ -169,7 +161,7 @@ void main(){
   outColor=vec4(mix(col,vec3(.76,.917,.995),mist*.77),1.);
 }`;
 
-export type Mesh = { vao: WebGLVertexArrayObject; count: number };
+export type Mesh = { vao: WebGLVertexArrayObject; count: number; pose?: Rig['pose']; blended?: boolean };
 export interface Object3D {
   mesh: Mesh;
   origin: Vec;
@@ -178,6 +170,7 @@ export interface Object3D {
   material?: number;
   glint?: number;
   stance?: number;
+  motion?: MotionFrame;
 }
 export function renderer(canvas: HTMLCanvasElement) {
   const gl = createAcceleratedContext(canvas, {
@@ -238,7 +231,16 @@ export function renderer(canvas: HTMLCanvasElement) {
       gl!.vertexAttribPointer(i, 3, gl!.FLOAT, false, 36, 12 * i);
       gl!.enableVertexAttribArray(i);
     }
-    if (m.parts.length) {
+    if (m.rig) {
+      const attribute = (slot: number, data: Uint8Array, width: number, normalized: boolean) => {
+        gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
+        gl!.bufferData(gl!.ARRAY_BUFFER, data, gl!.STATIC_DRAW);
+        gl!.vertexAttribPointer(slot, width, gl!.UNSIGNED_BYTE, normalized, 0, 0);
+        gl!.enableVertexAttribArray(slot);
+      };
+      attribute(3, m.rig.joints, m.rig.weights ? 4 : 1, false);
+      if (m.rig.weights) attribute(4, m.rig.weights, 4, true);
+    } else if (m.parts.length) {
       const ids = new Uint8Array(m.vertices.length / 9);
       m.parts.forEach(({ start, id }, i) => ids.fill(id, start, m.parts[i + 1]?.start));
       gl!.bindBuffer(gl!.ARRAY_BUFFER, gl!.createBuffer());
@@ -248,7 +250,7 @@ export function renderer(canvas: HTMLCanvasElement) {
     }
     gl!.bindBuffer(gl!.ELEMENT_ARRAY_BUFFER, gl!.createBuffer());
     gl!.bufferData(gl!.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.indices), gl!.STATIC_DRAW);
-    return { vao, count: m.indices.length };
+    return { vao, count: m.indices.length, pose: m.rig?.pose, blended: !!m.rig?.weights };
   }
   function draw(
     objects: Object3D[],
@@ -261,6 +263,8 @@ export function renderer(canvas: HTMLCanvasElement) {
     const { eye, lens } = view;
     const { forward: f, right, up } = viewAxes(view);
     const ratio = canvas.width / canvas.height;
+    // Evaluate once so the actor and its shadow use the same joint transforms.
+    const poses = objects.map(({ motion, mesh }) => motion && mesh.pose?.(motion));
     for (const pass of passes) {
       const shadow = pass !== main;
       const u = pass.loc;
@@ -280,7 +284,7 @@ export function renderer(canvas: HTMLCanvasElement) {
         gl!.uniform2f(u('fruit'), fruit?.[0] ?? 300, fruit?.[2] ?? 300);
         gl!.uniform2f(u('companionOwner'), owner[0], owner[2]);
       }
-      for (const item of objects) {
+      for (const [i, item] of objects.entries()) {
         const { mesh, origin, yaw = 0, scale = [1, 1, 1], material = 0, glint = 0 } = item;
         if (shadow && material !== 0 && material !== 2) continue;
         gl!.bindVertexArray(mesh.vao);
@@ -288,6 +292,9 @@ export function renderer(canvas: HTMLCanvasElement) {
         gl!.uniform3fv(u('scale'), scale);
         gl!.uniform2f(u('yaw'), Math.cos(yaw), Math.sin(yaw));
         gl!.uniform1i(u('material'), material);
+        const pose = poses[i];
+        gl!.uniform1i(u('skin'), pose ? (mesh.blended ? 2 : 1) : 0);
+        if (pose) gl!.uniformMatrix4fv(u('bones[0]'), false, pose);
         gl!.uniform1f(u('glint'), glint);
         gl!.uniform1f(u('stance'), item.stance ?? 0);
         gl!.drawElements(gl!.TRIANGLES, mesh.count, gl!.UNSIGNED_INT, 0);

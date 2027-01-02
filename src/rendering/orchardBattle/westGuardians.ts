@@ -238,8 +238,10 @@ function storyteller() {
   base(m, 0.751);
   for (const s of sides) {
     m.rod(p.brown, [0.25 * s, 0.151, 0], [0.25 * s, 0.409, 0], 0.083);
+    m.part(13);
     m.ell(p.navy, 0.747 * s, 0.668, 0, 0.138, 0.182, 0.144);
     m.ell(p.violet, 0.747 * s, 0.671, 0.134, 0.055, 0.093, 0.031);
+    m.part(0);
   }
   body(m, p.navy, [0, 0.377, 0], [0.456, 0.119, 0.264], 0.575);
   for (const s of sides) body(m, p.violet, [0.258 * s, 0.392, 0.25], [0.143, 0.045, 0.025], 0.44);
@@ -334,8 +336,10 @@ function king() {
     m.ell(p.white, s * 0.111, 0.965, 0.396, 0.04, 0.042, 0.017);
     const x = s * 0.732,
       h = 0.927;
+    m.part(13);
     tier(x, h, 0.241, 0.216);
     jewel(m, x, h, 0.204, 0.134, p.gold);
+    m.part(0);
   }
   tier(0, 1.397, 0.557, 0.293);
   eyes(m, 0.246, 1.418, 0.368, 0.084, false);

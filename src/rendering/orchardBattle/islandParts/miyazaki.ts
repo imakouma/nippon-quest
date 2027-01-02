@@ -52,6 +52,7 @@ function chicken(big: boolean) {
   m.rod(p.gold, [0, y - 0.106, 0.51], [0, y - 0.149, 0.791], 0.137, 0.005, 5);
   for (const s of sides) {
     m.ell(p.apricot, 0.239 * s, y - 0.098, 0.485, 0.066, 0.043, 0.054);
+    m.part(5);
     m.ell(p.orange, s * 0.616, 0.691, 0.125, 0.329, 0.153, 0.192, 0, 0, big ? 0.366 * s : -0.542 * s);
     for (let i = 0; i < 3; i++)
       m.ell(
@@ -66,6 +67,7 @@ function chicken(big: boolean) {
         0,
         big ? 0.562 * s : -0.299 * s,
       );
+    m.part(15);
     if (big)
       for (let i = 0; i < 3; i++)
         leaf(
@@ -75,6 +77,7 @@ function chicken(big: boolean) {
           [s * (0.505 + 0.183 * i), 1.439 + 0.109 * i, -0.645],
           0.169,
         );
+    m.part(0);
   }
   const h = y + (big ? -0.238 : 0.315);
   circle(11, (x, z, _, i) => {
@@ -106,9 +109,11 @@ function pony(wind: boolean) {
     for (const t of sides) {
       const x = s * 0.334,
         z = -0.211 + t * 0.496;
+      m.part(t > 0 ? 12 : 11);
       m.rod(p.brown, [x, 0.111, z], [x * 0.942, 0.664, z], 0.106, 0.156);
       m.ell(p.bark, x, 0.116, z + 0.021, 0.142, 0.127, 0.189);
       if (wind) m.ell(p.cloud, x + s * 0.116, 0.104, z - 0.061, 0.154, 0.086, 0.127);
+      m.part(0);
     }
   const skin = body(m, p.brown, [0, 1.309, 0.316], [0.541, 0.593, 0.535], 0.749);
   if (wind) eyes(m, skin, 1.361, 0.242, 0.917);
@@ -141,6 +146,7 @@ function pony(wind: boolean) {
     );
   }
   for (const s of sides) m.ell(p.night, s * 0.176, 1.692, 0.677, 0.103, 0.243, 0.144, 0, 0, -0.539 * s);
+  m.part(15);
   pipe(
     m,
     p.night,
@@ -153,6 +159,7 @@ function pony(wind: boolean) {
     0.168,
     0.028,
   );
+  m.part(0);
   return m;
 }
 function hyuga(leader: boolean) {
