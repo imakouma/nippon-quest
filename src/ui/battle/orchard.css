@@ -1,3 +1,18 @@
+/* カメラ・頭上のHP・ダメージ表示を同じ座標系で広げる。 */
+#ui-layer .nq-battle-root.nq-orchard,
+#ui-layer .orchard-chooser {
+  position: absolute;
+  inset: var(--nq-scene-inset, 0);
+}
+#ui-layer .orchard-chooser {
+  pointer-events: none;
+}
+
+/* 縦長でも問題文と解答欄は同じ視野に収める。 */
+.nq-orchard .nq-battle .nq-bq {
+  inset-block: max(12px, (100% - 640px) / 2);
+}
+
 .nq-orchard-entrance {
   position: absolute;
   inset: 0;
@@ -293,7 +308,7 @@
 }
 .nq-orchard:has(.nq-menu-skill) .orchard-plates .status:not(.reserve) {
   /* カメラを傾けても技一覧と詳細ボタンの上に収める。 */
-  top: clamp(156px, var(--anchor), 238px);
+  top: clamp(156px, var(--anchor), calc(100% - 302px));
 }
 #ui-layer .nq-orchard .nq-skill-details-toggle {
   left: calc(100% + 16px);

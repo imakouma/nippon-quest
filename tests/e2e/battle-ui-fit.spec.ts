@@ -171,3 +171,36 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
       ),
   ).toBe(true);
 });
+
+test('PCの戦闘は上下まで表示し、リサイズ後も技を選択できる', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 682, height: 899 });
+  await page.goto('/?debug=battle&battleView=3d&party=aomori&enemy=iwate-izumiko&lv=8&ground=mountain');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
+  await page.locator('.nq-box').click();
+  const surface = page.locator('.nq-orchard-field canvas');
+  const skill = page.locator('.nq-cmd[data-cmd="skill"]');
+  for (const [width, height] of [
+    [682, 899],
+    [960, 540],
+    [1024, 768],
+    [540, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('#nq-orientation-notice')).toBeHidden();
+    await expect
+      .poll(async () => {
+        const box = (await surface.boundingBox())!;
+        return Math.max(
+          Math.abs(box.x),
+          Math.abs(box.y),
+          Math.abs(box.width - width),
+          Math.abs(box.height - height),
+        );
+      })
+      .toBeLessThan(1);
+    await expect(skill).toBeInViewport({ ratio: 0.99 });
+  }
+  await skill.click();
+  await expect(page.locator('.nq-menu-skill')).toBeVisible();
+});

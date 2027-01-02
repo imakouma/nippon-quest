@@ -161,6 +161,8 @@ function showError(messageText: string, retry: () => void): void {
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: gameRoot,
+  // 縦長PCで16:9のキャンバス外に広がったフィールドでも長押し移動を受け取る。
+  input: { mouse: { target: gameRoot } },
   width: STAGE_W,
   height: STAGE_H,
   backgroundColor: '#0b0d16',

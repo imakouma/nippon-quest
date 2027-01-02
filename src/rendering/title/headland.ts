@@ -142,6 +142,27 @@ export function headland() {
     }
     if (i % 8 === 0) add(rock, rng.pick([0xffb7ae, 0xfff087, 0xfff6cf]), x, h * 0.74, z, 0.114, 0.085, 0.105);
   }
+  // The lower face of the lookout is visible below the original 16:9 frame.
+  add(block, 0x3c384e, -5.15, -3.1, 1.2, 6.1, 5.9, 4.9);
+  for (let i = 0; i < 28; i++) {
+    const x = -5.7 + (i % 14) * 0.28;
+    const z = 3.65 - (i < 14 ? 0 : 0.3) + rng.next() * 0.25;
+    const height = 2.6 + rng.next() * 1.2;
+    add(
+      rock,
+      rng.pick([0x504559, 0x644958, 0x3c3a55]),
+      x,
+      -height / 2 - 0.16,
+      z,
+      1.25,
+      height,
+      1.35,
+      0,
+      rng.next(),
+    );
+    add(rock, 0x7fa955, x, -0.15, z, 0.8, 0.4, 0.84, 0, rng.next());
+    add(rock, 0x393950, x, -4.1, z, 1.55, 4.3, 1.7, 0, rng.next());
+  }
   cherry(vertex);
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
