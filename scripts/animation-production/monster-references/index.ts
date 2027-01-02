@@ -2,7 +2,7 @@
  * 制作・検査用の旧モンスター原画。新しいキャラクターは3Dモデルだけを制作する。
  * キーは通常ID、ボスの .p番号、中ボスの .field。ゲームの一覧順は portraitOrder.ts で管理する。
  */
-import { toCanvas } from '../../../src/rendering/grid';
+import { toCanvas } from './grid';
 import { AICHI } from './aichi';
 import { AKITA } from './akita';
 import { AOMORI } from './aomori';

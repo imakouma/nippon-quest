@@ -402,21 +402,21 @@ body {
 .nq-dlg:has(.nq-dlg-name) {
   row-gap: 68px;
 }
-.nq-dlg:has(.nq-dlg-illustration:not([hidden])) {
+.nq-dlg:has(.nq-dlg-stage) {
   background: linear-gradient(150deg, #253253, #141b35);
 }
 #ui-layer:has(.nq-dlg) .nq-fhud {
   visibility: hidden;
 }
 .nq-dlg-art {
-  /* WebKitでも挿絵の基準を左上のセルに限定する。 */
+  /* WebKitでも舞台の基準を左上のセルに限定する。 */
   grid-area: 1 / 1 / 2 / 2;
   position: relative;
   min-width: 0;
   min-height: 0;
   pointer-events: none;
 }
-.nq-dlg-illustration {
+.nq-dlg-stage {
   position: absolute;
   inset: 0;
   width: 100%;

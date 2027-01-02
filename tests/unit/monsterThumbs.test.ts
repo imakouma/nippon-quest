@@ -22,7 +22,7 @@ it('全マナビモノの一覧は戦闘モデルから描いた固有のマス�
   expect(castPortrait('iwate-kagurabi-stage-2')).toBeUndefined();
 });
 
-it('県の主と追加の5形態だけに専用の戦闘モデルと図鑑のマスがある', async () => {
+it('全形態に3Dモデルがあり、撮影済みの52形態だけが図鑑の専用マスを持つ', async () => {
   const { areas, monsters } = await content();
   const expected = new Set([
     ...[...areas.values()].map((area) => area.boss + '.p0'),
@@ -37,7 +37,7 @@ it('県の主と追加の5形態だけに専用の戦闘モデルと図鑑のマ
     for (const index of (monster.bossPhases ?? []).keys()) {
       const id = monster.id + '.p' + index;
       const portrait = castPortrait(id);
-      expect(!!battleModel(id), id).toBe(expected.has(id));
+      expect(battleModel(id), id).toBeDefined();
       expect(!!portrait, id).toBe(expected.has(id));
       if (portrait) cells.add(portrait.backgroundImage + portrait.backgroundPosition);
     }

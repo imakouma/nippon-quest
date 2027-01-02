@@ -1,4 +1,6 @@
-import type { HeroAppearance } from '../characters';
+import type { HeroAppearance, HeroBattlePose } from '../characters';
+import { skillEffect } from './skillEffects';
+import { battleCues } from './battleCues';
 import { battleModel } from './battleModel';
 import { starters } from './eastRoster';
 import type { Skill } from '../../core/content/schemas';
@@ -17,15 +19,6 @@ const seats: Vec[] = [
   [0.86, 0, 4.16],
 ];
 const heroHeading = Math.atan2(far[0] - trainer[0], far[2] - trainer[2]);
-const patterns: Record<string, 'spiral' | 'fan' | 'jet' | 'flash'> = {
-  'sk-hono-no-mai': 'spiral',
-  'sk-kazoe-giri': 'fan',
-  'sk-happa-cutter': 'fan',
-  'sk-bun-no-tsubasa': 'fan',
-  'sk-mizu-teppo': 'jet',
-  'sk-shiraberu': 'flash',
-};
-
 interface Cast {
   hud: HTMLElement;
   kind: BackdropKind;
@@ -34,7 +27,18 @@ interface Cast {
   active: number;
   fainted: number[];
   appearance?: HeroAppearance;
+  heroPose?: () => HeroBattlePose;
 }
+export function heroMotion(pose: HeroBattlePose | undefined, now: number, reduced: boolean) {
+  const ms = pose ? Math.max(0, now - pose.since) : 0;
+  const win = pose?.state === 'victory';
+  const down = pose?.state === 'knockout' ? (reduced ? 1 : ease(ms / 320)) : 0;
+  const cheer = win ? (reduced ? 1 : ease(ms / 240)) : 0;
+  const lift = win && !reduced ? 0.33 * sin(PI * clamp(ms / 560)) : 0;
+  const hurt = pose?.state === 'hurt' && !reduced ? sin(PI * clamp(ms / 440)) : 0;
+  return { arm: 1.36 * cheer - 0.36 * hurt, turn: cheer * 0.82, down, lift };
+}
+
 export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined, cast?: Cast) {
   const hud = cast?.hud ?? document.querySelector<HTMLElement>('#hud')!;
   const party = cast?.party ?? starters;
@@ -60,6 +64,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   let opponent = gpu.upload(enemy);
   let guardGuest: typeof opponent | undefined;
   const boy = gpu.upload(cast?.appearance ? customHero(cast.appearance) : hero());
+  let winMesh: typeof boy | undefined;
+  let downMesh: typeof boy | undefined;
   const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
     const m = model();
     m.ell(c, 0, 0, 0, 1, i === 1 ? 0.31 : 1, i === 1 ? 1.72 : 1, 0, 0, 0, 9);
@@ -72,7 +78,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     drag = 0,
     tilt = 0;
   let tween: ((time: number) => void) | undefined;
-  let pattern: (typeof patterns)[string] | undefined;
+  const cues = battleCues(gpu.upload, animate, reduced);
+  const makeSkill = skillEffect(gpu.upload);
+  let drawSkill: ReturnType<typeof makeSkill> | undefined;
   let last = 0,
     fromEnemy = false,
     usesHero = false,
@@ -137,26 +145,45 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const facing = usesHero ? heroHeading : heading;
     const heroHit = usesHero && fromEnemy ? impact : 0;
     const owner = blend(trainer, far, -0.023 * heroHit);
+    const motion = heroMotion(cast?.heroPose?.(), ms, reduced.matches);
+    owner[1] += motion.lift;
+    let avatar = boy;
+    if (cast?.appearance) {
+      if (motion.turn > 0.15) avatar = winMesh ??= gpu!.upload(customHero(cast.appearance, 'victory'));
+      if (motion.down > 0.25) avatar = downMesh ??= gpu!.upload(customHero(cast.appearance, 'knockout'));
+    }
     const paw = blend(near, far, usesHero ? 0 : fromEnemy ? -impact * 0.047 : advance);
-    const fruit = blend(far, ally, fromEnemy ? advance : -impact * 0.049);
+    const cue = cues.pose();
+    const fruit = cue.joined
+      ? blend(far, near, 0.62 * cue.joined)
+      : blend(far, ally, fromEnemy ? advance : -impact * 0.049);
     paw[1] =
       (usesHero ? 0 : fromEnemy ? impact * 0.22 : jump * 0.28) +
       (party[index] === 'iwate-izumiko' ? 0.19 + sin(t * 2.2) * 0.126 : 0);
-    fruit[1] = (fromEnemy ? jump * 0.38 : impact * 0.23) + exit * 0.68;
+    fruit[1] =
+      (fromEnemy ? jump * 0.38 : impact * 0.23) +
+      exit * 0.68 +
+      (reduced.matches ? 0 : 0.76 * sin(cue.joined * PI));
     const lunge = jump - 0.78 * windup;
     const lean = usesHero ? 0 : fromEnemy ? -impact : lunge;
     const brace = fromEnemy ? lunge : -impact;
     const a = swapScale,
-      b = 1.09 * (1 - exit);
+      b = 1.09 * (1 - exit) * cue.size;
     const objects: Object3D[] = [
       ...fixed,
       {
-        mesh: boy,
+        mesh: avatar,
         origin: owner,
-        yaw: heroHeading,
+        yaw: heroHeading - motion.turn,
         scale: [1.15, 1.15 + 0.008 * sin(t * 2.84), 1.15],
         material: 2,
-        stance: 0.033 * sin(t * 2.84) + (fromEnemy ? -0.17 : 0.93) * jump - 0.69 * heroHit,
+        stance:
+          0.033 * sin(t * 2.84) +
+          (fromEnemy ? -0.17 : 0.93) * jump -
+          0.69 * heroHit +
+          cue.gesture +
+          motion.arm -
+          0.46 * motion.down,
         glint: heroHit * 0.63,
       },
     ];
@@ -202,36 +229,29 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
         scale: [b, b * (1 + 0.024 * sin(t * 3.88) + 0.13 * brace), b],
         material: 2,
         stance: brace,
-        glint: fromEnemy ? 0 : impact * 0.7,
+        glint: Math.max(cue.light, fromEnemy ? 0 : impact * 0.7),
       });
     function spark(pos: Vec, s: number, i: number, long = 1, yaw = 0) {
       objects.push({ mesh: sparks[i]!, origin: pos, scale: [s, s * long, s], material: 4, yaw });
     }
+    cues.draw(objects, (id) => {
+      if (id === index) return paw;
+      return seats[waiting.indexOf(id)];
+    });
     const source = usesHero ? owner : paw;
     const start = fromEnemy ? fruit : source,
       end = fromEnemy ? source : fruit;
-    if (travel >= 0) {
-      const count = pattern === 'jet' || pattern === 'flash' ? 34 : 15;
-      const trails = pattern === 'fan' || pattern === 'spiral' ? 3 : 1;
-      for (let j = 0; j < count; j++) {
-        const p = travel - j * 0.019;
-        if (p < 0 || p > 1) continue;
-        const arc = sin(p * PI);
-        for (let k = 0; k < trails; k++) {
-          const xyz = blend(start, end, usesHero ? 0.06 + p * 0.89 : 0.135 + p * 0.81);
-          const twist = p * 3 * PI + (k * 2 * PI) / 3;
-          const offset = pattern === 'spiral' ? 0.67 * sin(twist) : k - 1;
-          const spread = trails > 1 ? arc * offset : 0;
-          xyz[0] += spread * cos(facing);
-          xyz[2] -= spread * sin(facing);
-          xyz[1] += 1.11 + (usesHero ? 0.54 * (fromEnemy ? p : 1 - p) : 0);
-          if (pattern === 'flash') xyz[1] += arc * 0.25 * sin(39 * p);
-          else if (pattern === 'spiral') xyz[1] += arc * (0.44 + 0.67 * cos(twist));
-          else if (pattern !== 'jet') xyz[1] += arc * 0.55 + j * 0.016 * sin(21 * p + j);
-          const size = pattern === 'jet' || pattern === 'flash' ? 0.15 : trails > 1 ? 0.2 : 0.27;
-          spark(xyz, size * (1 - j / count), j % 3 === 1 ? 3 : tone, 1, 9 * p);
-        }
-      }
+    if (travel >= 0 && drawSkill) {
+      const casterAngle = fromEnemy ? facing - PI : facing;
+      drawSkill(
+        objects,
+        start,
+        end,
+        travel,
+        casterAngle,
+        start === owner ? 1.65 : 1.11,
+        end === owner ? 1.65 : 1.11,
+      );
     }
     if ((launch >= 0 && (hit || guard)) || exit > 0) {
       for (let j = 0; j < 19; j++) {
@@ -254,7 +274,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       objects,
       view,
       partnerVisible ? paw : owner,
-      visible ? fruit : undefined,
+      visible && cue.size > 0 ? fruit : undefined,
       owner,
       t,
     );
@@ -317,6 +337,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     anchor(slot: 'player' | 'ally' | 'enemy') {
       return anchors.get(slot);
     },
+    cue: cues.play,
     phase(id: string) {
       const mesh = battleModel(id);
       if (mesh) opponent = gpu.upload(mesh);
@@ -365,18 +386,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       contact = !skill && !defending && (!heroAction || enemy);
       hit = amount > 0;
       let struck = false;
-      pattern = skill
-        ? (patterns[skill.id] ??
-          (skill.element === 'mizu'
-            ? 'jet'
-            : skill.element === 'hino'
-              ? 'spiral'
-              : skill.element === 'mori'
-                ? 'fan'
-                : 'flash'))
-        : heroAction && !enemy
-          ? 'flash'
-          : undefined;
+      drawSkill = contact || guard ? undefined : makeSkill(skill);
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       if (number) number.textContent = amount ? '−' + amount : '';
@@ -391,6 +401,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       });
       if (number) number.hidden = true;
       launch = -1;
+      drawSkill = undefined;
     },
     async finish(won: boolean) {
       if (won && !reduced.matches)
@@ -400,6 +411,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       visible = !won;
     },
     reset() {
+      cues.reset();
       index = active;
       tilt = drag = exit = 0;
       visible = true;

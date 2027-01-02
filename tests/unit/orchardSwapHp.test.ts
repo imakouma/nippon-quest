@@ -48,7 +48,12 @@ it('サクラポン戦の仲間交代では表示位置が切り替わるまで�
     index,
   );
   const hud = new HudStore();
-  hud.set({ intro: false, menu: 'commands', allies: buildAllyViews(state, game, index) });
+  hud.set({ intro: false, menu: 'commands', allies: buildAllyViews(state) });
+  expect(hud.get()).not.toHaveProperty('turn');
+  expect(hud.get()).not.toHaveProperty('actorId');
+  for (const ally of hud.get().allies) {
+    for (const key of ['front', 'passive', 'defMult', 'xpRatio']) expect(ally).not.toHaveProperty(key);
+  }
   const root = document.createElement('div');
   const field = mountField(root, hud, () => state, index, 'field', vi.fn(), game.player.appearance)!;
   const plates = () =>
@@ -73,7 +78,7 @@ it('サクラポン戦の仲間交代では表示位置が切り替わるまで�
     hud.set({ menu: 'none' });
     expect.soft(plates()).toEqual(before);
 
-    hud.set({ allies: swapPartnerView(hud.get().allies, state, index, next.id, next.hp) });
+    hud.set({ allies: swapPartnerView(hud.get().allies, state, next.id, next.hp) });
     const swap = field.play({
       t: 'swap',
       actionId: 'turn:1:action:0',
@@ -89,7 +94,7 @@ it('サクラポン戦の仲間交代では表示位置が切り替わるまで�
     await swap;
     expect(plates()).toEqual(after(next.hp));
 
-    hud.set({ allies: buildAllyViews(state, game, index) });
+    hud.set({ allies: buildAllyViews(state) });
     expect(plates()).toEqual(after(damaged.hp));
   } finally {
     field.dispose();

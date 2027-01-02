@@ -1,8 +1,6 @@
 import { render } from 'preact';
 import type { ContentIndex } from '../../core/content/loader';
 import { castPages as areas } from '../../ui/orchardBattle/castAtlas';
-import { eastPortraitForms } from '../../rendering/orchardBattle/eastRoster';
-import { westForms } from '../../rendering/orchardBattle/westRoster';
 import { BattlePicker } from '../../ui/orchardBattle/BattlePicker';
 import ja from '../../../content/i18n/orchard-battle.json';
 import type { DebugBattle } from '../overworld/sceneTypes';
@@ -26,10 +24,7 @@ export function mountOrchardPicker(layer: HTMLElement, content: ContentIndex, ba
     region: content.world.islands.find((i) => i.id === region)?.name ?? ja.picker.guardians,
     opponents: ids.map((id) => {
       const m = content.monsters.get(id)!;
-      const forms =
-        sheet === 'east'
-          ? eastPortraitForms.flatMap((key, index) => (key.startsWith(id + '.p') ? [{ id: key, index }] : []))
-          : westForms.flatMap((key, index) => (key === id ? [{ id: key + '.p0', index }] : []));
+      const forms = (m.bossPhases ?? []).map((_, index) => ({ id: id + '.p' + index, index }));
       return { id, name: m.name, isBoss: !!m.isBoss, forms };
     }),
   }));

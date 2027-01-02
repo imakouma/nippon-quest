@@ -36,7 +36,10 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   expect(await firstLine.jsonValue()).toMatch(/おはよう|読めない|読よめない/);
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(scene).toBeVisible();
-  await expect(scene.locator('img.nq-cutscene-illustration')).toBeVisible();
+  await expect(scene.locator('canvas.nq-cutscene-stage[data-rendered="true"]')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(scene).toHaveAttribute('data-scene-index', '0');
   await expect
     .poll(async () => Number(await scene.getAttribute('data-scene-index')), { timeout: 20_000 })
     .toBeGreaterThan(0);
@@ -65,10 +68,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
 
   await expect(scene).toBeVisible();
   await expect(scene).toHaveAttribute('data-cutscene-kind', 'opening');
-  await expect(scene.locator('.nq-cutscene-illustration')).toHaveAttribute(
-    'src',
-    /\/story\/aomori\/paper\/19\.webp$/,
-  );
+  await expect(scene.locator('.nq-cutscene-stage')).toHaveAttribute('data-shot', 'aomori/19');
   await expect(scene.locator('.nq-cutscene-character-label')).toHaveCount(0);
 
   await scene.getByRole('button', { name: 'オート ON' }).click();
@@ -82,14 +82,11 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
   await expect(battleTutorial).toBeVisible();
-  // 2行とも同じ挿絵を使う。本文が最後まで表示されたのを確かめてから1回だけ送る。
+  // 2行とも同じ舞台を使う。本文が最後まで表示されたのを確かめてから1回だけ送る。
   const tutorialText = battleTutorial.locator('.nq-dlg-text[aria-live="polite"]');
   await expect(tutorialText).toContainText(/そばの.*ゆれてる/, { timeout: 20_000 });
   await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible({ timeout: 20_000 });
-  await expect(battleTutorial.locator('.nq-dlg-illustration')).toHaveAttribute(
-    'src',
-    /\/story\/aomori\/paper\/1\.webp$/,
-  );
+  await expect(battleTutorial.locator('.nq-dlg-stage')).toHaveAttribute('data-shot', 'aomori/1');
   await battleTutorial.click();
   await expect(tutorialText).toContainText(/わざを.*えらぶと/, { timeout: 20_000 });
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });
@@ -142,7 +139,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
 });
 
-test('オートOFFの紙芝居は決定キーを押し直したときだけ進む', async ({ page }, info) => {
+test('オートOFFの物語は決定キーを押し直したときだけ進む', async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
@@ -160,7 +157,9 @@ test('オートOFFの紙芝居は決定キーを押し直したときだけ進�
   await expect(completeLine).toBeVisible({ timeout: 20_000 });
   await expect(scene.locator('.nq-cutscene-dialogue')).not.toHaveCSS('border-radius', '0px');
   await expect(scene.locator('.nq-cutscene-dialogue')).toHaveCSS('opacity', '1');
-  await expect(scene.locator('.nq-cutscene-illustration')).toHaveJSProperty('complete', true);
+  await expect(scene.locator('.nq-cutscene-stage')).toHaveAttribute('data-rendered', 'true', {
+    timeout: 30_000,
+  });
   await page.screenshot({ path: info.outputPath('story-dialogue.png') });
   const index = Number(await scene.getAttribute('data-scene-index'));
 
@@ -187,7 +186,7 @@ for (const [device, viewport] of [
   test.describe(device, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
 
-    test('横画面で紙芝居の絵を表示し、タップで会話を送る', async ({ page }, testInfo) => {
+    test('横画面で3Dの舞台を表示し、タップで会話を送る', async ({ page }, testInfo) => {
       test.setTimeout(180_000);
       await page.goto('/');
       await page.getByRole('menuitem', { name: /はじめから/ }).tap();
@@ -195,10 +194,10 @@ for (const [device, viewport] of [
       await page.getByRole('button', { name: 'はじめる' }).tap();
 
       const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-      const art = scene.locator('.nq-cutscene-illustration');
+      const art = scene.locator('.nq-cutscene-stage');
       await expect(scene).toBeVisible({ timeout: 120_000 });
       await scene.getByRole('button', { name: 'オート ON' }).tap();
-      await expect.poll(() => art.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(768);
+      await expect(art).toHaveAttribute('data-rendered', 'true', { timeout: 30_000 });
       const index = (await scene.getAttribute('data-scene-index'))!;
       const advance = scene.getByRole('button', { name: 'つぎの せりふへ' });
       await advance.tap();
@@ -228,7 +227,7 @@ for (const [device, viewport] of [
         await expect(decide).toBeFocused();
         await page.keyboard.press('z');
       }
-      await expect(art).toHaveAttribute('src', /\/paper\/19\.webp$/);
+      await expect(art).toHaveAttribute('data-shot', 'aomori/19');
       await scene.getByRole('button', { name: 'オート ON' }).tap();
       const begin = scene.getByRole('button', { name: 'ぼうけんを はじめる' });
       for (let step = 0; step < 8 && !(await begin.isVisible()); step++) {
@@ -239,11 +238,9 @@ for (const [device, viewport] of [
       else await begin.tap();
       const tutorial = page.locator('.nq-dlg');
       await expect(tutorial).toBeVisible();
-      const tutorialArt = tutorial.locator('.nq-dlg-illustration');
-      await expect(tutorialArt).toHaveAttribute('src', /\/paper\/1\.webp$/);
-      await expect
-        .poll(() => tutorialArt.evaluate((image: HTMLImageElement) => image.naturalWidth))
-        .toBe(768);
+      const tutorialArt = tutorial.locator('.nq-dlg-stage');
+      await expect(tutorialArt).toHaveAttribute('data-shot', 'aomori/1');
+      await expect(tutorialArt).toHaveAttribute('data-rendered', 'true', { timeout: 30_000 });
       await page.screenshot({ path: testInfo.outputPath('aomori-paper-dialogue.png') });
       await tutorial.tap();
       await expect(tutorial.locator('.nq-dlg-next')).toBeVisible();

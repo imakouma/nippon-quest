@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import assignments from '../../tasks/animation-batch-assignments.json';
-import type { MonsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+import type { MonsterAnimationSpec } from '../../scripts/animation-production/monsterAnimation';
 
 const manifest = JSON.parse(
   readFileSync('assets/sprites/animations/batch-05/manifest.json', 'utf8'),

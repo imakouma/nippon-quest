@@ -5,7 +5,7 @@
  *  - mirror のレイヤーは左半分だけ書く。右半分は左右反転で作る（正面の敵は左右ほぼ対称）
  *  - rim：左右対称に描いたあとで「光は左上から」にするため、右半分の右のふちと、下のふちを かげ色にする
  */
-import { makeGrid, outline, put, type Grid } from '../../../src/rendering/grid';
+import { makeGrid, outline, put, type Grid } from './grid';
 import { NQ } from '../../../src/rendering/palette';
 
 export interface Layer {

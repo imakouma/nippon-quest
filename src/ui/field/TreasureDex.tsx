@@ -1,3 +1,6 @@
+import { CollectionPicture } from './CollectionPicture';
+import { crestModel } from '../../rendering/collection/crests';
+import { portrait } from '../../rendering/collection/portrait';
 import type { ComponentChildren, RefObject } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { MenuEntry } from '../../shared/menuModel';
@@ -153,9 +156,11 @@ interface TreasureDexProps {
   empty: string;
 }
 
-function TreasureArt({ entry }: { entry: MenuEntry }) {
+function TreasureArt({ entry, active = false }: { entry: MenuEntry; active?: boolean }) {
   const icon = entry.known ? entry.getIcon?.() : undefined;
-  return icon ? (
+  return icon && active ? (
+    <CollectionPicture className="nq-treasure-art" src={icon} />
+  ) : icon ? (
     <img class="nq-treasure-art" src={icon} alt="" />
   ) : (
     <span class="nq-treasure-art" aria-hidden="true">
@@ -169,6 +174,8 @@ export function TreasureDex({ entries, selected, onSelect, listRef, empty }: Tre
   const entry = entries[selected];
   const set = entry?.treasureSet;
   if (!entry || !set) return <RubyLabel text={empty} as="p" />;
+  const area = entry.group;
+  const crest = area ? portrait('crest:' + area, () => crestModel(area), 384, -0.13, 0.18) : '';
   return (
     <div class="nq-treasure-dex">
       <section class="nq-treasure-set" aria-labelledby={titleId}>
@@ -179,7 +186,7 @@ export function TreasureDex({ entries, selected, onSelect, listRef, empty }: Tre
           <RubyLabel text={set.activation} />
         </div>
         <div class="nq-treasure-crest" aria-hidden="true">
-          {set.crest ? <img src={set.crest} alt="" /> : <GameIcon name="star" scale={4} />}
+          {crest ? <CollectionPicture src={crest} active={!!listRef} /> : <GameIcon name="star" scale={4} />}
         </div>
         <RubyLabel text={set.effect} class="nq-treasure-effect" as="p" />
       </section>
@@ -201,7 +208,7 @@ export function TreasureDex({ entries, selected, onSelect, listRef, empty }: Tre
         ))}
       </ul>
       <section class="nq-treasure-detail" aria-live="polite">
-        <TreasureArt entry={entry} />
+        <TreasureArt entry={entry} active={!!listRef} />
         <div>
           <h3>
             <RubyLabel text={entry.known ? entry.name : (entry.tag ?? entry.name)} />

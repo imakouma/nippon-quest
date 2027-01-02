@@ -32,11 +32,11 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'false');
   await expect(page.locator('#game-root canvas')).toHaveCSS('visibility', 'hidden');
   await expect(namePrompt).toHaveCSS('background-image', 'none');
-  await page.evaluate(async () => {
-    const still = new Image();
-    still.src = '/story/aomori/opening-field-3d.webp';
-    await still.decode();
-  });
+  expect(
+    await page.evaluate(() =>
+      performance.getEntriesByType('resource').some((entry) => entry.name.includes('/story/aomori/')),
+    ),
+  ).toBe(false);
   await page.screenshot({ path: testInfo.outputPath('story-name.png') });
   await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
   await namePrompt.getByRole('button', { name: 'これで けってい' }).click();

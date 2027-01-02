@@ -6,8 +6,8 @@ import manifest from '../../assets/sprites/animations/batch-01/manifest.json';
 import {
   characterAnimationReference,
   fixedCharacterAnimationSpec,
-} from '../../src/rendering/characterAnimation';
-import { monsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+} from '../../scripts/animation-production/characterAnimation';
+import { monsterAnimationSpec } from '../../scripts/animation-production/monsterAnimation';
 
 const batch = assignments.batches.find((entry) => entry.batch === 'batch-01')!;
 

@@ -1,4 +1,5 @@
-import { FAINTED_MONSTER_ALPHA, useStaticMonsterTexture } from './monsterAnimation';
+import { timing } from '../../rendering/orchardBattle/effectTiming';
+import { FAINTED_MONSTER_ALPHA } from './monsterAnimation';
 import { isMusubiDama } from '../../shared/musubiDama';
 import type Phaser from 'phaser';
 import type { Element, Monster, Skill } from '../../core/content/schemas';
@@ -14,7 +15,7 @@ type VictoryEvent = Extract<BattleEvent, { t: 'victory' }>;
 
 // 3D演出に合わせる間隔。旧来の点滅は1回120ms、揺れは7コマ各42ms。
 const PULSE_MS = 120;
-const SHAKE_MS = 7 * 42;
+const SHAKE_MS = timing.shake;
 
 /** Phaser-backed operations used by BattleEvent presentation. */
 export interface BattleEventAnimationPort {
@@ -64,8 +65,7 @@ export interface BattleEventAnimationPort {
     currentEnemy(): EnemyView | null;
     patchEnemy(patch: Partial<EnemyView>): void;
     patchAllyHp(id: string, delta: number): void;
-    patchGauge(subject: string, value: number, gain?: number): void;
-    setTurn(turn: number): void;
+    patchGauge(subject: string, value: number): void;
     showCombo(count: number, powerPercent: number): Promise<void>;
     swapPartner(id: string, hp: number): void;
   };
@@ -170,13 +170,12 @@ export class BattleEventAnimator {
             hp: Math.min(state.enemy.stats.hp, (p.hud.currentEnemy()?.hp ?? 0) + event.amount),
           });
         else p.hud.patchAllyHp(event.targetId, event.amount);
-        await p.clock.wait(500);
+        await p.clock.wait(timing.heal);
         return;
       }
       case 'buff': {
         p.audio.play(event.mult >= 1 ? 'buff' : 'miss');
         const sprite = event.side === 'enemy' ? enemy : p.sprites.of(event.targetId);
-        if (event.side === 'enemy' && event.stat === 'def') p.hud.patchEnemy({ defMult: event.mult });
         if (sprite) await p.clock.wait(PULSE_MS);
         return;
       }
@@ -188,7 +187,6 @@ export class BattleEventAnimator {
       }
       case 'weaknessRevealed':
         p.audio.play('scan');
-        p.hud.patchEnemy({ weaknessRevealed: true, weakness: event.element });
         await p.clock.wait(3 * PULSE_MS);
         return;
       case 'miss':
@@ -198,7 +196,6 @@ export class BattleEventAnimator {
         await p.clock.wait(200);
         return;
       case 'turnStart':
-        p.hud.setTurn(event.turn);
         return;
       case 'skipTurn':
         this.patchEnemyStop(event);
@@ -211,7 +208,7 @@ export class BattleEventAnimator {
         return;
       case 'gaugeCharge':
         p.audio.play(event.unlocked.length > 0 || event.value >= event.max ? 'combo' : 'select');
-        p.hud.patchGauge(event.subject, event.value, event.amount);
+        p.hud.patchGauge(event.subject, event.value);
         await p.clock.wait(150);
         return;
       case 'gaugeUse':
@@ -246,19 +243,19 @@ export class BattleEventAnimator {
       case 'recruitAttempt': {
         if (this.musubiPending) {
           this.musubiPending = false;
-          await p.clock.wait(260);
+          await p.clock.wait(timing.settle);
           await fx.resolveMusubiDama('shakes' in event ? (event.shakes ?? 0) : 0, () =>
             p.audio.play('select'),
           );
-          if (!event.success) await p.clock.wait(260);
+          if (!event.success) await p.clock.wait(timing.escape);
         }
         p.audio.play(event.success ? 'recruit' : 'miss');
         if (!event.success) await p.clock.wait(SHAKE_MS);
-        await p.clock.wait(400);
+        await p.clock.wait(timing.result);
         return;
       }
       case 'recruited':
-        await p.clock.wait(640);
+        await p.clock.wait(timing.join);
         return;
       case 'fleeAttempt':
         if (!event.success) {
@@ -307,8 +304,7 @@ export class BattleEventAnimator {
       case 'bossPhase': {
         p.audio.play('crit');
         await p.clock.wait(SHAKE_MS);
-        useStaticMonsterTexture(
-          enemy,
+        enemy.setTexture(
           p.sprites.monsterTexture(p.enemyDefinition(), event.element, `.p${event.phaseIndex}`),
         );
         p.hud.patchEnemy({ element: event.element });

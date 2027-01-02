@@ -9,6 +9,8 @@ const NON_GAME_ASSET_PREFIXES = [
   'assets/items/',
   'assets/motifs/',
   'assets/portraits/',
+  'assets/treasures/',
+  'assets/story/aomori/',
 ] as const;
 
 const questionRoot = fileURLToPath(new URL('../content/questions/', import.meta.url));

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import catalog from '../../assets/catalog.json';
@@ -44,16 +44,17 @@ it('名所の配置は画像の切り出し座標を持たず、幅と高さを�
   }
 });
 
-it('旧道具・顔絵・名所PNGを配信せず、各都道府県のお宝の紋章は維持する', () => {
+it('旧道具・顔絵・名所・紋章・青森の場面原画をゲームに配信しない', () => {
   for (const path of [
+    'treasures/aomori.webp',
+    'story/aomori/paper/9.webp',
     'items/common-musubi-dama.png',
     'portraits/npc-aomori-shop.png',
     'motifs/aomori/ringo.png',
   ])
     expect(isGameAssetPath('assets/' + path), path).toBe(false);
-  expect(catalog.files.filter((f) => /^(items|motifs|portraits)\//.test(f))).toEqual([]);
-  for (const name of readdirSync('content/prefectures').filter((name) => name.endsWith('.json')))
-    expect(catalog.files).toContain('treasures/' + name.replace(/\.json$/, '.webp'));
+  expect(catalog.files.filter((f) => /^(items|motifs|portraits|treasures|story)\//.test(f))).toEqual([]);
+  expect(existsSync('public/story/aomori')).toBe(false);
 });
 
 it('本編の道具・名所・町人は旧画像のキーや顔絵を必要としない', () => {

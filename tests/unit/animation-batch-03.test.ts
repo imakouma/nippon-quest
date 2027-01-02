@@ -2,7 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import assignments from '../../tasks/animation-batch-assignments.json';
 import manifest from '../../assets/sprites/animations/batch-03/manifest.json';
-import { monsterAnimationSpec, type MonsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+import {
+  monsterAnimationSpec,
+  type MonsterAnimationSpec,
+} from '../../scripts/animation-production/monsterAnimation';
 
 const producedIds = [
   'aichi-boss-kinshachi-ou',
