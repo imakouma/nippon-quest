@@ -15,7 +15,7 @@ document.documentElement.style.setProperty('--aspect', String(STAGE_W / STAGE_H)
 document.querySelector('#nq-orientation-notice p')!.textContent = ui.turnScreen;
 const canvas = document.querySelector('canvas')!;
 canvas.setAttribute('aria-label', ja.drag);
-document.title = ja.title;
+document.title = stripRuby(ja.title);
 const field = stage(canvas, document.querySelector<HTMLElement>('#damage')!);
 const endings = { victory: ja.won, defeat: ja.lost, fled: ja.fled, recruited: ja.recruited };
 const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
