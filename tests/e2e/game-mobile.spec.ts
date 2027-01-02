@@ -1640,7 +1640,9 @@ test('広場でカグラビを相棒に選ぶと、イズミコを連れたリ�
   await choice.locator('.nq-story-choice-actions button').last().tap();
   await expect(dialogue).toBeVisible();
   for (let step = 0; step < 10 && (await dialogue.isVisible()); step++) await dialogue.tap();
-  await expect(page.locator('.nq-box-text')).toContainText('イズミコ', { timeout: 20_000 });
+  // 戦闘への切り替えと一文字ずつの表示が終わってから、相手の名前を確認する。
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.nq-box-text')).toContainText('イズミコ');
 });
 
 test('愛知のとこやの会話をタップで進めて限定の髪型と髪色だけを変更できる', async ({ page }, info) => {
