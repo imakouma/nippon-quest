@@ -1,3 +1,4 @@
+import type { Strike } from '../../rendering/orchardBattle/battleBlocking';
 import type { HeroAppearance, HeroBattlePose } from '../../rendering/characters';
 import { arenaForPreview } from './orchardSelection';
 import { show3dError } from '../../ui/require3d';
@@ -89,6 +90,12 @@ export function connectOrchard(
       dropField();
       curtain.remove();
     },
+    enter() {
+      field?.enter();
+    },
+    step(on: boolean) {
+      field?.step(on);
+    },
     victory() {
       field?.victory();
     },
@@ -101,9 +108,9 @@ export function connectOrchard(
     anchor(id: string) {
       return field?.anchor(id);
     },
-    async play(event: BattleEvent) {
+    async play(event: BattleEvent, strike?: Strike) {
       try {
-        await field?.play(event);
+        await field?.play(event, strike);
       } catch (err) {
         unavailable();
         console.warn('3D battle interrupted', err);

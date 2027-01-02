@@ -222,7 +222,7 @@ function lava() {
     for (let j = 0; j < 3; j++) {
       const x = s * (0.928 - j * 0.058),
         z = (j - 1) * 0.301;
-      m.part(z > 0 ? 12 : 11);
+      m.walkingLeg(2 - j);
       rod(p.night, [0.583 * s, 0.574, z], [x, 0.55, z], 0.116, 0.092);
       rod(p.slate, [x, 0.55, z], [x * 1.099, 0.186, z + 0.038], 0.106, 0.04);
       ell(p.vermilion, x, 0.541, z, 0.119, 0.052, 0.107);

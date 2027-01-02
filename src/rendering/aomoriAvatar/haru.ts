@@ -30,7 +30,11 @@ export function createHaru(appearance?: HeroAppearance) {
   );
   if (hat && id) {
     hat.name = id;
-    face.add(hat);
+    if (id === 'aomori-jomon-kubikazari') {
+      // The beads use head-local coordinates but rest on the coat as it scales.
+      hat.position.y = 423;
+      outfit.coat.add(hat);
+    } else face.add(hat);
   }
   face.name = 'head';
   outfit.torso.add(face);

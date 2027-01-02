@@ -46,7 +46,7 @@ export function pincers(m: Model, big: boolean, gold = false) {
     for (let i = 0; i < 3; i++) {
       const x = 0.818 - i * 0.122,
         z = 0.4 - i * 0.385;
-      m.part(z > 0.1 ? 12 : 11);
+      m.walkingLeg(i);
       path(m, c, 0.073, [
         [s * 0.47, 0.547, z * 0.69],
         [s * x, 0.36, z],

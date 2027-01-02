@@ -1,10 +1,68 @@
 import { Matrix4, Mesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
+import { bindHaru, haruPose } from '../../src/rendering/orchardBattle/haruPose';
 import { customHero } from '../../src/rendering/orchardBattle/customHero';
 import { battleMotion, restFrame as idle } from '../../src/rendering/orchardBattle/motion';
 import { HARU_APPEARANCE } from '../../src/shared/haruAppearance';
 import { HARU_SAMPLE_OUTFIT } from '../../src/shared/haruEquipmentPreview';
+
+it.each([0, 1, 2, 3])('keeps raised equipment clear of the face for body %i', (bodyType) => {
+  for (const weapon of ['common-mikazuki-no-yumi', 'common-kaze-no-ogi']) {
+    const actor = createHaru({ ...HARU_APPEARANCE, bodyType, equipment: { weapon } });
+    actor.root.updateMatrixWorld(true);
+    const { ids, skeleton } = bindHaru(actor.root, actor.joints);
+    const pose = haruPose(skeleton);
+    const { head, limbs } = actor.joints;
+    const wrist = limbs.find((l) => l.side < 0)!.arm.wrist;
+    const held = actor.root.getObjectByName(weapon) as Mesh;
+    const positions = held.geometry.getAttribute('position');
+    const point = new Vector3();
+    let closest = Infinity;
+    for (const amount of [0.5, 0.75, 0.9, 1]) {
+      for (const [victory, level] of [
+        [amount, 0],
+        [0, amount],
+        [1, amount],
+      ] as const) {
+        const palette = pose({ ...idle, victory, level });
+        const toHead = new Matrix4()
+          .fromArray(palette, ids.get(head)! * 16)
+          .multiply(head.matrixWorld)
+          .invert()
+          .multiply(new Matrix4().fromArray(palette, ids.get(wrist)! * 16))
+          .multiply(held.matrixWorld);
+        // Invert the rounded cheek profile in face.ts, in head-local units.
+        for (let i = 0; i < positions.count; i++) {
+          const { x, y, z } = point.fromBufferAttribute(positions, i).applyMatrix4(toHead);
+          const cheek = Math.max(0, (18 - y) / 75) ** 2;
+          closest = Math.min(
+            closest,
+            Math.hypot(x / (78 + 10 * cheek), (y - 18) / 75, (z - 5 - 18 * cheek) / 75),
+          );
+        }
+      }
+    }
+    actor.dispose();
+    expect(closest, weapon).toBeGreaterThan(1);
+  }
+});
+
+it('keeps the Jomon pendant on the coat when the head turns', () => {
+  const head = 'aomori-jomon-kubikazari';
+  const actor = createHaru({ ...HARU_APPEARANCE, equipment: { head } });
+  const pendant = actor.root.getObjectByName(head)!;
+  const at = new Vector3();
+  for (const t of [1, 1.06, 1.12]) {
+    actor.animate(t, t * 9, true, t === 1 ? 0 : Math.PI / 2);
+    actor.root.updateMatrixWorld(true);
+    const point = actor.joints.waist.worldToLocal(pendant.localToWorld(new Vector3(0, -139, 63)));
+    if (t === 1) at.copy(point);
+    expect(point.distanceTo(at)).toBeLessThan(0.001);
+    expect(pendant.parent).not.toBe(actor.joints.head);
+  }
+  actor.dispose();
+});
 
 it('keeps the grip fixed to the palm through arm swing, turns and the last step', () => {
   const weapon = 'common-renshu-no-bou';
