@@ -24,18 +24,14 @@ import type { Orbit } from './walk';
 
 const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2 };
 
-// View-space distances are in tile units, even while the camera turns.
-// Reveal just the part of an obstruction that covers Haru. Keep the ground underfoot.
-function surfaceDetail(
+export function surfaceDetail(
   material: T.MeshLambertMaterial,
   focus: T.Vector3,
   grain: T.Texture,
-  cutaway = true,
   cavern = false,
 ) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.cavern = { value: cavern };
-    shader.uniforms.cutaway = { value: cutaway };
     shader.uniforms.haruView = { value: focus };
     shader.uniforms.grainMap = { value: grain };
     // Project from world space so the grain stays still as the camera rotates,
@@ -49,11 +45,10 @@ function surfaceDetail(
       surfaceUV = site.xz + site.y * vec2(0.49,0.82);`,
       );
     shader.fragmentShader =
-      'uniform bool cavern; uniform bool cutaway; uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
-      shader.fragmentShader
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
+      'uniform bool cavern; uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
         if(cavern) {
           vec3 v = -vViewPosition - haruView;
           float radius=length(v);
@@ -62,19 +57,7 @@ function surfaceDetail(
         float fleck = texture2D(grainMap, surfaceUV * .37).r - .5;
         float wash = texture2D(grainMap, surfaceUV * .047).r - .5;
         diffuseColor.rgb *= 1. + .25 * fleck + .13 * wash;`,
-        )
-        .replace(
-          '#include <clipping_planes_fragment>',
-          `#include <clipping_planes_fragment>
-       vec3 delta = -vViewPosition - haruView;
-       vec2 tilt = normalize(vec2(17., 18.));
-       float front = dot(delta.zy, tilt * vec2(1., -1.));
-       if (cutaway && front > 0.40 && dot(delta.yz, tilt) > -0.72) {
-         float radius = length(delta.xy * vec2(1.13, 0.90));
-         float grain = fract(dot(floor(gl_FragCoord.xy), vec2(0.75488, 0.56984)));
-         if (smoothstep(0.71, 1.13, radius) < grain) discard;
-       }`,
-        );
+      );
   };
 }
 
@@ -127,7 +110,6 @@ export function* prepareFieldRenderer(
   const bossProps: T.Box3[] = [];
   const bossScenery: T.Object3D[] = [];
   const fixtures = new Scenery();
-  const fixturePaint = new T.MeshLambertMaterial();
   const guide = new T.Group();
   guide.visible = false;
   let landmarks: T.Box3[] = [];
@@ -175,7 +157,7 @@ export function* prepareFieldRenderer(
   }
   yield;
   const buildings = ground.finish(terrainPaint),
-    details = fixtures.finish(fixturePaint);
+    details = fixtures.finish(terrainPaint);
   scene.add(guide, buildings, details);
   bossScenery.push(buildings, details);
   // Phaser supplies the rewards and open state, including mainland boxes absent from the walk demo.
@@ -207,10 +189,9 @@ export function* prepareFieldRenderer(
   grain.magFilter = T.LinearFilter;
   grain.minFilter = T.LinearMipmapLinearFilter;
   grain.generateMipmaps = grain.needsUpdate = true;
-  surfaceDetail(groundMaterial, focus, grain, !cave, !!cave);
-  if (cave) surfaceDetail(cave.stone, focus, grain, false, true);
+  surfaceDetail(groundMaterial, focus, grain, !!cave);
+  if (cave) surfaceDetail(cave.stone, focus, grain, true);
   surfaceDetail(terrainPaint, focus, grain);
-  surfaceDetail(fixturePaint, focus, grain, false);
 
   const contact = new T.Mesh(
     new T.CircleGeometry(0.36, 28),
