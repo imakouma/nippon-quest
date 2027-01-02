@@ -434,6 +434,11 @@ export class OverworldScene extends Phaser.Scene {
     this.game.events.on('battle:end', onBattleEnd);
     // 非表示のタブでは Phaser のタイマーも止まるため、DOM の復帰イベントでカメラに残った暗転を解消する。
     const onVisible = () => this.clearStuckFade();
+    // 描画が重く縦向き中に update が走らなくても、回転前の長押しで歩き出さない。
+    const onTouchRotation = () => {
+      this.waitRelease = true;
+    };
+    this.touchPortrait.addEventListener('change', onTouchRotation);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -441,6 +446,7 @@ export class OverworldScene extends Phaser.Scene {
       this.encounters.cancel();
       this.fieldFlow.cancel('scene-shutdown');
       this.game.events.off('battle:end', onBattleEnd);
+      this.touchPortrait.removeEventListener('change', onTouchRotation);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', onVisible);
       if (!hadFieldFlow) this.cleanupTransientUi();

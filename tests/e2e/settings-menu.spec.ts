@@ -349,6 +349,7 @@ test('縦向き案内をまたいだ長押しは、新しく押すまで歩行�
   const canvas = await openFieldWithDirectionPad(page);
   const up = page.locator('.nq-fhud .nq-direction-pad-up');
   const touch = await page.context().newCDPSession(page);
+  let held = false;
   const press = async () => {
     const box = (await up.boundingBox())!;
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -356,8 +357,13 @@ test('縦向き案内をまたいだ長押しは、新しく押すまで歩行�
       await up.evaluate((button, p) => button.contains(document.elementFromPoint(p.x, p.y)), point),
     ).toBe(true);
     await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    held = true;
   };
-  const lift = () => touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const lift = async () => {
+    if (!held) return;
+    held = false;
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
   const notice = page.locator('#nq-orientation-notice');
   try {
     await rotateField(touch, false);
@@ -375,6 +381,13 @@ test('縦向き案内をまたいだ長押しは、新しく押すまで歩行�
     await page.waitForTimeout(500);
     expect(await canvas.getAttribute('data-player-tile')).toBe(stopped);
     await lift();
+    await page.waitForFunction(() => {
+      const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+        moving: boolean;
+        waitRelease: boolean;
+      };
+      return !field.waitRelease && !field.moving;
+    });
     await page.waitForTimeout(350);
     expect(await canvas.getAttribute('data-player-tile')).toBe(stopped);
     await press();
