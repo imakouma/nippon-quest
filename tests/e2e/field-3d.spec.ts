@@ -121,3 +121,30 @@ test('WebGL 2 がないときに旧フィールドを表示しない', async ({ 
   await page.getByRole('button', { name: 'よみなおす' }).click();
   await expect(page.getByRole('menuitem', { name: /つづきから/ })).toBeVisible({ timeout: 60_000 });
 });
+
+test('縦長のPCでも仲間の名前入力で3Dプレビューの構図を保つ', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await resume(page);
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-input-ready', 'true', {
+    timeout: 60_000,
+  });
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
+      plazaField(): { nickname(id: string, shot: string): Promise<string> };
+    };
+    void scene.plazaField().nickname('aomori-ringoron', 'aomori/25/iwate-izumiko/aomori-ringoron');
+  });
+  const stage = page.locator('.nq-name-stage[data-rendered="true"]');
+  await expect(stage).toBeVisible({ timeout: 30_000 });
+  const size = () => stage.evaluate((node) => [node.clientWidth, node.clientHeight]);
+  const landscape = await size();
+  await page.setViewportSize({ width: 390, height: 899 });
+  await expect
+    .poll(() => page.locator('.nq-story-name-staged').evaluate((node) => node.getBoundingClientRect().height))
+    .toBeGreaterThan(898);
+  await page.screenshot({ path: info.outputPath('nickname-portrait.png') });
+  await expect.poll(size).toEqual(landscape);
+  await page.getByRole('textbox', { name: 'なまえ' }).fill('りんご');
+  await page.getByRole('button', { name: 'これで けってい' }).click();
+  await expect(stage).toHaveCount(0);
+});
