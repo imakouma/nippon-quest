@@ -3,7 +3,8 @@ import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { homes } from './interior/plan';
 import { appleTownHouse } from './appleTownBuildings';
-import type { Scenery } from './scenery';
+import type { AddTownBuilding } from './townRoadMask';
+import { Scenery } from './scenery';
 import { buildTownGround } from './appleTownGround';
 import { prepareTownLandscape, harbour } from './appleTownScenery';
 
@@ -25,6 +26,7 @@ export function* populateAppleTown(
   fixtures: Scenery,
   plants = world,
   buildings: T.Box3[] = [],
+  add?: AddTownBuilding,
 ) {
   const tiles = town.layers.find((layer) => layer.name === 'background')?.data ?? [];
   const decorations = town.layers.find((layer) => layer.name === 'decor')?.data ?? [];
@@ -32,8 +34,11 @@ export function* populateAppleTown(
   for (const house of homes) {
     yield;
     const model = appleTownHouse(house, tiles, width);
-    buildings.push(new T.Box3().setFromObject(model));
-    world.model(model);
+    const bounds = new T.Box3().setFromObject(model);
+    buildings.push(bounds);
+    const parts = add ? new Scenery() : world;
+    parts.model(model);
+    add?.(parts, bounds);
   }
   tiles.forEach((id, i) => {
     if (id === 94) harbour(world, id, i % width, Math.floor(i / width));

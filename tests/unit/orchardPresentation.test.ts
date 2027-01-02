@@ -5,6 +5,19 @@ import { stage } from '../../src/rendering/orchardBattle/stage';
 import { actionPose, battleView, near, far, trainer } from '../../src/rendering/orchardBattle/direction';
 import { projectPoint } from '../../src/rendering/orchardBattle/geometry';
 
+it('orbits a full circle in both directions without zoom drift on wide and narrow screens', () => {
+  for (const ratio of [2.16, 16 / 9, 1.1, 0.59]) {
+    const initial = battleView(ratio, 0, 0, 0).eye;
+    for (const sign of [-1, 1]) {
+      const opposite = battleView(ratio, sign * Math.PI, 0, 0).eye;
+      expect(opposite[2]).toBeLessThan(0);
+      battleView(ratio, sign * 2 * Math.PI, 0, 0).eye.forEach((v, i) =>
+        expect(v).toBeCloseTo(initial[i]!, 6),
+      );
+    }
+  }
+});
+
 it('keeps trainer, active companion and enemy in the opening shot on landscape, desktop and portrait', () => {
   for (const ratio of [2.16, 16 / 9, 950 / 850, 0.59, 0.46]) {
     const view = battleView(ratio, 0, 0, 0);
@@ -50,9 +63,10 @@ it('leaves room between the trainer, companion and opponent on the field', () =>
   expect(Math.hypot(far[0] - near[0], far[2] - near[2])).toBeGreaterThan(9);
 });
 
-it('keeps the first camera drag active when a second finger moves and lifts', () => {
+it('tracks one camera drag and allows interrupting the shortest return after three idle seconds', () => {
   let frame!: FrameRequestCallback;
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const reduced = { matches: true };
+  vi.stubGlobal('matchMedia', () => reduced);
   vi.stubGlobal('devicePixelRatio', 1);
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => (frame = callback));
   const draw = vi.fn<NonNullable<ReturnType<typeof gpu.renderer>>['draw']>(() => () => [0, 0] as const);
@@ -93,6 +107,35 @@ it('keeps the first camera drag active when a second finger moves and lifts', ()
     canvas.onpointermove!(touch(1, 210));
     frame(400);
     expect(draw.mock.lastCall![1]).toEqual(continuedView);
+    canvas.onpointerdown!(touch(3, 880));
+    canvas.onpointermove!(touch(3, 80));
+    frame(500);
+    expect(draw.mock.lastCall![1].eye[2]).toBeLessThan(0);
+    // Holding a finger never starts the idle countdown, even after multiple turns.
+    canvas.onpointermove!({ ...touch(3, -1440), clientY: 250 } as PointerEvent);
+    frame(5000);
+    const held = draw.mock.lastCall![1];
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(5000);
+    canvas.onlostpointercapture!(touch(3, -1440));
+    frame(7950);
+    expect(draw.mock.lastCall![1]).toEqual(held);
+    reduced.matches = false;
+    frame(8500);
+    // Net drag is 2240px: one turn plus 60 degrees. Only 30 remain halfway back.
+    const halfway = battleView(16 / 9, Math.PI / 6, 0.6, 8.5);
+    draw.mock.lastCall![1].eye.forEach((v, i) => expect(v).toBeCloseTo(halfway.eye[i]!, 6));
+    canvas.onpointerdown!(touch(4, 410));
+    frame(9050);
+    const paused = battleView(16 / 9, Math.PI / 6, 0.6, 9.05);
+    draw.mock.lastCall![1].eye.forEach((v, i) => expect(v).toBeCloseTo(paused.eye[i]!, 6));
+    clock.mockReturnValue(9050);
+    canvas.onlostpointercapture!(touch(4, 410));
+    frame(13100);
+    expect(draw.mock.lastCall![1]).toEqual(battleView(16 / 9, 0, 0, 13.1));
+    reduced.matches = true;
+    frame(13200);
+    expect(draw.mock.lastCall![1]).toEqual(battleView(16 / 9, 0, 0, 0));
+    clock.mockRestore();
   } finally {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();

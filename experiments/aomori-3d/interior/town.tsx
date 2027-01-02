@@ -1,10 +1,4 @@
-import {
-  walkTowns,
-  townRoute,
-  isWalkTown,
-  usesWalkInDoors,
-  type TownId,
-} from '../../../src/shared/walkTowns';
+import { walkTowns, townRoute, isWalkTown, type TownId } from '../../../src/shared/walkTowns';
 import regionLabels from '../content/ja.json';
 import { areas, travelGroup, travelGroups } from '../regions';
 import { roomName } from './roomText';
@@ -36,7 +30,6 @@ function doorPosition(h: House) {
 }
 
 export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, town: TownId) {
-  const walkIn = usesWalkInDoors(town);
   const { homes, availableDoor, nearField, walkTown, townStart } = townPlan(town);
   const rooms = new RoomCache(homes);
   const field = '?region=' + town + '&spawn=from_town';
@@ -74,9 +67,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
         .querySelector<HTMLButtonElement>('.apple-directory header button')
         ?.focus({ preventScroll: true });
   }
-  async function enter() {
-    const house = door();
-    if (inside || map || !house) return;
+  async function enter(house: House) {
     inside = true;
     input.reset();
     update();
@@ -90,7 +81,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     update();
   }
   function update() {
-    const h = door();
+    const h = map ? door() : undefined;
     canvas.dataset.playerTile = walk.tile.x + ',' + walk.tile.z;
     const directory = map && (
       <section class="apple-directory" role="dialog" aria-label={displayText(labels.map)}>
@@ -173,11 +164,6 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
                 <RubyLabel text={northern.to.replace('{place}', areas[town].area.name)} />
               </a>
               <VirtualStick label={labels.move} onDirection={input.stick} />
-              {h && !walkIn && (
-                <button class="apple-btn apple-action apple-enter" data-door={h.id} onClick={enter}>
-                  <RubyLabel text={roomName(h)} /> {labels.enter}
-                </button>
-              )}
             </>
           )}
         </div>
@@ -201,7 +187,6 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
       ) {
         e.preventDefault();
         if (nearField(walk.tile) && !walk.moving) location.assign(field);
-        else if (!walkIn) void enter();
       }
     }
   });
@@ -221,11 +206,9 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   });
   function nextDirection() {
     const direction = input.next();
-    if (walkIn && direction === 'north' && door()) {
-      void enter();
-      return;
-    }
-    return direction;
+    const house = direction === 'north' && door();
+    if (!house) return direction;
+    void enter(house);
   }
   function pose() {
     return { ...walk.position(), moving: walk.moving, phase: walk.phase, facing: walk.facing };
@@ -236,10 +219,9 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   view.animate((now) => {
     if (inside) return;
     view.frame(now, pose(), (delta) => {
-      const old = walk.tile,
-        moving = walk.moving;
+      const old = walk.tile;
       if (!map) walk.advance(delta, nextDirection);
-      if (old !== walk.tile || moving !== walk.moving) update();
+      if (old !== walk.tile && !inside) update();
       const { x, z } = walk.position();
       people.animate(now / 1000, x, z, reduced.matches);
       return pose();
@@ -247,5 +229,5 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     if (!inside && !map && !document.hidden) rooms.approach(walk.tile.x, walk.tile.z);
   });
   update();
-  if (direct) void enter();
+  if (direct) void enter(direct);
 }

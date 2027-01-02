@@ -2,9 +2,21 @@ import { expect, it } from 'vitest';
 import { townDoorsteps } from '../../experiments/aomori-3d/interior/doorsteps';
 import { townMaps } from '../../experiments/aomori-3d/interior/towns';
 import { TOWN_THEMES } from '../../scripts/data/towns';
-import { usesWalkInDoors, walkTowns } from '../../src/shared/walkTowns';
+import { walkTowns } from '../../src/shared/walkTowns';
 
 const towns = walkTowns.filter((id) => TOWN_THEMES[id]?.style !== 'city');
+
+it.each(walkTowns)('%s の全戸は南から歩いて近づけ、通行可能な上方向の道を入口が奪わない', (id) => {
+  const { homes, walkTown, availableDoor } = townDoorsteps(id, townMaps[id]);
+  for (const house of homes) {
+    const { x, z } = house.approach;
+    expect(walkTown({ x, z: z + 1 })).toBe(true);
+    expect(availableDoor({ x, z: z + 1 })).toBeUndefined();
+    expect(walkTown({ x, z })).toBe(true);
+    expect(availableDoor({ x, z })).toBe(house);
+    expect(walkTown({ x, z: z - 1 })).toBe(false);
+  }
+});
 
 it.each(towns)('%s の石畳は店員を除いても全ての通りを3列歩ける', (id) => {
   const map = townMaps[id];
@@ -31,7 +43,6 @@ it.each(towns)('%s の石畳は店員を除いても全ての通りを3列歩け
 it('福島の4軒は南から直進して上入力で入れる。もも屋前の桃の木と街灯は道の外に残す', () => {
   const town = townMaps.fukushima;
   const plan = townDoorsteps('fukushima', town);
-  expect(usesWalkInDoors('fukushima')).toBe(true);
   for (const [x, role] of [
     [6, 'inn'],
     [13, 'shop'],

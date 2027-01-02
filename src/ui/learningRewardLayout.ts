@@ -50,7 +50,7 @@ export function rewardPosition(layer: HTMLElement, notice: HTMLElement) {
   const gap = 12 * scale;
   const elements = [
     ...layer.querySelectorAll(indicators),
-    ...layer.ownerDocument.querySelectorAll('body > .apple-enter, #nq-orientation-notice'),
+    ...layer.ownerDocument.querySelectorAll('#nq-orientation-notice'),
   ];
   const occupied = elements.map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
   const edge = 18 * scale;

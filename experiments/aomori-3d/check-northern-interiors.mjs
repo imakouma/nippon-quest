@@ -72,7 +72,6 @@ function doorsteps(town) {
 
 async function checkTown(page, name, town, profile) {
   const steps = doorsteps(town);
-  const walkIn = ['iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'].includes(town);
   const mobile = profile.hasTouch;
   const errors = [];
   page.on('crash', () => errors.push('crash'));
@@ -89,7 +88,7 @@ async function checkTown(page, name, town, profile) {
   const canvas = room.locator('canvas[data-room]');
   const stick = room.locator('.nq-virtual-stick');
   const leave = room.locator('.apple-leave');
-  const enter = page.locator('.apple-enter');
+  const fieldStick = page.locator('#ui-layer .nq-virtual-stick');
   const directory = page.locator('.apple-directory');
   const action = room.locator('.apple-action');
   const note = room.locator('.apple-message');
@@ -118,12 +117,15 @@ async function checkTown(page, name, town, profile) {
   async function outside(id) {
     await expect(room).toBeHidden();
     await expect(field).toHaveAttribute('data-player-tile', steps[id]);
-    if (walkIn) await expect(enter).toHaveCount(0);
-    else {
-      await expect(enter).toHaveAttribute('data-door', id, { timeout: 30000 });
-      await visible(enter);
-    }
+    await expect(page.locator('.apple-enter')).toHaveCount(0);
+    await visible(fieldStick);
     expect(errors, [name, town, id].join('/')).toEqual([]);
+  }
+  async function walkIn() {
+    if (mobile) {
+      const pad = await fieldStick.boundingBox();
+      await press(fieldStick, { x: pad.width / 2, y: pad.height * 0.2 });
+    } else await page.keyboard.press('ArrowUp');
   }
   async function counter() {
     for (const z of [5, 4, 3]) {
@@ -163,7 +165,7 @@ async function checkTown(page, name, town, profile) {
   await inside('shop');
   await press(leave);
   await outside('shop');
-  const visit = mobile || scope === 'sample' ? ['shop', 'smith'] : Object.keys(steps);
+  const visit = mobile || scope === 'sample' ? ['shop', 'smith', 'inn', 'barber'] : Object.keys(steps);
   for (const id of visit) {
     await press(page.locator('.apple-map'));
     if (id === 'shop' || id === 'smith') {
@@ -181,12 +183,7 @@ async function checkTown(page, name, town, profile) {
     await press(directory.locator('button[data-house="' + id + '"]'));
     await expect(directory).toBeHidden();
     await outside(id);
-    if (!walkIn) await press(enter);
-    else if (mobile) {
-      const fieldStick = page.locator('#ui-layer .nq-virtual-stick');
-      const pad = await fieldStick.boundingBox();
-      await press(fieldStick, { x: pad.width / 2, y: pad.height * 0.2 });
-    } else await page.keyboard.press('ArrowUp');
+    await walkIn();
     await inside(id);
     await capture(id);
     if (id === 'shop') await counter();
@@ -217,7 +214,9 @@ async function checkTown(page, name, town, profile) {
     await press(page.locator('.apple-map'));
     await expect(directory.locator('select')).toHaveValue('okinawa');
     await press(directory.locator('button[data-house="smith"]'));
-    await press(enter);
+    await expect(field).toHaveAttribute('data-player-tile', doorsteps('okinawa').smith);
+    await expect(page.locator('.apple-enter')).toHaveCount(0);
+    await walkIn();
     await expect(canvas).toHaveAttribute('data-town', 'okinawa', { timeout: 30000 });
     await expect(canvas).toHaveAttribute('data-room', 'smith');
   }
@@ -248,7 +247,7 @@ for (const [name, engine, profile] of profiles) {
     }
     expect(checked).toBe(
       profile.hasTouch || scope === 'sample'
-        ? 2 * selected.length
+        ? 4 * selected.length
         : selected.reduce((count, town) => count + Object.keys(doorsteps(town)).length, 0),
     );
   } finally {

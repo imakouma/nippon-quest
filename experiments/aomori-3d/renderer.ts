@@ -4,6 +4,7 @@ import { bridgePaths } from './bridgePaths';
 import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
+import { townStreetView } from './townRoadMask';
 import { prepareNorthernTown } from './northernTown';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
@@ -117,6 +118,7 @@ export function* prepareFieldRenderer(
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   const cave = dungeon ? yield* prepareDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
+  const streetView = town ? townStreetView(town, terrainPaint) : undefined;
   if (cave) {
     bossScenery.push(...scene.children);
     scene.background = new T.Color(0x101020);
@@ -127,9 +129,11 @@ export function* prepareFieldRenderer(
     sun.intensity = 1.84;
     groundMaterial = cave.floor;
   } else if (town) {
-    if (town === 'aomori') yield* populateAppleTown(ground, fixtures);
+    if (town === 'aomori') yield* populateAppleTown(ground, fixtures, ground, [], streetView?.add);
     const layout =
-      town === 'aomori' ? yield* prepareTownGround() : yield* prepareNorthernTown(ground, town, fixtures);
+      town === 'aomori'
+        ? yield* prepareTownGround()
+        : yield* prepareNorthernTown(ground, town, fixtures, streetView?.add);
     groundMaterial = layout.material;
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
@@ -158,6 +162,7 @@ export function* prepareFieldRenderer(
   yield;
   const buildings = ground.finish(terrainPaint),
     details = fixtures.finish(terrainPaint);
+  if (streetView) buildings.add(streetView.root);
   scene.add(guide, buildings, details);
   bossScenery.push(buildings, details);
   // Phaser supplies the rewards and open state, including mainland boxes absent from the walk demo.
@@ -244,6 +249,7 @@ export function* prepareFieldRenderer(
     orbit.advance(reduced.matches ? 500 : delta);
     const view = orbit.turning ? 'turning' : String(((orbit.turns % 4) + 4) % 4);
     if (orbit.turning || view !== lastView) {
+      if (streetView && !orbit.turning) renderer.shadowMap.needsUpdate = true;
       canvas.dataset.view = view;
       lastView = view;
     }
@@ -289,6 +295,7 @@ export function* prepareFieldRenderer(
     const reach = 17 - 8.6 * overhead;
     const altitude = overhead ? Math.sqrt(17 ** 2 + 18 ** 2 - reach ** 2) : 18;
     camera.position.set(reach * Math.sin(orbit.angle), altitude, reach * Math.cos(orbit.angle)).add(target);
+    streetView?.update(target, orbit.angle);
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
