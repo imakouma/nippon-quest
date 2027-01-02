@@ -43,6 +43,14 @@ test('青森のワ・ラッセを陸に表示し、横の道を往復して説�
   }
 
   const inspect = page.getByRole('button', { name: /調べる|しらべる/ });
+  // 壁にぶつかっている間も「しらべる」は表示される。移動が完了してから一度だけ押す。
+  await expect(inspect).toBeVisible();
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      playerLocomotion: { phase: string };
+    };
+    return field.playerLocomotion.phase === 'idle';
+  });
   if (testInfo.project.use.hasTouch) await inspect.tap();
   else await inspect.click();
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
