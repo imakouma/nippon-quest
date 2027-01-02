@@ -182,6 +182,8 @@
     "choiceNumber": "せんたくし {n}",
     "sortMoveEarlier": "{name}を ひとつ まえへ",
     "sortMoveLater": "{name}を ひとつ うしろへ",
+    "sortPick": "{name}を {position}ばんめに えらぶ",
+    "sortUnpick": "{position}ばんめの {name}を とりけす",
     "numberBuildAdd": "{n}を たす",
     "numberBuildRemove": "{n}を へらす",
     "numberBuildClear": "けす",

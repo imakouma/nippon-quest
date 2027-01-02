@@ -23,6 +23,7 @@ import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
 import { MenuIcon } from '../MenuIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
+import { initialMenuIndex } from './menuSelection';
 import { RoadmapView } from './RoadmapView';
 import { TreasurePager, TreasureDex } from './TreasureDex';
 import { RoadmapAtlas } from './RoadmapAtlas';
@@ -81,11 +82,7 @@ export function MenuOverlay({
   onSave,
   onClose,
 }: MenuOverlayProps) {
-  const find = () =>
-    Math.max(
-      0,
-      entries.findIndex((e) => e.key === focusKey),
-    );
+  const find = () => initialMenuIndex(tab, entries, { focusKey });
   const [sel, setSel] = useState(find);
   const [home, setHome] = useState(initialHome);
   const [atlasBook, setAtlasBook] = useState<{ subject?: string; grade?: number; focusKey?: string } | null>(
@@ -103,6 +100,7 @@ export function MenuOverlay({
   const lastTab = useRef(tab);
   if (lastTab.current !== tab) {
     lastTab.current = tab;
+    if (tab === 'monsters') setDexGroup('');
     setDexEntry(null);
     const k = find();
     if (k !== sel) setSel(k);
@@ -136,6 +134,11 @@ export function MenuOverlay({
   useEffect(() => {
     if (home && !dialogRef.current?.contains(document.activeElement)) homeButtonRef.current?.focus();
   }, [home]);
+
+  useLayoutEffect(() => {
+    if (!home && tab === 'monsters')
+      listRef.current?.querySelector('[data-menu-entry].nq-focus')?.scrollIntoView({ block: 'nearest' });
+  }, [activeGroup, home, tab]);
 
   // 一覧を矢印で動かした時も、見た目の選択と実際のフォーカスを一致させる。
   useEffect(() => {
@@ -232,7 +235,8 @@ export function MenuOverlay({
     setHome(true);
   };
   const selectDexGroup = (group: string) => {
-    const index = group ? entries.findIndex((entry) => entry.group === group) : 0;
+    if (tab === 'monsters' && activeGroup === group) return;
+    const index = initialMenuIndex(tab, entries, { group });
     if (index < 0) return;
     playSfx('move');
     setDexEntry(null);

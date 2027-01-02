@@ -441,6 +441,20 @@ button:disabled {
   font-weight: 700;
 }
 
+.pg-tree details[data-kanji-category][open]:has(> .pg-folder-actions) {
+  position: relative;
+}
+
+.pg-tree details[data-kanji-category][open]:has(> .pg-folder-actions) > summary {
+  padding-right: 65px;
+}
+
+.pg-tree details[data-kanji-category] > .pg-folder-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
 .pg-tree button[data-unit] {
   min-width: 0;
   flex: 1;
