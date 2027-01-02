@@ -3,6 +3,7 @@ import type Phaser from 'phaser';
 import type { BattleEvent, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { battleModel } from '../../src/rendering/orchardBattle/battleModel';
+import { bone } from '../../src/rendering/orchardBattle/creaturePose';
 import { far } from '../../src/rendering/orchardBattle/direction';
 import { skillDesign, skillSculpt } from '../../src/rendering/orchardBattle/skillEffects';
 
@@ -34,16 +35,18 @@ type Options = {
 // during actual draws. Both the shadow pass and the colour pass use the same geometry.
 function observeMesh(canvas: Locator, indices: number) {
   return canvas.evaluateHandle(
-    (node, { home, indices }) => {
+    (node, { home, indices, spineY }) => {
       const gl = (node as HTMLCanvasElement).getContext('webgl2')!;
       const bind = gl.bindVertexArray.bind(gl);
       const uniform = gl.uniform3fv.bind(gl);
+      const matrix = gl.uniformMatrix4fv.bind(gl);
       const draw = gl.drawElements.bind(gl);
       const clear = gl.clear.bind(gl);
       let current: WebGLVertexArrayObject | null = null;
       let enemy: WebGLVertexArrayObject | null = null;
       let origin: Float32List | undefined;
       let scale: Float32List | undefined;
+      let torsoY: number | undefined;
       const idle = new Set<number>();
       const effects = new Set<number>();
       let advance = 0;
@@ -52,6 +55,7 @@ function observeMesh(canvas: Locator, indices: number) {
         bind(vao);
         current = vao;
         origin = scale = undefined;
+        torsoY = undefined;
       };
       gl.uniform3fv = (loc, value, offset?, length?) => {
         uniform(loc, value, offset, length);
@@ -59,6 +63,12 @@ function observeMesh(canvas: Locator, indices: number) {
           if (!origin) origin = value;
           else scale = value;
         }
+      };
+      // The rig now breathes by lifting the spine, with a constant whole-body scale.
+      // Snapshot the Y translation from this draw's column-major joint palette.
+      gl.uniformMatrix4fv = (loc, transpose, value, offset = 0, length = 0) => {
+        matrix(loc, transpose, value, offset, length);
+        if (value instanceof Float32Array || Array.isArray(value)) torsoY = value[offset + spineY];
       };
       gl.clear = (mask) => {
         clear(mask);
@@ -71,7 +81,7 @@ function observeMesh(canvas: Locator, indices: number) {
         if (!enemy && homePose && count === indices) enemy = current;
         if (enemy && current === enemy) {
           missing = 0;
-          if (homePose) idle.add(scale[1]!);
+          if (homePose && torsoY !== undefined && Number.isFinite(torsoY)) idle.add(torsoY);
           else idle.clear();
           advance = Math.max(advance, home[0] - origin[0]!, origin[2]! - home[2]);
         } else if (scale[0]! > 0 && scale[0]! < 0.5) {
@@ -87,7 +97,7 @@ function observeMesh(canvas: Locator, indices: number) {
         return { idle: idle.size, advance, effects: [...effects], missing };
       };
     },
-    { home: far, indices },
+    { home: far, indices, spineY: 16 * bone.spine + 13 },
   );
 }
 
