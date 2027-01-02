@@ -7,6 +7,27 @@ import {
 } from '../../src/rendering/orchardBattle/battleBlocking';
 import { trainer, far } from '../../src/rendering/orchardBattle/direction';
 
+it('keeps the moving frame rate through the last rendered stride and interrupted steps', () => {
+  const path = battleBlocking(true);
+  expect(path.moving(0, false)).toBe(false);
+  path.enter(250);
+  expect(path.moving(200, false)).toBe(true);
+  expect(path.moving(900, false)).toBe(true);
+  expect(path.moving(900, true)).toBe(false);
+  expect(path.moving(1050, false)).toBe(false);
+  path.step(true, 1100);
+  expect(path.moving(1150, false)).toBe(true);
+  expect(path.moving(1150, true)).toBe(false);
+  path.step(false, 1160);
+  expect(path.moving(1279, false)).toBe(true);
+  expect(path.moving(1280, false)).toBe(false);
+  path.step(false, 1300);
+  expect(path.moving(1300, false)).toBe(false);
+  path.step(true, 1350);
+  path.reset();
+  expect(path.moving(1350, false)).toBe(false);
+});
+
 it('moves in with the opening walk, steps to command, then turns and leaves the field', () => {
   const path = battleBlocking(true);
   expect(path.at(0, false).hero).toBeLessThan(-4);

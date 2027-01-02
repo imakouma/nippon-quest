@@ -29,6 +29,14 @@ export function battleBlocking(intro: boolean) {
       start = -Infinity;
       from = to = escape = 0;
     },
+    // Keep the faster cadence until a frame has actually drawn the final position.
+    moving(lastFrame: number, still: boolean) {
+      return (
+        !still &&
+        ((Number.isFinite(start) && lastFrame < start + walkMs.partner) ||
+          (from !== to && lastFrame < since + walkMs.step))
+      );
+    },
     at(now: number, still: boolean) {
       const elapsed = now - start;
       const run = still ? 0 : ease((escape - 0.12) / 0.88);

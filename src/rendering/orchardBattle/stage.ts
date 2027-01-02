@@ -129,7 +129,11 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   function frame(ms: number) {
     if (disposed) return;
     frameId = requestAnimationFrame(frame);
-    const moving = tween || tracking || Math.abs(angle - drag) + Math.abs(height - tilt) > 0.001;
+    const moving =
+      tween ||
+      tracking ||
+      blocking.moving(last, reduced.matches) ||
+      Math.abs(angle - drag) + Math.abs(height - tilt) > 0.001;
     if (gpu!.frames ? !gpu!.frames.ready(ms, !!moving) : ms - last < (tween ? 15 : 32)) return;
     const firstFrame = !last,
       dt = Math.min(70, ms - last);
@@ -322,10 +326,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     function spark(pos: Vec, s: number, i: number, long = 1, yaw = 0) {
       objects.push({ mesh: sparks[i]!, origin: pos, scale: [s, s * long, s], material: 4, yaw });
     }
-    effects.draw(objects, (id) => {
-      if (id === index) return paw;
-      return seats[waiting.indexOf(id)];
-    });
+    effects.draw(objects, (id) => (id === index ? paw : seats[waiting.indexOf(id)]), owner);
     const source = usesHero ? owner : paw;
     const start = fromEnemy ? fruit : source,
       end = fromEnemy ? source : fruit;

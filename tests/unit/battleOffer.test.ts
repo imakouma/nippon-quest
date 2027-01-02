@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { battleCues, type BattleCue } from '../../src/rendering/orchardBattle/battleCues';
-import { trainer, far } from '../../src/rendering/orchardBattle/direction';
+import { blend, trainer, far } from '../../src/rendering/orchardBattle/direction';
 import type { Object3D } from '../../src/rendering/orchardBattle/renderer';
 import type { Model } from '../../src/rendering/orchardBattle/geometry';
 
@@ -31,6 +31,15 @@ it.each([false, true])('uses real gift, drink and warning cues, reduced motion %
   const aiming = await play({ kind: 'aim' });
   expect(aiming.objects.some((obj) => obj.origin[0] === trainer[0])).toBe(true);
   expect(aiming.actors.aim).toBe(matches ? 0 : 1);
+  const waiting: Object3D[] = [];
+  const owner = blend(trainer, far, matches ? 0 : 0.043);
+  scene.draw(waiting, () => undefined, owner);
+  expect(waiting).toHaveLength(6);
+  for (const ring of waiting.slice(0, 2)) expect(ring.origin).toEqual([owner[0], 0.06, owner[2]]);
+  for (const pointer of waiting.slice(2)) {
+    const [x, , z] = pointer.origin;
+    expect(Math.hypot(x - owner[0], z - owner[2])).toBeCloseTo(waiting[0]!.scale![0]);
+  }
   const drinks = new Set<number>();
   for (const id of ['mizu', 'shizuku', 'drink', 'elixir']) {
     const result = await play({ kind: 'drink', id: 'common-mana-' + id, target: 'player' });
