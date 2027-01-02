@@ -25,6 +25,7 @@ export function* populateAppleTown(
   fixtures: Scenery,
   plants = world,
   buildings: T.Box3[] = [],
+  houses = world,
 ) {
   const tiles = town.layers.find((layer) => layer.name === 'background')?.data ?? [];
   const decorations = town.layers.find((layer) => layer.name === 'decor')?.data ?? [];
@@ -33,7 +34,7 @@ export function* populateAppleTown(
     yield;
     const model = appleTownHouse(house, tiles, width);
     buildings.push(new T.Box3().setFromObject(model));
-    world.model(model);
+    houses.model(model);
   }
   tiles.forEach((id, i) => {
     if (id === 94) harbour(world, id, i % width, Math.floor(i / width));

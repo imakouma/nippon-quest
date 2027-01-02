@@ -97,7 +97,8 @@ test('りんごの町でメニュー中に届いた報酬は閉じた後に表�
   await notify(page);
   expect(await page.locator('.nq-learning-reward').count()).toBe(0);
   await page.locator('.nq-menu-close').click();
-  await expectClear(page, '.nq-fhud > *, .apple-enter');
+  await expectClear(page, '.nq-fhud > *');
+  await expect(page.locator('.apple-enter')).toHaveCount(0);
   await talk.click();
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await expect(page.locator('.nq-learning-reward')).toHaveCount(0);

@@ -4,6 +4,7 @@ import { bridgePaths } from './bridgePaths';
 import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
+import { townRoadMask } from './townRoadMask';
 import { prepareNorthernTown } from './northernTown';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
@@ -32,8 +33,11 @@ function surfaceDetail(
   grain: T.Texture,
   cutaway = true,
   cavern = false,
+  streets?: T.DataTexture,
 ) {
+  if (streets) material.customProgramCacheKey = () => 'town-streets';
   material.onBeforeCompile = (shader) => {
+    if (streets) shader.uniforms.streetMask = { value: streets };
     shader.uniforms.cavern = { value: cavern };
     shader.uniforms.cutaway = { value: cutaway };
     shader.uniforms.haruView = { value: focus };
@@ -49,6 +53,7 @@ function surfaceDetail(
       surfaceUV = site.xz + site.y * vec2(0.49,0.82);`,
       );
     shader.fragmentShader =
+      (streets ? '#define TOWN_STREETS\nuniform sampler2D streetMask;\n' : '') +
       'uniform bool cavern; uniform bool cutaway; uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
       shader.fragmentShader
         .replace(
@@ -69,6 +74,24 @@ function surfaceDetail(
        vec3 delta = -vViewPosition - haruView;
        vec2 tilt = normalize(vec2(17., 18.));
        float front = dot(delta.zy, tilt * vec2(1., -1.));
+       #ifdef TOWN_STREETS
+         // Stop the sight line at the far edge of the player's three-lane street.
+         // Projecting all the way to a more distant street can cut a shop in half.
+         const float farLane = 2.49;
+         if (front > -farLane) {
+           vec3 ray = vViewPosition * mat3(viewMatrix);
+           vec2 footprint = cameraPosition.xz - ray.xz;
+           float toGround = (cameraPosition.y - ray.y) / ray.y;
+           vec2 feet = cameraPosition.xz + (haruView * mat3(viewMatrix)).xz;
+           if (distance(footprint - ray.xz * toGround, feet) < 0.84) discard;
+           float depth = dot(vViewPosition.zy, tilt * vec2(1., -1.));
+           vec2 street = footprint - ray.xz * min(toGround, (front + farLane) / depth);
+           vec2 size = vec2(textureSize(streetMask, 0));
+           // A tall roof can project past all three lanes. Hide its far edge as well.
+           if (texture2D(streetMask, (street + 0.5) / size).r > 0.5 ||
+               texture2D(streetMask, (mix(footprint, street, 0.5) + 0.5) / size).r > 0.5) discard;
+         }
+       #endif
        if (cutaway && front > 0.40 && dot(delta.yz, tilt) > -0.72) {
          float radius = length(delta.xy * vec2(1.13, 0.90));
          float grain = fract(dot(floor(gl_FragCoord.xy), vec2(0.75488, 0.56984)));
@@ -135,6 +158,7 @@ export function* prepareFieldRenderer(
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   const cave = dungeon ? yield* prepareDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
+  const townBuildings = town ? new Scenery() : undefined;
   if (cave) {
     bossScenery.push(...scene.children);
     scene.background = new T.Color(0x101020);
@@ -145,9 +169,11 @@ export function* prepareFieldRenderer(
     sun.intensity = 1.84;
     groundMaterial = cave.floor;
   } else if (town) {
-    if (town === 'aomori') yield* populateAppleTown(ground, fixtures);
+    if (town === 'aomori') yield* populateAppleTown(ground, fixtures, ground, [], townBuildings);
     const layout =
-      town === 'aomori' ? yield* prepareTownGround() : yield* prepareNorthernTown(ground, town, fixtures);
+      town === 'aomori'
+        ? yield* prepareTownGround()
+        : yield* prepareNorthernTown(ground, town, fixtures, townBuildings);
     groundMaterial = layout.material;
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
@@ -209,6 +235,13 @@ export function* prepareFieldRenderer(
   grain.generateMipmaps = grain.needsUpdate = true;
   surfaceDetail(groundMaterial, focus, grain, !cave, !!cave);
   if (cave) surfaceDetail(cave.stone, focus, grain, false, true);
+  const streets = town ? townRoadMask(town) : undefined;
+  if (townBuildings) {
+    const paint = new T.MeshLambertMaterial();
+    surfaceDetail(paint, focus, grain, true, false, streets);
+    // Keep houses in the same obstacle group for resident placement.
+    buildings.add(townBuildings.finish(paint));
+  }
   surfaceDetail(terrainPaint, focus, grain);
   surfaceDetail(fixturePaint, focus, grain, false);
 
@@ -329,6 +362,7 @@ export function* prepareFieldRenderer(
         }
       }
     });
+    streets?.dispose();
     grain.dispose();
     sun.shadow.dispose();
     draw.dispose();

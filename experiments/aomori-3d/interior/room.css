@@ -118,20 +118,6 @@ dialog.apple-room {
   border-color: #ffdf71;
   color: #ffdf71;
 }
-/* このボタンだけは #ui-layer の外にある。会話や出題の上に残さない。 */
-body:has(#ui-layer :is(.nq-dlg, .nq-cutscene, .nq-bq)) > .apple-enter {
-  visibility: hidden;
-}
-body > .apple-enter {
-  position: fixed;
-  left: 50%;
-  bottom: max(5dvh, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 40;
-  font: clamp(18px, 2.6vw, 30px)/1.25 var(--nq-font);
-  color: #ffdf71;
-  border-color: #ffdf71;
-}
 .apple-fruit {
   position: relative;
   width: 0.86em;

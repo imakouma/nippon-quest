@@ -1,4 +1,4 @@
-import { Box3, Scene, InstancedMesh, Matrix4, Vector3 } from 'three';
+import { Box3, BoxGeometry, Group, Scene, InstancedMesh, Matrix4, Vector3 } from 'three';
 import { expect, test } from 'vitest';
 import { createFieldBoss } from '../../src/rendering/aomoriAvatar/fieldBoss';
 import { placeBoss, residentPlacement, turningRadius } from './actorClearance';
@@ -90,13 +90,24 @@ test('秋田の店先の段差と北海道のひさしに住人が入り込ま�
   const place = residentPlacement(city.finish());
   const position = new Vector3(30, 0, 29);
   place(position);
-  expect(position.z).toBeGreaterThan(29.05);
-  expect(Math.round(position.z)).toBe(29);
+  // The new workshop leaves the keeper's original spot clear.
+  expect(position.toArray()).toEqual([30, 0, 29]);
   expect(
     city.intersects([
       new Box3().setFromCenterAndSize(position.clone().setY(0.95), new Vector3(0.98, 1.9, 0.98)),
     ]),
   ).toBe(false);
+});
+
+test('建物を別の描画グループに分けても、張り出したひさしから住人を同じマス内で離す', () => {
+  const buildings = new Scenery();
+  buildings.put(new BoxGeometry(), 0xffffff, 30, 1.7, 28.1, 2, 0.2, 1);
+  const town = new Group();
+  town.add(buildings.finish());
+  const position = new Vector3(30, 0, 29);
+  residentPlacement(town)(position);
+  expect(position.z).toBeCloseTo(29.12);
+  expect(Math.round(position.z)).toBe(29);
 });
 
 test.each(walkDungeons)('%s の通常・裏ステージで主が開閉どちらの宝箱にも入らない', (id) => {

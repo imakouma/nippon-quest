@@ -6,6 +6,7 @@ import { akitaShopfront } from './akitaShopfronts';
 import { yamagataShopfront } from './yamagataShopfronts';
 import { fukushimaShopfront } from './fukushimaShopfronts';
 import { moriokaShopfront } from './moriokaShopfronts';
+import { townShopfront } from './townShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
 import { townPlan } from './interior/plan';
@@ -47,6 +48,16 @@ const roofs: Record<number, Parameters<typeof createCottage>[0]> = {
   66: 'fukushima',
   67: 'iwate',
   68: 'akita',
+};
+const roofTrim: Record<number, number> = {
+  6: 0x855739,
+  16: 0x365475,
+  17: 0x277a6a,
+  18: 0x883934,
+  65: 0x394459,
+  66: 0xc54529,
+  67: 0xb5d4df,
+  68: 0x956136,
 };
 
 // A raised enamel pictogram is readable from either of the two approach distances.
@@ -168,11 +179,13 @@ function* prepareNorthernBuildings(scene: Scenery, id: NorthTown) {
         continue;
       }
     }
+    const regional = shopfront?.(house) ?? (id === 'iwate' && moriokaShopfront(house, bg, width));
+    const trim = city ? profiles[shopColours[id] ?? 184]![1] : (roofTrim[bg[i - width * 2]!] ?? 0x394459);
+    const storefront = regional || townShopfront(house, city ? cityDepth : undefined, trim);
     if (role !== 'home') {
-      const signZ = z + (shopfront ? 0.31 : 0.406);
-      tradeSign(new RoomArt(world, x - 1.34, signZ, city ? 1.873 : 1.264), role);
+      const signZ = z + (regional ? (shopfront ? 0.31 : 0.406) : 0.35);
+      tradeSign(new RoomArt(world, x - 1.34, signZ, regional ? 1.264 : 1.687), role);
     }
-    const storefront = shopfront?.(house) ?? (id === 'iwate' && moriokaShopfront(house, bg, width));
     if (storefront) {
       world.model(storefront);
     } else if (city) {
@@ -253,8 +266,8 @@ function* prepareNorthernBuildings(scene: Scenery, id: NorthTown) {
   }
   return bounds;
 }
-export function* prepareNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery) {
-  const bounds = yield* prepareNorthernBuildings(world, id);
+export function* prepareNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery, houses = world) {
+  const bounds = yield* prepareNorthernBuildings(houses, id);
   yield* prepareNorthernTownScenery(world, id, fixtures, world, bounds);
   yield;
   return yield* northernGround(id);

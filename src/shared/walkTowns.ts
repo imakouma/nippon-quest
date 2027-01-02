@@ -51,11 +51,6 @@ export type TownId = (typeof walkTowns)[number];
 export function isWalkTown(id: string | null): id is TownId {
   return walkTowns.some((t) => t === id);
 }
-export function usesWalkInDoors(
-  id: TownId | undefined,
-): id is 'iwate' | 'miyagi' | 'akita' | 'yamagata' | 'fukushima' {
-  return id === 'iwate' || id === 'miyagi' || id === 'akita' || id === 'yamagata' || id === 'fukushima';
-}
 export function townRoute(id: TownId) {
   return '?town=' + (id === 'aomori' ? 'apple' : id);
 }
