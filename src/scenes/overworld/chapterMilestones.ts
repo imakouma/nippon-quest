@@ -1,3 +1,4 @@
+import { journeyLines } from './storyDirection';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import type { DialogueLine } from '../../ui/dialogue';
@@ -110,12 +111,17 @@ export function midBossStoryLines(
   companion?: CompanionVoice,
 ): DialogueLine[] {
   if (!STORY_AREAS.has(areaId)) return [];
-  return [
-    { speaker: game.player.name, text: milestoneText('mid', areaId, 'hero') },
-    ...companionLine('mid', areaId, companion),
-    { speaker: t('field.prologueFairy'), text: milestoneText('mid', areaId, 'michiru') },
-    { text: milestoneText('mid', areaId, 'journal') },
-  ];
+  return journeyLines(
+    'mid',
+    areaId,
+    [
+      { speaker: game.player.name, text: milestoneText('mid', areaId, 'hero') },
+      ...companionLine('mid', areaId, companion),
+      { speaker: t('field.prologueFairy'), text: milestoneText('mid', areaId, 'michiru') },
+      { text: milestoneText('mid', areaId, 'journal') },
+    ],
+    companion?.id,
+  );
 }
 
 /** 県のしるしを得たとき、学んだ意味と次の土地への問いを残す。 */
@@ -125,12 +131,17 @@ export function areaBossStoryLines(
   companion?: CompanionVoice,
 ): DialogueLine[] {
   if (!STORY_AREAS.has(areaId)) return [];
-  return [
-    { speaker: game.player.name, text: milestoneText('sign', areaId, 'hero') },
-    ...companionLine('sign', areaId, companion),
-    { speaker: t('field.prologueFairy'), text: milestoneText('sign', areaId, 'michiru') },
-    { text: milestoneText('sign', areaId, 'journal') },
-  ];
+  return journeyLines(
+    'sign',
+    areaId,
+    [
+      { speaker: game.player.name, text: milestoneText('sign', areaId, 'hero') },
+      ...companionLine('sign', areaId, companion),
+      { speaker: t('field.prologueFairy'), text: milestoneText('sign', areaId, 'michiru') },
+      { text: milestoneText('sign', areaId, 'journal') },
+    ],
+    companion?.id,
+  );
 }
 
 /** 青森の地域のぬしが、本来の役目と次の土地への道を思い出す。 */
@@ -152,12 +163,12 @@ export function regionBossStoryLines(areaId: string, regionId: string, bossName:
 export function lastBossStoryLines(areaId: string, playerName: string): DialogueLine[] {
   if (!STORY_AREAS.has(areaId)) return [];
   const base = `field.historyLegacy.${chapterGroup(areaId)}`;
-  return [
+  return journeyLines('history', areaId, [
     { speaker: playerName, text: t(`${base}.hero`) },
     { speaker: t('field.prologueFairy'), text: t(`${base}.michiru`) },
     { text: t(`${base}.journal`) },
     { text: t(`${base}.memory`) },
-  ];
+  ]);
 }
 
 interface IslandEpilogueOptions {
@@ -184,12 +195,12 @@ export function islandBossIntroLines(islandId: string, bossName: string, playerN
   if (!STORY_ISLAND_IDS.has(islandId)) return [];
   const storyId = islandId === 'kyushu-okinawa' ? 'kyushuOkinawa' : islandId;
   const base = `field.islandStory.${storyId}.intro`;
-  return [
+  return journeyLines('challenge', islandId, [
     { speaker: t('field.prologueFairy'), text: t(`${base}.ask`) },
     { speaker: t('field.prologueFairy'), text: t(`${base}.michiru`) },
     { speaker: bossName, text: t(`${base}.boss`) },
     { speaker: playerName, text: t(`${base}.hero`) },
-  ];
+  ]);
 }
 
 /** 第一章の人物と伏線をまとめて回収する東北終幕。 */
@@ -398,6 +409,10 @@ function kyushuOkinawaIslandEpilogueLines(options: IslandEpilogueOptions): Dialo
 
 /** 島ごとの終幕へ振り分ける。 */
 export function islandEpilogueLines(islandId: string, options: IslandEpilogueOptions): DialogueLine[] {
+  return journeyLines('ending', islandId, epilogueScript(islandId, options), options.companion?.id);
+}
+
+function epilogueScript(islandId: string, options: IslandEpilogueOptions): DialogueLine[] {
   if (islandId === 'tohoku') return tohokuIslandEpilogueLines(options);
   if (islandId === 'hokkaido') return hokkaidoIslandEpilogueLines(options);
   if (islandId === 'kanto') return kantoIslandEpilogueLines(options);

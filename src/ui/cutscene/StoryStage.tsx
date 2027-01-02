@@ -56,5 +56,12 @@ export function StoryStage({
       stage.current = undefined;
     };
   }, [appearance, onReady]);
-  return <canvas class={`nq-story-stage ${className}`} data-shot={shot} aria-hidden="true" ref={canvas} />;
+  return (
+    <canvas
+      class={`nq-story-stage ${className}${shot ? ' nq-stage-covers-field' : ''}`}
+      data-shot={shot}
+      aria-hidden="true"
+      ref={canvas}
+    />
+  );
 }

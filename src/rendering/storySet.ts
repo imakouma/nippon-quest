@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { buildJourneyScenery } from './storyDiorama';
 import { festivalLanterns } from './festivalLighting';
 import type { StoryShot } from './storyShots';
 import { buildStoryProp } from './storyProps';
@@ -188,7 +189,7 @@ export function buildStorySet(shot: StoryShot) {
     }
   const lamps = location === 'festival' ? festivalLanterns() : undefined;
   if (lamps) root.add(lamps.root);
-  if (night || location === 'plaza') {
+  if ((!shot.journey && night) || location === 'plaza') {
     for (let i = -6; i <= 6; i++) {
       const y = 2.39 + 0.024 * i * i;
       const x = i * 0.86;
@@ -202,15 +203,27 @@ export function buildStorySet(shot: StoryShot) {
       root.add(glow);
     }
   }
+  const journeyMotion = shot.journey && buildJourneyScenery(root, shot.journey);
   const prop = new T.Group();
   root.add(prop);
   const detail = batch(prop);
   const animateProp = buildStoryProp(shot, prop, detail.add);
   detail.finish();
   world.finish();
-  function animate(time: number) {
+  function animate(time: number, reading = false) {
+    journeyMotion?.(time);
     lamps?.animate(time);
     animateProp(time);
+    if (shot.journey && shot.prop === 'book') {
+      const finale = shot.journey.kind === 'ending';
+      prop.scale.setScalar(reading ? 0.57 : 0.47);
+      prop.position.set(
+        finale ? 1.81 : 0.94,
+        (reading ? 0.81 : 0.69) + 0.028 * Math.sin(time * 2),
+        finale ? 0.42 : 0.64,
+      );
+      prop.rotation.set(-0.41, -0.37 + 0.11 * Math.sin(time), -0.06);
+    }
   }
   return { root, animate, dispose: () => disposeStoryObjects(root) };
 }

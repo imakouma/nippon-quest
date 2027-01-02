@@ -85,9 +85,9 @@ export function attachAomoriView(
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let lastLight: string | undefined;
         const hide = () => view.update(performance.now(), true, []);
-        // The dialogue backdrop is opaque only while it contains a story stage.
-        // The live collection also follows transitions between staged and plain lines.
-        const stages = document.getElementsByClassName('nq-dlg-stage');
+        // Both full-screen and dialogue stages cover the field when a set is present.
+        // Transparent conversations must keep the live location behind the actors.
+        const stages = document.getElementsByClassName('nq-stage-covers-field');
         let presented = false;
         const update = () => {
           if (doors?.inside() || stages.length) return;

@@ -33,12 +33,19 @@ export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knock
   }
   root.updateMatrixWorld(true);
 
+  const result = bakeModel(root, bindHaru(root, joints));
+  dispose();
+  return result;
+}
+
+// Flatten the same Three.js assets used by the field and inventory into a battle draw.
+export function bakeModel(root: Object3D, bind?: ReturnType<typeof bindHaru>) {
   const result = model();
-  const { ids, skeleton } = bindHaru(root, joints);
   let count = 0;
-  root.traverse((node) => {
-    if (node instanceof Mesh) count += node.geometry.getAttribute('position').count;
-  });
+  if (bind)
+    root.traverse((node) => {
+      if (node instanceof Mesh) count += node.geometry.getAttribute('position').count;
+    });
   const jointIds = new Uint8Array(count);
   const point = new Vector3();
   const normal = new Vector3();
@@ -53,9 +60,11 @@ export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knock
     const normalMatrix = new Matrix3().getNormalMatrix(matrixWorld);
     const start = result.vertices.length / 9;
     // Hats, held weapons and boots move with their nearest articulated parent.
-    let joint: Object3D | null = object;
-    while (joint && !ids.has(joint)) joint = joint.parent;
-    if (joint) jointIds.fill(ids.get(joint)!, start, start + positions.count);
+    if (bind) {
+      let joint: Object3D | null = object;
+      while (joint && !bind.ids.has(joint)) joint = joint.parent;
+      if (joint) jointIds.fill(bind.ids.get(joint)!, start, start + positions.count);
+    }
     for (let i = 0; i < positions.count; i++) {
       point.fromBufferAttribute(positions, i).applyMatrix4(matrixWorld);
       normal.fromBufferAttribute(normals, i).applyNormalMatrix(normalMatrix);
@@ -68,7 +77,6 @@ export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knock
     for (let i = 0; i < (indices?.count ?? positions.count); i++)
       result.indices.push(start + (indices?.getX(i) ?? i));
   });
-  dispose();
-  result.rig = { joints: jointIds, pose: haruPose(skeleton) };
+  if (bind) result.rig = { joints: jointIds, pose: haruPose(bind.skeleton) };
   return result;
 }

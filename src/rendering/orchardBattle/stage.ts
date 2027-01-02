@@ -1,5 +1,6 @@
 import type { HeroAppearance, HeroBattlePose } from '../characters';
-import { skillEffect } from './skillEffects';
+import { battleBlocking, bladeMotion, bladeTrail, walkMs, type Strike } from './battleBlocking';
+import { skillEffect, skillDesign } from './skillEffects';
 import { battleCues } from './battleCues';
 import { battleModel } from './battleModel';
 import { starters } from './eastRoster';
@@ -29,6 +30,8 @@ interface Cast {
   fainted: number[];
   appearance?: HeroAppearance;
   heroPose?: () => HeroBattlePose;
+  intro?: boolean;
+  slash?: () => void;
 }
 export function heroMotion(pose: HeroBattlePose | undefined, now: number, reduced: boolean) {
   const ms = pose ? Math.max(0, now - pose.since) : 0;
@@ -73,6 +76,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     return gpu.upload(m);
   });
   const cues = performanceCues();
+  const blocking = battleBlocking(!!cast?.intro);
+  const trails = new Map<Strike, typeof boy>();
+  let strike: Strike | undefined;
   let moveCue = attackCue(undefined, false, false, false);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = active,
@@ -146,6 +152,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
     const { action: attack, missed } = moveCue;
     const cue = effects.pose();
+    const path = blocking.at(ms, reduced.matches);
+    const blade = strike && launch >= 0 ? bladeMotion(strike, launch) : undefined;
     const reaction: Action = missed ? 'miss' : hit ? 'hurt' : 'idle';
     const heroPose = cues.sample(
       'hero',
@@ -170,7 +178,34 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const ally = usesHero ? trainer : near;
     const facing = usesHero ? heroHeading : heading;
     const heroHit = usesHero && fromEnemy ? impact : 0;
-    const owner = blend(trainer, far, -0.023 * heroHit);
+    const owner = blend(
+      trainer,
+      far,
+      cue.giving + (blade?.advance ?? 0) + 0.043 * path.step - 0.023 * heroHit,
+    );
+    heroPose.sip = cue.sip;
+    heroPose.offer = cue.offer;
+    leadPose.windup = Math.max(leadPose.windup, cue.partnerSip);
+    foePose.windup = Math.max(foePose.windup, cue.aim, cue.giving * 0.67);
+    owner[0] += path.hero;
+    if (blade) {
+      // Pass behind the lead companion on the run in and clear their feet on the return.
+      owner[2] -= 0.94 * Math.sin((PI * blade.advance) / 0.84);
+      owner[1] += blade.lift;
+      heroPose.sweep = blade.sweep;
+      heroPose.thrust = blade.thrust;
+      heroPose.overhead = blade.overhead;
+      heroPose.strike = Math.max(heroPose.strike, blade.first);
+      heroPose.moving =
+        ease(blade.advance * 5) * (1 - ease((blade.advance - 0.57) * 5)) * (1 - blade.overhead);
+      heroPose.phase = blade.advance * 8 * PI;
+    } else if (cue.giving) {
+      heroPose.moving = Math.min(1, cue.giving * 8, (0.79 - cue.giving) * 8);
+      heroPose.phase = cue.giving * 8 * PI;
+    } else if (path.hero || path.step) {
+      heroPose.moving = Math.max(sin(path.step * PI), Math.min(1, Math.abs(path.hero)));
+      heroPose.phase = (path.step + path.hero) * PI;
+    }
     const motion = heroMotion(cast?.heroPose?.(), ms, reduced.matches);
     owner[1] += motion.lift;
     let avatar = boy;
@@ -185,6 +220,11 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     }
     const paw = blend(near, far, usesHero ? 0 : fromEnemy ? -impact * 0.047 : advance);
 
+    paw[0] += path.partner;
+    if (path.partner) {
+      leadPose.moving = Math.min(1, Math.abs(path.partner));
+      leadPose.phase = path.partner * PI;
+    }
     const fruit = cue.joined
       ? blend(far, near, 0.62 * cue.joined)
       : blend(far, ally, fromEnemy ? advance : -impact * 0.049);
@@ -200,13 +240,13 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const brace = fromEnemy ? lunge : -impact;
     const a = swapScale,
       b = 1.09 * (1 - exit) * cue.size;
-    const objects: Object3D[] = [
-      ...fixed,
-      {
+    const objects: Object3D[] = [...fixed];
+    if (!path.hidden)
+      objects.push({
         mesh: avatar,
         motion: heroPose,
         origin: owner,
-        yaw: heroHeading - motion.turn,
+        yaw: heroHeading - 1.28 * cue.sip - motion.turn + path.turn + (blade?.turn ?? 0),
         scale: [1.15, 1.15, 1.15],
         material: 2,
         stance:
@@ -217,20 +257,29 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
           motion.arm -
           0.46 * motion.down,
         glint: heroHit * 0.63,
-      },
-    ];
-    if (partnerVisible)
+      });
+    if (blade && strike && blade.trail > 0.001) {
+      const r = 0.72 + 0.28 * blade.trail;
+      objects.push({
+        mesh: trails.get(strike)!,
+        origin: [owner[0], owner[1] + 1.38, owner[2]],
+        yaw: heroHeading + (strike === 'spin' ? blade.turn : 0),
+        scale: [r, blade.first ? -r : r, r],
+        material: 4,
+      });
+    }
+    if (partnerVisible && !path.hidden)
       objects.push({
         mesh: pals[index]!,
         motion: leadPose,
         origin: paw,
-        yaw: heading - 0.087 + 0.025 * sin(t * 1.82),
+        yaw: heading + path.turn - 0.087 + 0.025 * sin(t * 1.82),
         scale: [a, a, a],
         material: 2,
         stance: lean,
         glint: fromEnemy && !usesHero ? impact * 0.61 : 0,
       });
-    if (partnerVisible) {
+    if (partnerVisible && !path.hidden) {
       waiting.forEach((id, slot) => {
         if (knockedOut.has(id)) return;
         const phase = t * 2.2 + id;
@@ -240,14 +289,14 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
         objects.push({
           mesh: pals[id]!,
           motion: cues.sample(id, ms, reduced.matches),
-          origin: [x, hover, z],
-          yaw: Math.atan2(far[0] - x, far[2] - z) + sin(phase * 0.61) * 0.052,
+          origin: [x - 12 * path.running, hover, z],
+          yaw: path.turn + Math.atan2(far[0] - x, far[2] - z) + sin(phase * 0.61) * 0.052,
           scale: [size, size, size],
           material: 2,
         });
       });
     }
-    if (guardGuest)
+    if (guardGuest && !path.hidden)
       objects.push({
         mesh: guardGuest,
         motion: { ...cues.sample(-1, ms, reduced.matches), guard: 0.8 },
@@ -261,7 +310,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
         mesh: opponent,
         motion: foePose,
         origin: fruit,
-        yaw: mix(heading, facing, ease(launch * 5) * ease((1 - launch) * 5)) - PI + 0.02 * sin(t * 2.3),
+        yaw:
+          (cue.aimed ? heroHeading : mix(heading, facing, ease(launch * 5) * ease((1 - launch) * 5))) -
+          PI +
+          0.02 * sin(t * 2.3),
         scale: [b, b, b],
         material: 2,
         stance: brace,
@@ -324,7 +376,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       hud.style.setProperty('--' + slot + '-y', py + 'px');
     }
     pin('enemy', contact && fromEnemy ? far : fruit, 2.28);
-    pin('player', owner, 3.4);
+    pin('player', blade || cue.giving ? trainer : owner, 3.4);
     pin(
       'ally',
       contact && !fromEnemy ? near : paw,
@@ -374,6 +426,17 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       return anchors.get(slot);
     },
     cue: effects.play,
+    clearWarning: effects.clearWarning,
+    enter() {
+      blocking.enter();
+      cues.arrive('hero');
+      if (partnerVisible) cues.arrive(index);
+    },
+    step: blocking.step,
+    async escape() {
+      if (reduced.matches) blocking.leave(1);
+      else await animate(walkMs.escape, blocking.leave);
+    },
     phase(id: string) {
       const mesh = battleModel(id);
       if (mesh) {
@@ -431,6 +494,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       apply: (() => void) | undefined,
       heroAction = false,
       didMiss = false,
+      swing?: Strike,
     ) {
       fromEnemy = enemy;
       moveCue = attackCue(skill, heroAction && !enemy, defending, didMiss);
@@ -439,14 +503,23 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       contact = !skill && !defending && (!heroAction || enemy);
       hit = amount > 0;
       let struck = false;
-      drawSkill = moveCue.projectile ? makeSkill(skill) : undefined;
+      strike = swing;
+      if (strike && !trails.has(strike)) trails.set(strike, gpu.upload(bladeTrail(strike)));
+      const ward = skill && skillDesign(skill).flight === 'orbit';
+      drawSkill = !strike && (moveCue.projectile || ward) ? makeSkill(skill) : undefined;
+      let firstCut = false;
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       if (number) number.textContent = amount ? '−' + amount : '';
       const duration = guard ? 940 : skill && hit ? 1050 : 1540;
       await animate(reduced.matches ? 520 : duration, (p) => {
         launch = reduced.matches ? -1 : p;
+        if (p >= 0.48 && strike === 'cross' && !firstCut && !reduced.matches) {
+          firstCut = true;
+          cast?.slash?.();
+        }
         if (p >= 0.625 && !struck) {
+          if (strike) cast?.slash?.();
           apply?.();
           struck = true;
         }
@@ -455,6 +528,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       if (number) number.hidden = true;
       launch = -1;
       drawSkill = undefined;
+      strike = undefined;
     },
     async finish(won: boolean) {
       if (won) cues.fall('enemy');
@@ -466,6 +540,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     },
     reset() {
       cues.reset();
+      blocking.reset();
       effects.reset();
       index = active;
       tilt = drag = exit = 0;

@@ -1,3 +1,4 @@
+import { strikes, walkMs, type Strike } from '../rendering/orchardBattle/battleBlocking';
 import { connectOrchard } from './battle/orchardConnection';
 import { HERO_DETAIL } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
@@ -588,7 +589,8 @@ export class BattleScene extends Phaser.Scene {
     if (this.palSprite) allies.push([this.palSprite, this.layout.partner.x]);
     allies.forEach(([sp], i) => (sp.x = OFF_RIGHT + i * 120));
     await this.wait(250);
-    await Promise.all(allies.map(([sp, x], i) => this.walk(sp, x, 650 + i * 150)));
+    this.orchard?.enter();
+    await Promise.all(allies.map(([sp, x], i) => this.walk(sp, x, i ? walkMs.partner : walkMs.hero)));
     this.startIdle();
     this.syncViews();
     const name = this.state.enemy.name;
@@ -703,12 +705,13 @@ export class BattleScene extends Phaser.Scene {
   private setStep(on: boolean): void {
     if (on === this.stepped) return;
     this.stepped = on;
+    this.orchard?.step(on);
     const sp = this.heroSprite;
     if (!sp?.active) return;
     this.tweens.add({
       targets: sp,
       x: on ? this.layout.hero.x - READY_STEP : this.layout.hero.x,
-      duration: 120,
+      duration: walkMs.step,
       ease: 'Stepped',
       easeParams: [3],
     });
@@ -996,7 +999,7 @@ export class BattleScene extends Phaser.Scene {
       },
       motion: {
         effects: () => this.fx,
-        heroAttack: () => this.heroAttack(),
+        heroAttack: (kind) => this.heroAttack(kind),
         partnerAttack: (sprite) => this.partnerTackle(sprite),
         enemyAttack: (sprite) => this.enemyAttack(sprite),
         skill: (actorId, enemySide, sprite, stars, targetId, skill, tier, motif) =>
@@ -1032,13 +1035,22 @@ export class BattleScene extends Phaser.Scene {
 
   private async animate(event: BattleEvent): Promise<void> {
     const stageHandlesSkill = this.orchard?.handlesSkill(event);
-    await Promise.all([this.animator.play(event, stageHandlesSkill), this.orchard?.play(event)]);
+    const strike =
+      event.t === 'act' &&
+      event.command === 'attack' &&
+      event.side === 'ally' &&
+      event.actorId === this.state.ally.hero.id
+        ? strikes[this.swings++ % strikes.length]
+        : undefined;
+    await Promise.all([
+      this.animator.play(event, stageHandlesSkill, strike),
+      this.orchard?.play(event, strike),
+    ]);
   }
   private async heroSlash(): Promise<void> {
     const sp = this.heroSprite;
     await this.walk(sp, this.layout.enemy.x + 136, 260);
     playHeroBattleAnimation(sp, 'attack');
-    playSfx('slash');
     await this.wait(180);
     // もどるのはダメージの演出と同時（待たない）
     void this.walk(sp, this.layout.hero.x, 260).then(() => {
@@ -1046,13 +1058,12 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** 主人公の「たたかう」（2 回に 1 回）：敵の 前で 高く とびあがって、上から 切りおろす */
+  /** 主人公の「たたかう」：敵の 前で 高く とびあがって、上から 切りおろす */
   private async heroJumpSlash(): Promise<void> {
     const sp = this.heroSprite;
     await this.walk(sp, this.layout.enemy.x + 190, 220);
     playHeroBattleAnimation(sp, 'attack');
     await this.fx.hopTo(sp, this.layout.enemy.x + 128, this.layout.hero.y, 22 * S, 260);
-    playSfx('slash');
     await this.wait(180);
     void this.walk(sp, this.layout.hero.x, 300).then(() => {
       if (sp.active && this.state.ally.hero.hp > 0) this.startIdlePose(sp, this.layout.hero.y);
@@ -1060,11 +1071,10 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** 主人公の「たたかう」：5 しゅるいを じゅんばんに（横切り → ジャンプ切り → 二連切り → つき → 回転切り） */
-  private heroAttack(): Promise<void> {
-    const k = this.swings++ % 5;
-    if (k === 0) return this.heroSlash();
-    if (k === 1) return this.heroJumpSlash();
-    return this.heroSwing(k === 2 ? 'cross' : k === 3 ? 'thrust' : 'spin');
+  private heroAttack(kind: Strike): Promise<void> {
+    if (kind === 'slash') return this.heroSlash();
+    if (kind === 'jump') return this.heroJumpSlash();
+    return this.heroSwing(kind);
   }
 
   /** 主人公の 二連切り・つき・回転切り：敵の 前まで 走って（つきは ふみこんで）斬る。もどるのは ダメージの演出と同時 */
@@ -1073,8 +1083,6 @@ export class BattleScene extends Phaser.Scene {
     await this.walk(sp, this.layout.enemy.x + (kind === 'thrust' ? 200 : 136), kind === 'thrust' ? 200 : 260);
     playHeroBattleAnimation(sp, 'attack');
     if (kind === 'thrust') await this.fx.hopTo(sp, this.layout.enemy.x + 150, this.layout.hero.y, 2 * S, 100);
-    playSfx('slash');
-    if (kind === 'cross') this.time.delayedCall(150, () => playSfx('slash'));
     await this.fx.swing(kind);
     void this.walk(sp, this.layout.hero.x, 280).then(() => {
       if (sp.active && this.state.ally.hero.hp > 0) this.startIdlePose(sp, this.layout.hero.y);

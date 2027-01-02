@@ -41,6 +41,7 @@ async function advanceLine() {
 it('到着シーンで話者が変わっても3Dの描画先を使い回し、閉じたときに解放する', async () => {
   await act(() => render(<CutsceneOverlay {...props} kind="arrival" />, document.body));
   await vi.waitFor(() => expect(stage.cue).toHaveBeenCalledWith('fairy', undefined, 0));
+  expect(document.querySelector('.nq-stage-covers-field')).toBeNull();
   await advanceLine();
   expect(stage.cue).toHaveBeenLastCalledWith('hero', undefined, 1);
   expect(stage.mount).toHaveBeenCalledTimes(1);
@@ -61,4 +62,18 @@ it('青森の分岐ごとに同じ3D描画先を使い、画像を読まない',
   expect(canvas?.dataset.shot).toBe('aomori/19');
   expect(stage.mount).toHaveBeenCalledTimes(1);
   expect(stage.dispose).not.toHaveBeenCalled();
+});
+
+it('シオリと主人公の発話に合わせ同じ舞台を使い、背後のフィールド更新を止める', async () => {
+  const shot = 'journey/town/miyagi';
+  const lines = [
+    { speaker: 'field.storyHaru', text: '見聞帳', shot },
+    { ...props.lines[1]!, shot },
+  ];
+  await act(() => render(<CutsceneOverlay {...props} lines={lines} kind="arrival" />, document.body));
+  await vi.waitFor(() => expect(stage.cue).toHaveBeenCalledWith('shiori', shot, 0));
+  expect(document.querySelector('canvas.nq-stage-covers-field')).not.toBeNull();
+  await advanceLine();
+  expect(stage.cue).toHaveBeenLastCalledWith('hero', shot, 1);
+  expect(stage.mount).toHaveBeenCalledTimes(1);
 });

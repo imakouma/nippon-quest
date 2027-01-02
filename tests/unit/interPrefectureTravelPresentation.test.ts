@@ -51,8 +51,6 @@ describe('実在交通リンクの表示モデル', () => {
     expect(interPrefectureTravelPresentation(link('tunnel', 'rail'), translate)).toEqual({
       icon: 'travel-tunnel-rail',
       title: '列車[れっしゃ]で トンネルを すすむ',
-      infrastructureLabel: 'トンネル',
-      travelModeLabel: '列車[れっしゃ]',
       routeLabel: '北海道新幹線[ほっかいどうしんかんせん]・青函[せいかん]トンネル',
       departureLabel: '新青森駅[しんあおもりえき]',
       destinationLabel: '新函館北斗駅[しんはこだてほくとえき]',
