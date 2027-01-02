@@ -127,7 +127,12 @@ export function model() {
   function part(id: number) {
     parts.push({ start: vertices.length / 9, id });
   }
-  return { vertices, indices, ell, rod, face, parts, part, rig: undefined as Rig | undefined };
+  // Tag the complete leg from front to back. A long shell or curled tail
+  // shifts the model centre and makes vertex depth unreliable for this.
+  function walkingLeg(row: number, rows = 3) {
+    part(row === 0 ? 12 : row === rows - 1 ? 11 : 21);
+  }
+  return { vertices, indices, ell, rod, face, parts, part, walkingLeg, rig: undefined as Rig | undefined };
 }
 export type Model = ReturnType<typeof model>;
 

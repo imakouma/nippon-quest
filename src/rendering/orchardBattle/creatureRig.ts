@@ -32,8 +32,7 @@ export function creatureRig(id: string, mesh: Model): Rig {
   const { kind, hips, shoulders } = profile;
   const size = measure(mesh);
   const { width, height, depth, center, floor } = size;
-  const quad = kind === 'quad',
-    many = kind === 'crab' || kind === 'insect';
+  const quad = kind === 'quad';
   const swim = kind === 'fish' || kind === 'swim';
   const spread = kind === 'bird' || kind === 'winged' || kind === 'insect' || swim;
   const { vertices: v, parts } = mesh;
@@ -127,8 +126,9 @@ export function creatureRig(id: string, mesh: Model): Rig {
     }
     // Each sculpted boot has a rigid sole and a short compliant shin. A
     // continuous blend across the center seam also works for uncut feet.
-    const explicit = part === 11 || part === 12;
-    const front = part === 12 || (!explicit && (quad || many) && z > 0);
+    const middle = part === 21;
+    const explicit = part === 11 || part === 12 || middle;
+    const front = part === 12 || (!explicit && quad && z > 0);
     const hip = (front && quad ? shoulders : hips) || (explicit ? 0.18 : 0);
     const limb = side + (front ? 2 : 0);
     if (explicit || (!size.hasFeet && hip > 0 && y < hip * 1.14)) {
@@ -137,14 +137,13 @@ export function creatureRig(id: string, mesh: Model): Rig {
       const along = (y - raised) / Math.max(0.15, hip - raised);
       const bend = 1 - ease((along - 0.31) / 0.48);
       const weight = (1 - ease((along - 0.58) / 0.56)) * reach;
-      const middle = many && Math.abs(z) < 0.26;
       const foot = middle ? bone.middle + side : bone.feet + limb;
       const torso = ease(y / Math.max(0.12, hip));
       bind(
         bone.base,
         foot,
         weight * bend,
-        bone.thighs + limb,
+        middle ? bone.spine : bone.thighs + limb,
         weight * (1 - bend),
         bone.spine,
         (1 - weight) * torso,

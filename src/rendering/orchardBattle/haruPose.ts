@@ -94,7 +94,7 @@ export function haruPose({ root, bones, waist, head, limbs }: ReturnType<typeof 
       // Turn the forearm to align the blade at contact and lift it clear of the face.
       const flex = 0.28 + 0.035 * breath + 0.8 * windup + 0.75 * guard + 0.34 * cast + 0.1 * level;
       elbow.rotation.x = -flex + 0.19 * (swing + down) + 0.1 * stride * side;
-      elbow.rotation.y = right ? 0.3 * command + 0.85 * cast + 1.06 * guard + 1.24 * cheer : 0;
+      elbow.rotation.y = right ? 0.3 * command + 0.85 * cast + 1.06 * guard : 0;
       wrist.rotation.set(
         0.08 * passing * side + 0.2 * (swing + cast) + 0.3 * guard + 0.6 * cheer,
         right ? 0.22 * swing + 0.3 * cast + 0.5 * guard + 0.86 * victory + 0.4 * level : -0.18 * cast,
