@@ -195,6 +195,8 @@ describe('question renderer cancellation', () => {
         pairMatchRetry: 'やりなおす',
         sortMoveEarlier: '{name}を まえへ',
         sortMoveLater: '{name}を うしろへ',
+        sortPick: '{name}を {position}ばんめに えらぶ',
+        sortUnpick: '{position}ばんめの {name}を とりけす',
         kanjiTracePrompt: 'なぞろう',
         kanjiTraceStrokes: '（{n}かく）',
         kanjiTraceCanvas: '{kanji}',
@@ -312,6 +314,30 @@ describe('question renderer cancellation', () => {
       await vi.advanceTimersByTimeAsync(2_000);
     });
     expect(container.contains(nextQuestion)).toBe(true);
+  });
+
+  it('sort-order はカード選択と矢印を併用して中断しても表示中の順序を返す', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const controller = new AbortController();
+    const payload = {
+      prompt: 'ならべよう',
+      cards: ['b', 'a', 'c'].map((id) => ({ id, text: id })),
+      answer: ['a', 'b', 'c'],
+    };
+    let result!: ReturnType<QuestionRenderer['mount']>;
+    act(() => {
+      result = sortOrderRenderer.mount(context('sort-order', payload, container, controller.signal));
+    });
+    const pick = (id: string) =>
+      act(() => container.querySelector<HTMLButtonElement>(`[data-card-id="${id}"]`)!.click());
+    pick('c');
+    act(() => container.querySelectorAll<HTMLButtonElement>('.nq-sort-moves button')[1]!.click());
+    expect(container.querySelector('[aria-pressed="true"]')).toBeNull();
+    pick('a');
+    pick('a');
+    act(() => controller.abort());
+    await expect(result).resolves.toMatchObject({ timedOut: true, detail: { order: ['b', 'c', 'a'] } });
   });
 
   it('sort-order は回答後の再描画を経ても採点結果を返す', async () => {
