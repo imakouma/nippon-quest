@@ -18,8 +18,6 @@ export type InterPrefectureTravelIcon =
 export interface InterPrefectureTravelPresentation {
   icon: InterPrefectureTravelIcon;
   title: string;
-  infrastructureLabel: string;
-  travelModeLabel: string;
   routeLabel: string;
   departureLabel: string;
   destinationLabel: string;
@@ -62,7 +60,6 @@ export function interPrefectureTravelPresentation(
   const routeKey = link.labelKey ?? `field.interPrefecture.links.${link.id}.label`;
   const departureKey = link.endpointNameKey ?? `field.interPrefecture.links.${link.id}.${link.currentArea}`;
   const destinationKey = `field.interPrefecture.links.${link.id}.${link.targetArea}`;
-  const infrastructureLabel = translate(`field.interPrefecture.infrastructure.${infrastructure}`);
   const travelModeLabel = translate(`field.interPrefecture.travelMode.${link.travelMode}`);
   const routeLabel = translate(routeKey);
   const departureLabel = translate(departureKey);
@@ -71,8 +68,6 @@ export function interPrefectureTravelPresentation(
   return {
     icon,
     title: translate(`field.interPrefecture.title.${infrastructure}`, { mode: travelModeLabel }),
-    infrastructureLabel,
-    travelModeLabel,
     routeLabel,
     departureLabel,
     destinationLabel,

@@ -15,21 +15,26 @@ const NON_GAME_ASSET_PREFIXES = [
 
 const questionRoot = fileURLToPath(new URL('../content/questions/', import.meta.url));
 const isImage = /\.(?:png|jpe?g|webp|svg|gif|avif)$/i;
-let questionImages: Set<string> | undefined;
+let questionImages: { game: Set<string>; review: Set<string> } | undefined;
 
 // サンプルも問題レビューに必要。生成済みの古いバンドルには依存しない。
-function readQuestionImages(): Set<string> {
+function readQuestionImages() {
   // 数づくりは問題データの指定なしでも、りんごを表示する。
-  const images = new Set(['assets/questions/eigo/apple.png']);
-  function collect(value: unknown): void {
+  const game = new Set(['assets/questions/eigo/apple.png']);
+  const review = new Set<string>();
+  function collect(value: unknown, images: Set<string>): void {
     if (typeof value === 'string' && value.startsWith('questions/') && isImage.test(value))
       images.add('assets/' + value.normalize('NFC'));
-    else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+    else if (value && typeof value === 'object') Object.values(value).forEach((v) => collect(v, images));
   }
   for (const path of readdirSync(questionRoot, { recursive: true, encoding: 'utf8' })) {
-    if (path.endsWith('.json')) collect(JSON.parse(readFileSync(join(questionRoot, path), 'utf8')));
+    if (path.endsWith('.json'))
+      collect(
+        JSON.parse(readFileSync(join(questionRoot, path), 'utf8')),
+        path.startsWith('_samples' + sep) ? review : game,
+      );
   }
-  return images;
+  return { game, review };
 }
 
 export function invalidateQuestionImages(path: string): void {
@@ -42,11 +47,12 @@ export function isHeldLandmark(path: string): boolean {
 }
 
 /** ゲーム本体の配布・カタログ・権利監査に含める素材かを判定する。 */
-export function isGameAssetPath(path: string): boolean {
+export function isGameAssetPath(path: string, includeReview = false): boolean {
   const normalized = path.split(sep).join('/').replace(/^\.\//, '');
   if (normalized.startsWith('assets/questions/') && isImage.test(normalized)) {
     questionImages ??= readQuestionImages();
-    return questionImages.has(normalized.normalize('NFC'));
+    const key = normalized.normalize('NFC');
+    return questionImages.game.has(key) || (includeReview && questionImages.review.has(key));
   }
   return (
     !isHeldLandmark(normalized) &&

@@ -4,6 +4,7 @@
 
 | 探す内容 | 最初に開く資料 | 確認先 |
 | --- | --- | --- |
+| 全国の立体演出、技、旧原画の整理 | [実装と検証](../tasks/3d-follow-through-0102.md)・[旧原画の記録](release/retired-art-0102.json) | `src/rendering/storyJourney.ts`、`src/rendering/orchardBattle/`、`scripts/game-asset-policy.ts` |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
 | 3Dの物語・収集品・戦闘・環境 | [7項目の実装と検査](../tasks/3d-completion.md) | [青森の舞台](../src/rendering/storyStage.ts)・[収集品](../src/rendering/collection/)・[技](../src/rendering/orchardBattle/skillChoreography.ts)・[橋](../src/rendering/hirosakiBridge.ts)・[祭り](../src/rendering/festivalLighting.ts)・[噴気](../experiments/aomori-3d/dungeon/mist.ts) |
 | 旧描画と教材画像の整理 | [整理範囲・検査](../tasks/retire-2d-data.md)・[配信条件](../scripts/game-asset-policy.ts)・[同一教材の統一](../scripts/dedupe-question-images.ts) | [3D一覧順](../src/rendering/orchardBattle/portraitOrder.ts)・[教材画像と名所の検査](../tests/unit/gameAssetDistribution.test.ts) |
