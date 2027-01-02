@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { earnAreaSign } from '../../src/core/progression/eventReward';
 import { completeIsland } from '../../src/core/progression/island';
 import { createNewGame } from '../../src/core/state/newGame';
-import { buildWorldMapRegions } from '../../src/scenes/overworld/worldMapRegions';
-import type { WorldMapData } from '../../src/ui/field/WorldMapOverlay';
+import { worldMapRegionViews } from '../../src/scenes/overworld/mapModels';
+import type { WorldMapData } from '../../src/ui/field/worldMapModel';
 import { content } from './helpers';
 
 const WORLD_MAP = JSON.parse(
@@ -12,42 +12,31 @@ const WORLD_MAP = JSON.parse(
 ) as WorldMapData;
 const TOHOKU = ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'] as const;
 
-describe('にほんちずの 結界と 航路', () => {
-  it('東北を 浄化するまで 北海道は 結界、浄化すると 北海道へ わたれる', async () => {
+describe('本編のにほんちず', () => {
+  it('地方の浄化と訪問済みの県を区別して表示する', async () => {
     const c = await content();
     let gs = createNewGame({ name: 'ハル', grade: 1 }, 0);
-    const hokkaidoOf = () =>
-      buildWorldMapRegions(WORLD_MAP, c, gs, new Set(['aomori'])).find((region) => region.id === 'hokkaido');
-
-    expect(hokkaidoOf()?.status).toBe('stub');
-    expect(hokkaidoOf()?.areas.every((area) => !area.visited)).toBe(true);
-
+    const visited = new Set(['aomori']);
+    const regions = () =>
+      worldMapRegionViews({ data: WORLD_MAP, content: c, game: gs, visited, kana: (s) => s });
+    const area = (id: string) =>
+      regions()
+        .flatMap((r) => r.areas)
+        .find((a) => a.id === id);
+    expect(area('aomori')?.visited).toBe(true);
+    expect(area('hokkaido')?.visited).toBe(false);
     for (const id of TOHOKU) gs = earnAreaSign(gs, id, 1);
     gs = completeIsland(gs, c.world, 'tohoku', 2);
-    const regions = buildWorldMapRegions(WORLD_MAP, c, gs, new Set(['aomori']));
-    expect(regions.find((region) => region.id === 'hokkaido')).toMatchObject({
-      status: 'playable',
-      areas: [expect.objectContaining({ id: 'hokkaido', visited: true })],
-    });
-    expect(regions.find((region) => region.id === 'kanto')?.status).toBe('stub');
-    // 東北の 行ったことの ない 県は、これまでどおり ワープできない
-    const tohoku = regions.find((region) => region.id === 'tohoku');
-    expect(tohoku?.areas.find((area) => area.id === 'iwate')?.visited).toBe(false);
-  });
-
-  it('北海道を 浄化すると 関東の 最初の 県（茨城）へ わたれる', async () => {
-    const c = await content();
-    let gs = createNewGame({ name: 'ハル', grade: 1 }, 0);
-    for (const id of TOHOKU) gs = earnAreaSign(gs, id, 1);
-    gs = completeIsland(gs, c.world, 'tohoku', 2);
-    const kantoOf = () =>
-      buildWorldMapRegions(WORLD_MAP, c, gs, new Set(['aomori'])).find((region) => region.id === 'kanto');
-    expect(kantoOf()?.status).toBe('stub');
-
+    expect(regions().find((r) => r.id === 'tohoku')?.islandBoss.state).toBe('done');
+    expect(area('iwate')?.visited).toBe(false);
+    expect(area('hokkaido')?.visited).toBe(false);
+    visited.add('hokkaido');
+    expect(area('hokkaido')?.visited).toBe(true);
     gs = earnAreaSign(gs, 'hokkaido', 3);
     gs = completeIsland(gs, c.world, 'hokkaido', 4);
-    const kanto = kantoOf();
-    expect(kanto?.status).toBe('playable');
-    expect(kanto?.areas.filter((area) => area.visited).map((area) => area.id)).toEqual(['ibaraki']);
+    expect(regions().find((r) => r.id === 'hokkaido')?.islandBoss.state).toBe('done');
+    expect(area('ibaraki')?.visited).toBe(false);
+    visited.add('ibaraki');
+    expect(area('ibaraki')?.visited).toBe(true);
   });
 });

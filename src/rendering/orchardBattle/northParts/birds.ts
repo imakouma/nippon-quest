@@ -15,8 +15,10 @@ function bird(kind: 'swan' | 'lavender' | 'crane' | 'festival', large: boolean) 
   ell(coat, 0, 0.69, -0.09, 0.51, 0.48, 0.6);
   ell(lavender ? p.lavender : p.paper, 0, 0.65, 0.21, 0.405, 0.37, 0.31);
   for (const s of sides) {
+    m.part(11);
     rod(crane ? p.night : p.orange, [s * 0.18, 0.38, 0], [s * 0.18, 0.09, 0.04], 0.055);
     ell(crane ? p.slate : p.orange, s * 0.18, 0.085, 0.09, 0.116, 0.068, 0.175);
+    m.part(5);
     ell(coat, s * 0.49, 0.88, -0.11, 0.235, 0.38, 0.25, 0, 0, s * (large || crane || star ? -0.84 : 0.5));
     for (let j = 0; j < 5; j++) {
       const spread = large || crane || star;
@@ -43,6 +45,7 @@ function bird(kind: 'swan' | 'lavender' | 'crane' | 'festival', large: boolean) 
         );
       }
     }
+    m.part(15);
     for (let j = 0; j < 3; j++)
       ell(
         j === 0 ? edge : coat,
@@ -56,6 +59,7 @@ function bird(kind: 'swan' | 'lavender' | 'crane' | 'festival', large: boolean) 
         0,
         -s * j * 0.131,
       );
+    m.part(0);
   }
   if (swan || crane)
     shape(m, coat, [

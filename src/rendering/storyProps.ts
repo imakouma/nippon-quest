@@ -8,7 +8,7 @@ const gold = 0xffce61,
   red = 0xdf4739;
 const still = () => {};
 export function buildStoryProp(
-  { prop, id, hero }: StoryShot,
+  { prop, id, hero, journey }: StoryShot,
   root: T.Group,
   add: StampShape,
 ): (seconds: number) => void {
@@ -76,7 +76,26 @@ export function buildStoryProp(
         add('block', 0x81452e, side * 0.41, 0, 0, 0.87, 1.06, 0.12, 0, 0, -side * 0.27);
         add('block', paper, side * 0.39, 0, 0.08, 0.79, 0.98, 0.11, 0, 0, -side * 0.27);
       }
-      add('block', red, 0.16, 0.29, 0.13, 0.08, 0.53, 0.05);
+      if (journey) {
+        for (const side of [-1, 1])
+          for (let i = 0; i < 4; i++)
+            add(
+              'block',
+              0xa07f5a,
+              side * 0.4,
+              0.27 - i * 0.16,
+              0.161,
+              i === 3 ? 0.31 : 0.5,
+              0.029,
+              0.014,
+              0,
+              0,
+              -side * 0.27,
+            );
+        add('post', gold, 0.84, 0.19, 0.28, 0.085, 0.83, 0.085, -0.24);
+        add('peak', wood, 0.95, 0.64, 0.28, 0.09, 0.16, 0.09, -0.24);
+      }
+      add('block', red, 0.16, 0.29, 0.158, 0.08, 0.53, 0.05);
       root.position.z = id === 18 ? 1 : -0.23;
       return (t) => {
         root.position.y = 1.27 + Math.sin(t * 1.5) * 0.045;

@@ -1,3 +1,5 @@
+import { journeyShot, type Journey } from './storyJourney';
+
 /** Stage direction follows the scene numbers in PAPER_THEATER_V92. Scene 5 reuses
  * the partner picker; its following shot introduces the three actual pairings. */
 const sets = {
@@ -76,7 +78,7 @@ const rivals: Record<string, string> = {
   'iwate-izumiko': 'iwate-kodamaru',
   'iwate-kodamaru': 'iwate-kagurabi',
 };
-export function storyShot(key: string, beat = 0) {
+function aomoriStoryShot(key: string, beat: number) {
   const [, scene, selected, recruit] = key.split('/');
   const id = Number(scene);
   const location = keyFor(sets, id);
@@ -109,4 +111,7 @@ export function storyShot(key: string, beat = 0) {
   const night = location === 'festival' || location === 'pass' || [20, 88].includes(id);
   return { id, location, hero, partner, recruit, guest, third, resident, prop, night };
 }
-export type StoryShot = ReturnType<typeof storyShot>;
+export type StoryShot = ReturnType<typeof aomoriStoryShot> & { journey?: Journey };
+export function storyShot(key: string, beat = 0): StoryShot {
+  return key.startsWith('journey/') ? journeyShot(key) : aomoriStoryShot(key, beat);
+}

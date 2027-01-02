@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="106" viewBox="0 0 800 106" role="img" aria-label="りんごが 6こ。2つの まとまりに わけて かんがえましょう。">
-<title>りんごが 6こ。2つの まとまりに わけて かんがえましょう。</title>
-<defs><symbol id="apple" viewBox="0 0 64 64"><g stroke="#283350" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 21Q34 11 27 5" fill="none" stroke="#805034" stroke-width="4"/><path d="M32 16Q33 3 50 4 47 17 32 16Z" fill="#57ba65"/><path d="M32 15 42 9" stroke="#2d7859"/>
- <path d="M32 19C8 6-1 34 14 53Q20 63 32 58Q45 64 52 52C67 26 52 8 32 19Z" fill="#ed4749"/>
- <path d="M49 20Q59 31 45 47Q37 56 15 49Q20 61 32 56Q44 62 51 50Q62 28 49 20" fill="#bf2b48" stroke="none"/><path d="M15 31Q16 25 22 24" fill="none" stroke="#fff" opacity=".8" stroke-width="4"/></g></symbol></defs>
-<rect width="100%" height="100%" rx="12" fill="#fff"/>
-<g fill="#172033" font-family="sans-serif"><g data-ones="6"><use href="#apple" x="18" y="24" width="52" height="52"/><use href="#apple" x="96" y="24" width="52" height="52"/><use href="#apple" x="174" y="24" width="52" height="52"/><use href="#apple" x="252" y="24" width="52" height="52"/><use href="#apple" x="330" y="24" width="52" height="52"/><use href="#apple" x="408" y="24" width="52" height="52"/></g></g>
-</svg>

@@ -59,6 +59,7 @@ function fan(m: Model, color: string) {
 }
 
 function commandFan(m: Model, color: string) {
+  m.part(14);
   m.rod(p.bark, [-0.464, 0.473, 0.193], [-0.68, 1.328, 0.312], 0.031);
   for (const s of sides) {
     const x = -0.66 + s * 0.126;
@@ -67,6 +68,7 @@ function commandFan(m: Model, color: string) {
   }
   gem(m, -0.654, 1.309, 0.383, 0.073, p.gold);
   tassel(m, -0.456, 0.478, 0.19);
+  m.part(0);
 }
 
 function masamune() {

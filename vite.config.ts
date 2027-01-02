@@ -59,7 +59,7 @@ function serveRootDirs(dirs: string[]): Plugin {
       server.watcher.on('all', (_event, path) => invalidateQuestionImages(path));
       server.middlewares.use((req, res, next) => {
         const [url = '', query = ''] = (req.url ?? '').split('?');
-        if (url.startsWith('/assets/') && !isGameAssetPath(decodeURIComponent(url.slice(1)))) {
+        if (url.startsWith('/assets/') && !isGameAssetPath(decodeURIComponent(url.slice(1)), true)) {
           res.statusCode = 404;
           res.end();
           return;
@@ -88,7 +88,7 @@ function serveRootDirs(dirs: string[]): Plugin {
             filter: (source) => {
               const path = relative(root, source);
               return (
-                isGameAssetPath(path) &&
+                isGameAssetPath(path, includeProblemReview) &&
                 (includeProblemReview || !/^content\/question-review-(index|first-page)\.json$/.test(path))
               );
             },

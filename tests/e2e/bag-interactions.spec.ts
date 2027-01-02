@@ -434,6 +434,12 @@ for (const [device, viewport] of [
     test.use({ viewport, hasTouch: true, isMobile: true });
 
     test('控えが先頭のとき、バッグ内の仲間を先頭に指定できる', async ({ page }, info) => {
+      // 低速な3D初期化とバッグ操作の制限時間を分ける。
+      test.setTimeout(90_000);
+      // seedFirstSaveSlot が再読み込みするので、初回はセーブ用の同一オリジンだけを用意する。
+      await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+        times: 1,
+      });
       await page.goto('/');
       const game = createNewGame({ name: 'ハル', grade: 1 });
       const levelCap = xp.hero.length;
@@ -457,31 +463,50 @@ for (const [device, viewport] of [
       await seedFirstSaveSlot(page, game);
       await page.getByRole('menuitem', { name: 'つづきから' }).tap();
       await page.getByRole('button', { name: /スロット 1/ }).tap();
-      await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
-      await page.getByRole('button', { name: /もちもの・へんせい/ }).tap();
-      const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
-      const meters = bag.locator('.nq-bag-hero-bar-value');
-      await expect(meters).toHaveCount(2);
-      await expect(meters.last()).toHaveText(/^\d{7}\/\d{7}$/);
-      expect(
-        await meters.evaluateAll((values) =>
-          values.every(
-            (value) => value.scrollWidth <= value.clientWidth && value.scrollHeight <= value.clientHeight,
-          ),
-        ),
-      ).toBe(true);
-      const companion = bag.locator('.nq-bag-grid [data-bag-key="mon:lead-bag"]');
-      await companion.tap();
-      const setLead = bag.getByRole('button', { name: 'せんとうに' });
-      await setLead.tap({ timeout: 5000 });
-      await expect(companion.locator('.nq-bag-lead')).toHaveText('せんとう');
-      await expect(setLead).toHaveCount(0);
-      const lead = await page.evaluate(() => window.__nq.registry.get('game').party.activeUid);
-      expect(lead).toBe('lead-bag');
-      await page.screenshot({ path: info.outputPath('bag-lead.png') });
-      await bag.getByRole('button', { name: /とじる/ }).press('z');
-      await expect(bag).toHaveCount(0);
-      await expect(page.getByRole('dialog', { name: 'メニュー', exact: true })).toBeVisible();
+      await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
+        timeout: 30_000,
+      });
+      await test.step(
+        'タップで先頭を変更し、バッグを開き直して確認する',
+        async () => {
+          await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+          const menu = page.getByRole('dialog', { name: 'メニュー', exact: true });
+          const open = menu.getByRole('button', { name: /もちもの・へんせい/ });
+          await open.tap();
+          const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
+          const meters = bag.locator('.nq-bag-hero-bar-value');
+          await expect(meters).toHaveCount(2);
+          await expect(meters.last()).toHaveText(/^\d{7}\/\d{7}$/);
+          expect(
+            await meters.evaluateAll((values) =>
+              values.every(
+                (value) => value.scrollWidth <= value.clientWidth && value.scrollHeight <= value.clientHeight,
+              ),
+            ),
+          ).toBe(true);
+          const companion = bag.locator('.nq-bag-grid [data-bag-key="mon:lead-bag"]');
+          const badge = companion.locator('.nq-bag-lead');
+          await companion.tap();
+          await expect(badge).toHaveCount(0);
+          const setLead = bag.getByRole('button', { name: 'せんとうに' });
+          await setLead.tap({ timeout: 5000 });
+          await expect(badge).toHaveText('せんとう');
+          await expect(setLead).toHaveCount(0);
+          const lead = await page.evaluate(() => window.__nq.registry.get('game').party.activeUid);
+          expect(lead).toBe('lead-bag');
+          await page.screenshot({ path: info.outputPath('bag-lead.png') });
+          const close = bag.getByRole('button', { name: /とじる/ });
+          await close.tap();
+          await expect(bag).toHaveCount(0);
+          await expect(menu).toBeVisible();
+          await open.tap();
+          await expect(badge).toHaveText('せんとう');
+          await close.press('z');
+          await expect(bag).toHaveCount(0);
+          await expect(menu).toBeVisible();
+        },
+        { timeout: 30_000 },
+      );
     });
   });
 }

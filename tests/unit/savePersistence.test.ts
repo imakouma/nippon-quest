@@ -37,7 +37,7 @@ vi.mock('localforage', () => ({
 import { createNewGame } from '../../src/core/state/newGame';
 import { load, remove, save, summaries } from '../../src/core/state/save';
 import * as migrations from '../../src/core/state/migrations';
-import type { GameState } from '../../src/core/state/schema';
+import { SCHEMA_VERSION, type GameState } from '../../src/core/state/schema';
 import { beginBattleResume } from '../../src/core/state/battleResume';
 import { createBattle } from '../../src/core/battle/engine';
 import { makeMonster } from '../../src/core/battle/factory';
@@ -190,6 +190,37 @@ describe('セーブ永続化', () => {
 
     expect((await load(1))?.progress.fieldSnapshot).toEqual(state.progress.fieldSnapshot);
   });
+
+  it.each([11, SCHEMA_VERSION])(
+    'v%d の復帰時に不正な物体だけを除き、主人公の向き・正常な物体・進行を保つ',
+    async (schemaVersion) => {
+      const state = fresh(10);
+      const crate = { map: 'aomori-field', tileX: 0, tileY: 7, facing: 'up', visible: false };
+      storage.set('save:1', {
+        ...state,
+        schemaVersion,
+        progress: {
+          ...state.progress,
+          eventsDone: ['aomori.nebuta'],
+          fieldSnapshot: {
+            facing: 'left',
+            objects: {
+              'aomori-field:test-crate': crate,
+              'aomori-field:broken': { ...crate, tileX: 1.5 },
+              'aomori-field:unknown': { ...crate, facing: 'sideways' },
+            },
+          },
+        },
+      });
+
+      const restored = await load(1);
+      expect(restored?.progress.eventsDone).toEqual(['aomori.nebuta']);
+      expect(restored?.progress.fieldSnapshot).toEqual({
+        facing: 'left',
+        objects: { 'aomori-field:test-crate': crate },
+      });
+    },
+  );
 
   it('並行保存を呼び出し順に直列化し、直前の正常状態をバックアップする', async () => {
     await save(1, fresh(10));

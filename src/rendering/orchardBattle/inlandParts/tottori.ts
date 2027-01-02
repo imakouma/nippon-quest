@@ -27,11 +27,15 @@ function pearKnight() {
     m.ell(p.tan, 0.624 * sin((i * PI) / 6), 1.205, 0.588 * cos((i * PI) / 6), 0.021, 0.021, 0.022);
   m.rod(p.brown, [0, 1.48, 0], [0.067, 1.756, 0.022], 0.066, 0.053);
   sprout(m, 0.039, 1.603, 0, 1);
+  m.part(14);
   m.rod(p.brown, [0.844, 0.017, 0.112], [0.844, 1.734, 0.112], 0.042);
   m.ell(p.green, 0.844, 1.813, 0.1, 0.096, 0.135, 0.094);
+  m.part(13);
   for (const s of sides) m.ell(p.leaf, s * 0.65, 0.806, 0.076, 0.21, 0.135, 0.138, 0, 0, -s * 0.58);
+  m.part(14);
   body(m, p.green, [-0.707, 0.73, 0.346], [0.302, 0.389, 0.099], 0.727);
   for (const s of sides) m.rod(p.cream, [-0.698, 0.512, 0.451], [-0.691 + s * 0.193, 0.903, 0.434], 0.019);
+  m.part(0);
   return m;
 }
 
@@ -42,13 +46,16 @@ export function pincers(m: Model, big: boolean, gold = false) {
     for (let i = 0; i < 3; i++) {
       const x = 0.818 - i * 0.122,
         z = 0.4 - i * 0.385;
+      m.walkingLeg(i);
       path(m, c, 0.073, [
         [s * 0.47, 0.547, z * 0.69],
         [s * x, 0.36, z],
         [s * (x + 0.136), 0.089, z + 0.086],
       ]);
       m.ell(p.brick, s * x, 0.366, z, 0.113, 0.094, 0.091);
+      m.part(0);
     }
+    m.part(13);
     m.rod(c, [0.47 * s, 0.813, 0.025], [0.89 * s, h - 0.26, 0.132], 0.125, 0.096);
     m.ell(c, s * 0.883, h - 0.119, 0.133, 0.226, 0.222, 0.176);
     for (const i of sides)
@@ -64,6 +71,7 @@ export function pincers(m: Model, big: boolean, gold = false) {
         10,
       );
     if (big) m.ell(p.orange, s * 0.996, h + 0.009, 0.302, 0.032, 0.082, 0.019);
+    m.part(0);
   }
 }
 function crab(armour: boolean) {
@@ -98,14 +106,18 @@ function washi(ink: boolean) {
   face(m, skin, 0.92, 0.182, 0.878, ink ? 'stern' : 'smile');
   m.rod(p.gold, [0, 0.79, 0.435], [0, 0.719, 0.718], 0.11, 0.008, 5);
   for (const s of sides) {
+    m.part(11);
     m.ell(p.orange, s * 0.183, 0.128, 0.085, 0.113, 0.089, 0.19);
+    m.part(5);
     for (let i = 0; i < 4; i++) {
       const x = s * (0.54 + 0.1 * i),
         y = 0.692 + i * 0.125;
       m.ell(i === 0 ? p.mint : p.white, x, y, -0.065, 0.126, 0.429, 0.139, 0, 0, -s * 0.545);
       m.ell(ink ? p.ink : p.aqua, x + 0.188 * s, y + 0.323, -0.065, 0.097, 0.193, 0.099, 0, 0, -s * 0.545);
     }
+    m.part(15);
     m.ell(p.paper, s * 0.24, 0.593, -0.441, 0.208, 0.179, 0.52, 0.232, s * 0.37);
+    m.part(0);
   }
   for (let i = -1; i <= 1; i++)
     m.ell(i === 0 ? p.ink : p.cloud, i * 0.138, 1.303, -0.086, 0.069, 0.241, 0.13, -0.388, 0, i * 0.23);
@@ -126,6 +138,7 @@ function rakkyo(grown: boolean) {
     ]);
     for (let i = -1; i <= 1; i++) {
       m.ell(p.violet, x + 0.086 * i, 1.456 + i * 0.038, 0, 0.095, 0.153, 0.124, 0, 0, -i * 0.446);
+      m.part(11);
       shape(
         m,
         p.tan,
@@ -137,6 +150,7 @@ function rakkyo(grown: boolean) {
         true,
         9,
       );
+      m.part(0);
     }
     if (grown) {
       m.rod(p.gold, [x, 1.235, 0], [x, 1.377, 0], 0.287, 0.257, 19);
@@ -174,17 +188,21 @@ function sandSpirit(gust: boolean) {
   ]);
   for (const s of sides) {
     m.ell(c, 0.264 * s, 1.039, 0.248, 0.327, 0.208, 0.21);
+    m.part(13);
     m.ell(c, 0.639 * s, 1.043, 0, 0.369, 0.252, 0.226, 0, 0, -0.28 * s);
     m.rod(c, [0.898 * s, 0.942, 0], [0.942 * s, 1.405, 0.103], 0.147, 0.198);
     m.ell(c, 0.948 * s, 1.461, 0.105, 0.228, 0.219, 0.22);
     for (let i = -1; i <= 1; i++) m.ell(p.sand, 0.949 * s + 0.082 * i, 1.514, 0.29, 0.051, 0.091, 0.053);
+    m.part(0);
     if (gust) {
       const points = Array.from({ length: 20 }, (_, i): [number, number, number] => [
         0.94 * s + (0.23 - 0.009 * i) * sin(i * 0.536),
         1.876 + (0.23 - 0.009 * i) * cos(i * 0.536),
         0,
       ]);
+      m.part(13);
       path(m, p.white, 0.028, points);
+      m.part(0);
       m.ell(p.mint, 0.63 * s, 0.521, 0.145, 0.179, 0.052, 0.141, 0, 0, s * 0.349);
     }
   }

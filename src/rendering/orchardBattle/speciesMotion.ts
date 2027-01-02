@@ -1,0 +1,748 @@
+import { regalia } from './bossRegalia';
+
+export type BodyKind =
+  | 'biped'
+  | 'quad'
+  | 'bird'
+  | 'fish'
+  | 'serpent'
+  | 'hover'
+  | 'bounce'
+  | 'insect'
+  | 'heavy'
+  | 'tree'
+  | 'swim'
+  | 'winged'
+  | 'caster'
+  | 'crab';
+
+export interface SpeciesMotion {
+  kind: BodyKind;
+  style: 'slash' | 'ram' | 'cast' | 'peck' | 'slam' | 'spin' | 'lash' | 'bite';
+  speed: number;
+  stride: number;
+  hips: number;
+  shoulders: number;
+}
+
+// The two multipliers tune cadence and reach independently. Pivots are fractions
+// of the full sculpt height from the ground, including hats and crests. Zero
+// omits a joint. On quadrupeds the last two columns locate rear and front legs.
+function profile(
+  kind: BodyKind,
+  style: SpeciesMotion['style'],
+  speed: number,
+  stride: number,
+  hips: number,
+  shoulders: number,
+): SpeciesMotion {
+  return { kind, style, speed, stride, hips, shoulders };
+}
+
+// Group by the existing portrait sheets for visual review. Use explicit model
+// IDs so reordering a sheet never changes a creature's movement.
+const profiles: Readonly<Record<string, SpeciesMotion>> = {
+  // Aomori
+  'aomori-ringoron': profile('bounce', 'ram', 1.17, 0.92, 0.13, 0),
+  'aomori-ringo-knight': profile('biped', 'slash', 1.08, 0.94, 0.16, 0.38),
+  'aomori-nebutan': profile('biped', 'ram', 1.24, 0.91, 0.18, 0.34),
+  'aomori-nebuta-musha': profile('biped', 'slash', 1.11, 0.98, 0.18, 0.36),
+  'aomori-nebuta-taisho': profile('biped', 'slash', 0.94, 1.04, 0.19, 0.42),
+  'aomori-midboss-nebuta-taisho': profile('heavy', 'slash', 0.89, 1.11, 0.19, 0.43),
+  'aomori-doguukun': profile('biped', 'slam', 0.88, 0.85, 0.26, 0.47),
+  'aomori-dogu-jin': profile('heavy', 'slam', 0.75, 1.07, 0.26, 0.43),
+  'aomori-sakurapon': profile('bounce', 'spin', 1.18, 0.93, 0.17, 0),
+  'aomori-hanaikada': profile('swim', 'cast', 0.79, 0.81, 0, 0),
+  'aomori-oka-musha': profile('caster', 'cast', 1.07, 0.99, 0.17, 0.38),
+  'aomori-senbein': profile('bounce', 'spin', 1.28, 0.89, 0.15, 0),
+  'aomori-nabe-shogun': profile('heavy', 'slam', 0.82, 0.89, 0.19, 0.38),
+  'aomori-itakodori': profile('bird', 'peck', 1.14, 1.03, 0.16, 0.48),
+  'aomori-kaza-mimizuku': profile('bird', 'cast', 0.93, 1.19, 0.15, 0.49),
+  'aomori-tsugaru-nurin': profile('biped', 'spin', 1.16, 0.85, 0.13, 0),
+  'aomori-nuri-kagayaki': profile('heavy', 'slam', 0.88, 0.98, 0.14, 0),
+  'aomori-kokeppi': profile('bounce', 'slam', 0.75, 0.72, 0, 0),
+  'aomori-oirase-kokejin': profile('heavy', 'slam', 0.79, 1.09, 0.19, 0.45),
+  'aomori-bunakko': profile('tree', 'cast', 0.86, 0.85, 0.14, 0.36),
+  'aomori-buna-taiju': profile('tree', 'slam', 0.66, 0.93, 0.17, 0),
+  'aomori-umi-nyan': profile('bird', 'peck', 1.23, 0.98, 0.18, 0.47),
+  'aomori-umineko-taicho': profile('bird', 'slash', 1.07, 1.13, 0.19, 0.48),
+  'aomori-magurodo': profile('biped', 'slash', 1.12, 0.88, 0.16, 0.47),
+  'aomori-kuro-magurodo': profile('heavy', 'slash', 0.91, 1.05, 0.17, 0.44),
+  'aomori-himemassu': profile('fish', 'ram', 1.24, 0.93, 0.14, 0.44),
+  'aomori-himemasu-lord': profile('fish', 'cast', 0.98, 1.01, 0.16, 0.44),
+  'aomori-hachiro-ryu': profile('serpent', 'lash', 0.89, 0.99, 0, 0.36),
+  'aomori-boss-tsugaru-no-nushi': profile('serpent', 'bite', 0.71, 1.2, 0, 0),
+  'aomori-lastboss-tsugaru-tamenobu': profile('biped', 'slash', 0.95, 1.18, 0.19, 0.37),
+
+  // east/iwate
+  'iwate-lastboss-minamoto-yoshitsune': profile('biped', 'slash', 1.05, 1.18, 0.23, 0.39),
+  'iwate-wakamekko': profile('hover', 'spin', 1.11, 0.84, 0, 0),
+  'iwate-wakame-ryu': profile('serpent', 'lash', 0.96, 1.12, 0, 0.48),
+  'iwate-okawari-bat': profile('winged', 'spin', 1.1, 0.97, 0, 0.66),
+  'iwate-dragon-blue': profile('serpent', 'bite', 1.03, 1.15, 0, 0.39),
+  'iwate-oo-kappa': profile('biped', 'slam', 0.9, 1.12, 0.22, 0.48),
+  'iwate-boss-konjiki-no-tora': profile('quad', 'bite', 1.07, 1.23, 0.37, 0.44),
+  'iwate-wankosobat': profile('winged', 'ram', 1.29, 0.96, 0, 0.59),
+  'iwate-ryusen-uo': profile('fish', 'ram', 1.21, 0.96, 0.14, 0.46),
+  'iwate-tono-kappa': profile('biped', 'slash', 1.14, 1.03, 0.19, 0.46),
+  'iwate-midboss-tetsubin-game': profile('quad', 'slam', 0.71, 0.82, 0.21, 0.24),
+  'iwate-iwa-kamoshika': profile('quad', 'ram', 1.1, 0.95, 0.34, 0.37),
+  'iwate-hayate-kamoshika': profile('quad', 'ram', 1.33, 1.19, 0.31, 0.35),
+  'iwate-kagurabi': profile('quad', 'bite', 1.19, 1.08, 0.39, 0.37),
+  'iwate-kodamaru': profile('bird', 'peck', 1.15, 1.07, 0.12, 0.43),
+  'iwate-izumiko': profile('winged', 'cast', 1.01, 0.96, 0, 0.54),
+
+  // east/miyagi
+  'miyagi-lastboss-date-masamune': profile('biped', 'slash', 1.03, 1.24, 0.22, 0.4),
+  'miyagi-tanyakki': profile('bounce', 'ram', 1.26, 0.83, 0.13, 0.45),
+  'miyagi-oo-sumibitan': profile('heavy', 'slam', 0.89, 0.98, 0.16, 0.37),
+  'miyagi-sasakama-uo': profile('fish', 'ram', 1.2, 1.02, 0.14, 0.48),
+  'miyagi-zundamaru': profile('bounce', 'ram', 1.24, 0.94, 0.2, 0.35),
+  'miyagi-kokeshina': profile('hover', 'spin', 0.86, 0.87, 0, 0),
+  'miyagi-midboss-tanabata-dori': profile('bird', 'cast', 1.03, 1.19, 0.16, 0.47),
+  'miyagi-boss-mikazuki-shogun': profile('heavy', 'slash', 0.86, 1.19, 0.15, 0.39),
+  'miyagi-sasakama-bushi': profile('biped', 'slash', 1.08, 1.09, 0.15, 0.48),
+  'miyagi-zundagon': profile('biped', 'slam', 0.96, 1.08, 0.17, 0.32),
+  'miyagi-kokeshi-hime': profile('caster', 'cast', 0.84, 0.94, 0, 0.35),
+  'miyagi-shiratorin': profile('bird', 'peck', 1.01, 0.91, 0, 0.46),
+  'miyagi-oohakucho': profile('bird', 'cast', 0.88, 1.21, 0, 0.45),
+
+  // east/akita
+  'akita-lastboss-satake-yoshinobu': profile('biped', 'slash', 0.94, 1.17, 0.23, 0.39),
+  'akita-hanabii': profile('bounce', 'spin', 1.29, 0.95, 0.17, 0.39),
+  'akita-oodama-hanabi': profile('hover', 'spin', 1.18, 1.21, 0, 0),
+  'akita-boss-namahage-ou': profile('heavy', 'slash', 0.86, 1.25, 0.12, 0.47),
+  'akita-midboss-kanto-man': profile('biped', 'slam', 1.01, 0.79, 0.13, 0.32),
+  'akita-kiritanpon': profile('bounce', 'ram', 1.2, 0.83, 0, 0.43),
+  'akita-magewappan': profile('biped', 'ram', 1.06, 0.78, 0.21, 0.5),
+  'akita-akitainu': profile('quad', 'bite', 1.17, 0.98, 0.28, 0.32),
+  'akita-kiritanpo-nabe': profile('heavy', 'slam', 0.84, 0.92, 0.14, 0),
+  'akita-wappa-toride': profile('heavy', 'slam', 0.68, 0.74, 0.14, 0.26),
+  'akita-chuken-maru': profile('quad', 'ram', 1.12, 1.19, 0.27, 0.34),
+
+  // east/yamagata
+  'yamagata-lastboss-matsuo-basho': profile('caster', 'cast', 0.88, 0.96, 0.16, 0.44),
+  'yamagata-yukemurin': profile('hover', 'cast', 0.94, 0.71, 0, 0),
+  'yamagata-yunohana-ryu': profile('serpent', 'lash', 0.91, 1.11, 0, 0),
+  'yamagata-sakuranboy': profile('bounce', 'spin', 1.32, 0.78, 0.14, 0.23),
+  'yamagata-shogi-commander': profile('biped', 'slash', 1.03, 0.93, 0.15, 0.39),
+  'yamagata-imoni-nabe': profile('bounce', 'ram', 0.96, 0.86, 0.14, 0),
+  'yamagata-midboss-juhyon': profile('heavy', 'slam', 0.75, 1.01, 0.18, 0.53),
+  'yamagata-boss-juhyo-no-kami': profile('heavy', 'cast', 0.69, 1.04, 0.16, 0.48),
+  'yamagata-double-cherry': profile('bounce', 'spin', 1.18, 0.96, 0.13, 0.25),
+  'yamagata-ryuo-koma': profile('biped', 'slash', 0.9, 1.07, 0.14, 0.35),
+  'yamagata-jumbo-imoni': profile('heavy', 'slam', 0.76, 0.87, 0.13, 0),
+
+  // east/fukushima
+  'fukushima-lastboss-gamo-ujisato': profile('biped', 'slash', 0.93, 1, 0.17, 0.34),
+  'fukushima-chijiremen': profile('biped', 'spin', 1.22, 1.12, 0.23, 0.36),
+  'fukushima-kura-donburi': profile('heavy', 'slam', 0.86, 0.87, 0.12, 0.29),
+  'fukushima-akabekon': profile('quad', 'ram', 1.13, 0.98, 0.34, 0.36),
+  'fukushima-momorin': profile('bounce', 'ram', 1.19, 0.92, 0.15, 0.36),
+  'fukushima-koboshi': profile('bounce', 'spin', 1.13, 0.96, 0, 0),
+  'fukushima-akabeko-don': profile('quad', 'ram', 0.91, 1.23, 0.3, 0.33),
+  'fukushima-akatsuki-momo': profile('winged', 'cast', 1.03, 1.09, 0.14, 0.37),
+  'fukushima-yaoki-koboshi': profile('bounce', 'slam', 0.89, 1.14, 0, 0),
+  'fukushima-midboss-goshiki-slime': profile('bounce', 'spin', 0.78, 1.07, 0, 0),
+  'fukushima-boss-tsurugajo-no-nushi': profile('bird', 'slash', 1.02, 1.28, 0.14, 0.44),
+
+  // east/hokkaido
+  'hokkaido-lavendori': profile('bird', 'peck', 1.23, 0.94, 0.19, 0.58),
+  'hokkaido-murasaki-kazedori': profile('bird', 'cast', 1.07, 1.19, 0.14, 0.52),
+  'hokkaido-ami-melon': profile('bounce', 'ram', 1.16, 0.91, 0.14, 0),
+  'hokkaido-dodeka-melon': profile('heavy', 'slam', 0.86, 1.07, 0.13, 0.48),
+  'hokkaido-jaga-goron': profile('bounce', 'spin', 1.19, 0.93, 0.15, 0),
+  'hokkaido-jaga-dodon': profile('heavy', 'slam', 0.85, 1.08, 0.15, 0.54),
+  'hokkaido-hotaten': profile('biped', 'spin', 1.27, 0.95, 0.23, 0),
+  'hokkaido-jet-hotate': profile('hover', 'ram', 1.34, 1.22, 0, 0),
+  'hokkaido-kurioneru': profile('winged', 'cast', 1.11, 0.82, 0, 0.45),
+  'hokkaido-ryuhyo-tenshi': profile('winged', 'cast', 0.88, 1.16, 0, 0.47),
+  'hokkaido-kitakon': profile('quad', 'bite', 1.21, 1.11, 0.32, 0.35),
+  'hokkaido-homura-gitsune': profile('quad', 'lash', 1.08, 1.26, 0.29, 0.34),
+  'hokkaido-midboss-setsuzo-golem': profile('heavy', 'slam', 0.71, 0.92, 0.22, 0.52),
+  'hokkaido-boss-higuma-daio': profile('heavy', 'slam', 0.78, 1.25, 0.16, 0.54),
+  'hokkaido-lastboss-clark': profile('caster', 'cast', 0.91, 0.99, 0.29, 0.57),
+
+  // east/ibaraki
+  'ibaraki-nemofin': profile('bird', 'peck', 1.16, 0.97, 0.15, 0.5),
+  'ibaraki-aozora-hime': profile('bird', 'cast', 0.96, 1.23, 0.12, 0.46),
+  'ibaraki-natton': profile('biped', 'lash', 1.26, 0.9, 0.14, 0.37),
+  'ibaraki-warazuto-musha': profile('heavy', 'slash', 0.94, 1.01, 0.14, 0.43),
+  'ibaraki-renkonta': profile('bounce', 'spin', 1.18, 0.86, 0.12, 0.46),
+  'ibaraki-hasu-kabuto': profile('biped', 'slam', 0.97, 0.9, 0.14, 0.47),
+  'ibaraki-hobikin': profile('fish', 'ram', 1.25, 0.88, 0, 0.37),
+  'ibaraki-hobiki-maru': profile('fish', 'ram', 1.03, 1.16, 0, 0.36),
+  'ibaraki-midboss-harutsuge-dori': profile('bird', 'peck', 1.04, 1.17, 0.16, 0.41),
+  'ibaraki-boss-tsukuba-gama-o': profile('bounce', 'slam', 0.79, 1.22, 0.18, 0.38),
+  'ibaraki-lastboss-tokugawa-nariaki': profile('caster', 'cast', 0.9, 1.08, 0.19, 0.34),
+
+  // east/tochigi
+  'tochigi-ichigoro': profile('bounce', 'ram', 1.23, 0.95, 0.15, 0.41),
+  'tochigi-ichigo-ouji': profile('caster', 'cast', 1.06, 0.98, 0.15, 0.41),
+  'tochigi-gyozan': profile('biped', 'spin', 1.16, 0.8, 0.14, 0.34),
+  'tochigi-gyozamurai': profile('biped', 'slam', 0.97, 0.88, 0.12, 0.35),
+  'tochigi-bellmoo': profile('quad', 'ram', 1.14, 0.96, 0.34, 0.36),
+  'tochigi-go-bellmoo': profile('quad', 'ram', 1.01, 1.21, 0.35, 0.36),
+  'tochigi-midboss-oyaishi-don': profile('heavy', 'slam', 0.68, 1.07, 0.24, 0.54),
+  'tochigi-boss-kegon-ryuo': profile('serpent', 'cast', 0.82, 1.16, 0, 0),
+  'tochigi-lastboss-nasu-no-yoichi': profile('caster', 'cast', 1.02, 1.1, 0.19, 0.41),
+
+  // east/gunma
+  'gunma-mayumaru': profile('bounce', 'cast', 0.83, 0.68, 0, 0),
+  'gunma-kinuhane-hime': profile('insect', 'cast', 1.26, 1.12, 0, 0.46),
+  'gunma-purukon': profile('bounce', 'ram', 1.16, 0.92, 0.15, 0),
+  'gunma-dosshirikon': profile('heavy', 'slam', 0.81, 1.02, 0.13, 0.5),
+  'gunma-kyabezukin': profile('bounce', 'spin', 1.15, 0.86, 0.12, 0),
+  'gunma-kyabe-yoroi': profile('heavy', 'slam', 0.89, 0.97, 0.13, 0.41),
+  'gunma-midboss-yumomi-daisho': profile('hover', 'lash', 0.86, 0.87, 0, 0.48),
+  'gunma-boss-gankake-daruma': profile('bounce', 'slam', 0.82, 1.14, 0, 0),
+  'gunma-lastboss-nitta-yoshisada': profile('biped', 'slash', 0.92, 1.13, 0.19, 0.36),
+
+  // east/saitama
+  'saitama-haniwaltz': profile('hover', 'spin', 1.12, 0.92, 0, 0.51),
+  'saitama-haniwa-musha': profile('heavy', 'slam', 0.79, 0.87, 0, 0.47),
+  'saitama-negi-boya': profile('biped', 'ram', 1.32, 0.85, 0.12, 0.33),
+  'saitama-negi-lancer': profile('biped', 'slash', 1.19, 1.01, 0.12, 0.32),
+  'saitama-parissen': profile('biped', 'spin', 1.11, 0.89, 0.15, 0.36),
+  'saitama-dai-barissen': profile('heavy', 'slam', 0.94, 0.97, 0.15, 0.36),
+  'saitama-midboss-gon-yagura': profile('heavy', 'cast', 0.73, 0.72, 0, 0),
+  'saitama-boss-yomatsuri-daio': profile('heavy', 'ram', 0.84, 0.99, 0, 0),
+  'saitama-lastboss-shibusawa-eiichi': profile('caster', 'cast', 0.93, 0.94, 0.17, 0.44),
+
+  // east/chiba
+  'chiba-horipii': profile('biped', 'ram', 1.19, 0.94, 0.13, 0.42),
+  'chiba-peanight': profile('biped', 'slam', 1.05, 0.93, 0.14, 0.41),
+  'chiba-sharirin': profile('bounce', 'ram', 1.21, 0.89, 0.14, 0.39),
+  'chiba-kousui-hime': profile('caster', 'cast', 1.01, 0.95, 0.11, 0.42),
+  'chiba-kujukurin': profile('swim', 'spin', 1.1, 0.83, 0, 0.37),
+  'chiba-naminori-gai': profile('swim', 'ram', 1.29, 1.16, 0, 0.43),
+  'chiba-midboss-inubouken': profile('quad', 'bite', 1.06, 1, 0.26, 0.29),
+  'chiba-boss-shoyu-ryu': profile('serpent', 'lash', 0.82, 1.11, 0, 0.43),
+  'chiba-lastboss-ino-tadataka': profile('caster', 'cast', 0.91, 0.92, 0.15, 0.35),
+
+  // east/tokyo
+  'tokyo-nerikon': profile('hover', 'spin', 1.12, 0.88, 0, 0.4),
+  'tokyo-daikon-zamurai': profile('hover', 'slash', 1.26, 1.09, 0, 0.4),
+  'tokyo-kirariko': profile('hover', 'spin', 0.94, 0.82, 0, 0),
+  'tokyo-kagayakiriko': profile('hover', 'cast', 0.86, 1.02, 0, 0),
+  'tokyo-musasabyun': profile('winged', 'ram', 1.26, 1.11, 0.19, 0.63),
+  'tokyo-tsukiyo-musasabi': profile('winged', 'cast', 1.04, 1.28, 0.16, 0.53),
+  'tokyo-midboss-denpa-oh': profile('heavy', 'cast', 0.82, 0.94, 0.12, 0.4),
+  'tokyo-boss-mihara-no-nushi': profile('heavy', 'slam', 0.7, 1.14, 0.16, 0.47),
+  'tokyo-lastboss-katsushika-hokusai': profile('caster', 'cast', 0.88, 0.97, 0.16, 0.4),
+
+  // east/kanagawa
+  'kanagawa-pichirasu': profile('fish', 'spin', 1.25, 0.92, 0, 0.34),
+  'kanagawa-iwashigun': profile('fish', 'ram', 1.14, 1.13, 0, 0.36),
+  'kanagawa-himitsubakon': profile('biped', 'slam', 0.98, 0.85, 0.14, 0.49),
+  'kanagawa-karakuri-jo': profile('heavy', 'slam', 0.75, 0.89, 0.12, 0.34),
+  'kanagawa-piihyoro': profile('bird', 'peck', 1.15, 1.11, 0.15, 0.48),
+  'kanagawa-kazakiri-tonbi': profile('bird', 'slash', 1.04, 1.32, 0.16, 0.48),
+  'kanagawa-midboss-kurotamagon': profile('heavy', 'slam', 0.78, 1.04, 0.18, 0.36),
+  'kanagawa-boss-yokohama-shishi-oh': profile('quad', 'bite', 0.96, 1.26, 0.24, 0.27),
+  'kanagawa-lastboss-minamoto-yoritomo': profile('biped', 'slash', 0.92, 1.13, 0.18, 0.35),
+
+  // east/niigata
+  'niigata-inahon': profile('biped', 'ram', 1.16, 0.91, 0.14, 0.37),
+  'niigata-minori-maru': profile('biped', 'slam', 0.99, 1.04, 0.14, 0.37),
+  'niigata-hisui-koro': profile('bounce', 'ram', 1.15, 0.96, 0.14, 0),
+  'niigata-hisui-goro': profile('heavy', 'slam', 0.74, 1.11, 0.14, 0.53),
+  'niigata-kotoki': profile('bird', 'peck', 1.18, 0.94, 0.18, 0.55),
+  'niigata-akebono-toki': profile('bird', 'cast', 0.94, 1.17, 0.14, 0.5),
+  'niigata-shiobikin': profile('fish', 'ram', 1.15, 0.98, 0.22, 0.44),
+  'niigata-kitakaze-zake': profile('fish', 'ram', 1.04, 1.17, 0.16, 0.41),
+  'niigata-midboss-sanjaku-don': profile('bounce', 'spin', 0.86, 1.22, 0.11, 0),
+  'niigata-boss-shinanogawa-no-nushi': profile('fish', 'cast', 0.83, 1.19, 0, 0.42),
+  'niigata-lastboss-uesugi-kenshin': profile('biped', 'slash', 1.02, 1.21, 0.2, 0.43),
+
+  // east/yamanashi
+  'yamanashi-budoon': profile('bounce', 'spin', 1.24, 0.86, 0.13, 0),
+  'yamanashi-tawawa-budou': profile('bounce', 'slam', 0.92, 0.97, 0.13, 0),
+  'yamanashi-houtoun': profile('biped', 'ram', 1.18, 0.86, 0.12, 0.41),
+  'yamanashi-atsuatsu-houtou': profile('biped', 'slam', 1.01, 0.91, 0.11, 0.33),
+  'yamanashi-suzurin': profile('biped', 'spin', 1.06, 0.83, 0.13, 0.41),
+  'yamanashi-suzuri-tatsujin': profile('caster', 'cast', 0.85, 0.96, 0.12, 0.35),
+  'yamanashi-momorin': profile('bounce', 'ram', 1.22, 0.98, 0.15, 0),
+  'yamanashi-hakuto-hime': profile('caster', 'cast', 0.99, 1.01, 0.14, 0),
+  'yamanashi-midboss-sakasa-fujin': profile('hover', 'spin', 1.11, 1.14, 0, 0.47),
+  'yamanashi-boss-suisho-ryu': profile('heavy', 'slam', 0.79, 1.16, 0, 0.45),
+  'yamanashi-lastboss-takeda-shingen': profile('biped', 'slash', 0.89, 1.18, 0.18, 0.38),
+
+  // east/nagano
+  'nagano-yukemuri-zaru': profile('swim', 'spin', 1.16, 0.96, 0, 0),
+  'nagano-yukemuri-oyabun': profile('swim', 'slam', 0.92, 1.01, 0, 0),
+  'nagano-retasuke': profile('bounce', 'ram', 1.17, 0.86, 0, 0),
+  'nagano-retasu-zamurai': profile('bounce', 'slash', 1.03, 0.98, 0, 0.41),
+  'nagano-zaru-soban': profile('bounce', 'ram', 1.12, 0.82, 0.12, 0),
+  'nagano-oomori-soba': profile('heavy', 'slam', 0.87, 0.86, 0.11, 0),
+  'nagano-wakasagin': profile('fish', 'ram', 1.24, 1.11, 0.24, 0.49),
+  'nagano-koori-wakasagi': profile('fish', 'slash', 1.08, 1.15, 0.24, 0.49),
+  'nagano-midboss-karasu-jo': profile('heavy', 'slam', 0.69, 0.88, 0, 0),
+  'nagano-boss-inazuma-raicho': profile('bird', 'cast', 0.98, 1.25, 0.14, 0.46),
+  'nagano-lastboss-sanada-yukimura': profile('biped', 'slash', 1.11, 1.24, 0.18, 0.36),
+
+  // east/shizuoka
+  'shizuoka-chatsumin': profile('biped', 'ram', 1.22, 0.89, 0.13, 0.34),
+  'shizuoka-chabashira': profile('biped', 'slash', 1.11, 0.99, 0.14, 0.32),
+  'shizuoka-unanyoro': profile('serpent', 'lash', 1.2, 1.12, 0, 0.74),
+  'shizuoka-unagi-nobori': profile('serpent', 'bite', 1.03, 1.27, 0, 0.72),
+  'shizuoka-soradako': profile('winged', 'spin', 1.13, 0.97, 0, 0.56),
+  'shizuoka-kazekiri-dako': profile('winged', 'slash', 1.31, 1.17, 0, 0.56),
+  'shizuoka-wasabikko': profile('bounce', 'ram', 1.19, 0.9, 0.13, 0),
+  'shizuoka-tsuun-wasabi': profile('biped', 'spin', 1.05, 0.94, 0.12, 0),
+  'shizuoka-midboss-yogan-gani': profile('crab', 'slash', 0.91, 1.17, 0.18, 0.37),
+  'shizuoka-boss-fujimine-ou': profile('heavy', 'slam', 0.7, 1.23, 0, 0.4),
+  'shizuoka-lastboss-tokugawa-ieyasu': profile('biped', 'slash', 0.87, 1.13, 0.18, 0.37),
+
+  // east/east-guardians
+  'tohoku-boss-rokufuyu': profile('heavy', 'cast', 0.75, 1.11, 0.16, 0.44),
+  'hokkaido-islandboss-shirogane-oowashi': profile('bird', 'peck', 0.86, 1.31, 0.16, 0.61),
+  'kanto-islandboss-nanatsu-kage': profile('caster', 'lash', 1.13, 1.19, 0.16, 0),
+  'koshinetsu-islandboss-senrin-utsuro': profile('caster', 'cast', 0.78, 1.06, 0, 0),
+  'koshinetsu-boss': profile('heavy', 'slam', 0.71, 1.21, 0.14, 0.44),
+
+  // west/toyama
+  'toyama-tulipon': profile('biped', 'spin', 1.24, 0.86, 0.14, 0.32),
+  'toyama-mankai-churi': profile('caster', 'cast', 1.04, 0.94, 0.13, 0.33),
+  'toyama-pikka-ika': profile('swim', 'spin', 1.16, 0.97, 0, 0.34),
+  'toyama-ginga-ika': profile('swim', 'lash', 0.99, 1.24, 0, 0.35),
+  'toyama-okojon': profile('biped', 'ram', 1.22, 1.01, 0.16, 0.44),
+  'toyama-fubuki-okojo': profile('biped', 'slash', 1.14, 1.16, 0.15, 0.44),
+  'toyama-masuzushin': profile('biped', 'ram', 1.19, 0.9, 0.24, 0),
+  'toyama-oo-masuzushi': profile('heavy', 'slam', 0.83, 0.84, 0.13, 0),
+  'toyama-midboss-gabujishi': profile('heavy', 'bite', 0.92, 0.99, 0.13, 0),
+  'toyama-boss-tateyama-ou': profile('heavy', 'slam', 0.7, 1.14, 0.26, 0),
+  'toyama-lastboss-sassa-narimasa': profile('biped', 'slash', 0.98, 1.12, 0.21, 0.39),
+
+  // west/ishikawa
+  'ishikawa-gosai-bon': profile('bounce', 'spin', 1.07, 0.81, 0, 0),
+  'ishikawa-gosai-musha': profile('bounce', 'slash', 0.99, 1.03, 0, 0.45),
+  'ishikawa-kinpaku-cho': profile('insect', 'cast', 1.31, 0.86, 0, 0.47),
+  'ishikawa-kinran-ageha': profile('insect', 'spin', 1.17, 1.18, 0, 0.49),
+  'ishikawa-hamashion': profile('hover', 'spin', 0.96, 0.78, 0, 0),
+  'ishikawa-oo-hamashion': profile('hover', 'cast', 0.81, 0.91, 0, 0),
+  'ishikawa-wajimanurin': profile('bounce', 'spin', 1.16, 0.79, 0, 0.48),
+  'ishikawa-kaga-nurimaru': profile('bounce', 'slam', 0.93, 0.93, 0, 0.47),
+  'ishikawa-midboss-kiriko-taisho': profile('heavy', 'slam', 0.75, 0.76, 0, 0),
+  'ishikawa-boss-yukitsuri-oomatsu': profile('tree', 'cast', 0.65, 0.86, 0, 0),
+  'ishikawa-lastboss-maeda-toshiie': profile('biped', 'slash', 1, 1.12, 0.2, 0.38),
+
+  // west/fukui
+  'fukui-suisenko': profile('biped', 'spin', 1.16, 0.86, 0.12, 0.28),
+  'fukui-yuki-no-suisen': profile('caster', 'cast', 0.99, 0.97, 0.12, 0.31),
+  'fukui-meganen': profile('biped', 'ram', 1.26, 1.08, 0.26, 0),
+  'fukui-megane-hakase': profile('caster', 'cast', 1.04, 0.98, 0.23, 0),
+  'fukui-raputorun': profile('biped', 'bite', 1.28, 1.15, 0.27, 0.46),
+  'fukui-fukui-raptor': profile('biped', 'slash', 1.19, 1.27, 0.24, 0.42),
+  'fukui-kamisukin': profile('biped', 'spin', 1.2, 0.87, 0.16, 0.45),
+  'fukui-kami-fubuki': profile('biped', 'cast', 1.08, 0.99, 0.15, 0.46),
+  'fukui-midboss-kasumi-maru': profile('heavy', 'slam', 0.64, 0.78, 0.13, 0),
+  'fukui-boss-echizen-gani-ou': profile('crab', 'slash', 0.95, 1.16, 0.36, 0.48),
+  'fukui-lastboss-matsudaira-shungaku': profile('caster', 'cast', 0.92, 0.91, 0.12, 0.55),
+
+  // west/gifu
+  'gifu-fuyugakid': profile('bounce', 'ram', 1.23, 0.89, 0.14, 0.42),
+  'gifu-kakinoki-don': profile('tree', 'slam', 0.88, 0.98, 0.12, 0.39),
+  'gifu-oriben': profile('bounce', 'spin', 1.13, 0.78, 0, 0),
+  'gifu-oribe-musha': profile('bounce', 'slam', 0.97, 0.87, 0, 0),
+  'gifu-ukaidori': profile('bird', 'peck', 1.18, 0.97, 0.16, 0.55),
+  'gifu-ushou-dori': profile('bird', 'slash', 0.98, 1.12, 0.14, 0.44),
+  'gifu-washigamin': profile('hover', 'cast', 1.09, 0.89, 0, 0),
+  'gifu-kamiori-dori': profile('bird', 'peck', 1.29, 1.19, 0, 0.4),
+  'gifu-midboss-karankoron': profile('biped', 'spin', 1.1, 1.08, 0.19, 0.45),
+  'gifu-boss-gassho-daiou': profile('heavy', 'slam', 0.71, 0.95, 0.14, 0.35),
+  'gifu-lastboss-saito-dosan': profile('biped', 'slash', 0.93, 1.04, 0.19, 0.38),
+
+  // west/aichi
+  'aichi-hatchon': profile('bounce', 'slam', 1.01, 0.76, 0, 0),
+  'aichi-miso-yagura': profile('heavy', 'slam', 0.79, 0.91, 0, 0),
+  'aichi-denkikun': profile('biped', 'spin', 1.2, 0.95, 0.12, 0),
+  'aichi-denkou-giku': profile('caster', 'cast', 1.08, 1.01, 0.13, 0.32),
+  'aichi-tebasakky': profile('bird', 'peck', 1.31, 1.05, 0.19, 0.48),
+  'aichi-kokekokkochin': profile('bird', 'peck', 1.1, 1.18, 0.13, 0.45),
+  'aichi-shiborin': profile('bounce', 'spin', 1.2, 0.84, 0, 0),
+  'aichi-arimatsu-zome': profile('bounce', 'cast', 0.99, 0.91, 0, 0.37),
+  'aichi-midboss-tokoname-neko': profile('biped', 'slash', 1.13, 1.01, 0.13, 0.48),
+  'aichi-boss-kinshachi-ou': profile('fish', 'bite', 0.88, 1.04, 0, 0.48),
+  'aichi-lastboss-oda-nobunaga': profile('biped', 'slash', 1.04, 1.22, 0.19, 0.36),
+
+  // west/mie
+  'mie-iganin': profile('biped', 'slash', 1.36, 0.99, 0.12, 0.37),
+  'mie-iga-jonin': profile('biped', 'slash', 1.29, 1.17, 0.13, 0.37),
+  'mie-kuwanaguri': profile('biped', 'spin', 1.17, 0.95, 0.17, 0.38),
+  'mie-shinkirou-gai': profile('caster', 'cast', 1.03, 0.91, 0.14, 0.26),
+  'mie-donabee': profile('bounce', 'spin', 1.02, 0.81, 0, 0),
+  'mie-gutsugutsu-don': profile('heavy', 'slam', 0.83, 0.95, 0, 0),
+  'mie-akoyan': profile('hover', 'cast', 1.01, 0.84, 0, 0),
+  'mie-shinju-hime': profile('swim', 'cast', 0.89, 0.99, 0, 0.29),
+  'mie-midboss-oosansho-ou': profile('quad', 'ram', 0.88, 0.95, 0.21, 0.26),
+  'mie-boss-iseebi-taisho': profile('crab', 'slash', 0.89, 1.26, 0.22, 0.36),
+  'mie-lastboss-todo-takatora': profile('biped', 'slash', 0.96, 1.11, 0.18, 0.36),
+
+  // west/shiga
+  'shiga-nigoron': profile('fish', 'ram', 1.2, 1.07, 0.17, 0.43),
+  'shiga-funazushi-maru': profile('fish', 'slam', 0.99, 1.05, 0, 0.47),
+  'shiga-tsuburin': profile('bird', 'peck', 1.11, 0.91, 0, 0.51),
+  'shiga-naminori-tsuburi': profile('bird', 'peck', 1.28, 1.17, 0, 0.52),
+  'shiga-ibukikko': profile('bounce', 'ram', 1.13, 0.79, 0.1, 0),
+  'shiga-ibuki-no-oyama': profile('heavy', 'slam', 0.82, 0.87, 0.1, 0),
+  'shiga-asanunon': profile('hover', 'spin', 1.07, 0.9, 0, 0),
+  'shiga-jofu-hime': profile('caster', 'cast', 0.99, 0.94, 0, 0.39),
+  'shiga-midboss-ponpoko-oyabun': profile('biped', 'slam', 0.93, 1.12, 0.13, 0.38),
+  'shiga-boss-dainamazu': profile('fish', 'lash', 0.83, 1.22, 0, 0.3),
+  'shiga-lastboss-ii-naosuke': profile('biped', 'slash', 0.94, 1.14, 0.18, 0.36),
+
+  // west/kyoto
+  'kyoto-chatsumin': profile('biped', 'ram', 1.15, 0.84, 0.13, 0.36),
+  'kyoto-chasenshi': profile('biped', 'slash', 1.1, 0.95, 0.14, 0.37),
+  'kyoto-funayadokari': profile('crab', 'ram', 1.23, 0.91, 0.13, 0.28),
+  'kyoto-funaya-don': profile('crab', 'slash', 0.99, 1.12, 0.15, 0.3),
+  'kyoto-karakunain': profile('hover', 'spin', 1.16, 0.87, 0, 0.49),
+  'kyoto-hontoha-karain': profile('hover', 'ram', 1.27, 1.07, 0, 0.43),
+  'kyoto-chirimenko': profile('hover', 'spin', 1.11, 0.86, 0, 0),
+  'kyoto-chirimen-mai': profile('caster', 'cast', 0.99, 1.09, 0, 0.42),
+  'kyoto-midboss-kayabuki-monban': profile('heavy', 'slam', 0.73, 0.93, 0.18, 0.41),
+  'kyoto-boss-amano-hiryu': profile('serpent', 'lash', 0.79, 1.1, 0, 0),
+  'kyoto-lastboss-murasaki-shikibu': profile('caster', 'cast', 0.86, 1.01, 0.11, 0.57),
+
+  // west/osaka
+  'osaka-hafuhafu-yaki': profile('bounce', 'lash', 1.19, 0.94, 0, 0.4),
+  'osaka-takoyaki-sencho': profile('swim', 'lash', 1.04, 1.06, 0, 0.38),
+  'osaka-juwanasu': profile('hover', 'spin', 1.17, 0.95, 0, 0.45),
+  'osaka-juwanasu-zamurai': profile('hover', 'slash', 1.14, 1.13, 0, 0.46),
+  'osaka-sakusaku-momiji': profile('hover', 'spin', 1.37, 1.12, 0, 0),
+  'osaka-momiji-fubuki': profile('hover', 'spin', 1.29, 1.29, 0, 0),
+  'osaka-budomaru': profile('bounce', 'spin', 1.05, 0.89, 0, 0),
+  'osaka-fusanari-don': profile('bounce', 'lash', 0.91, 1.09, 0, 0.43),
+  'osaka-midboss-abare-danjiri': profile('heavy', 'ram', 0.98, 1.17, 0, 0),
+  'osaka-boss-takoishi-daio': profile('heavy', 'slam', 0.7, 1.05, 0, 0.28),
+  'osaka-lastboss-toyotomi-hideyoshi': profile('biped', 'slash', 1.09, 1.09, 0.2, 0.38),
+
+  // west/hyogo
+  'hyogo-takotsubon': profile('swim', 'lash', 1.1, 0.89, 0, 0.54),
+  'hyogo-takotsubo-daisho': profile('swim', 'lash', 1.23, 1.11, 0, 0.52),
+  'hyogo-kuromamen': profile('biped', 'ram', 1.26, 0.92, 0.19, 0),
+  'hyogo-kuromame-musha': profile('biped', 'slash', 1.16, 0.99, 0.19, 0.34),
+  'hyogo-tamanegin': profile('bounce', 'spin', 1.17, 0.87, 0.16, 0),
+  'hyogo-ootamanegi': profile('bounce', 'slam', 0.94, 1.01, 0.15, 0),
+  'hyogo-sorobanban': profile('biped', 'spin', 1.18, 0.85, 0.13, 0),
+  'hyogo-soroban-shogun': profile('biped', 'slam', 0.98, 0.93, 0.14, 0),
+  'hyogo-midboss-tajima-mogyu': profile('quad', 'ram', 0.92, 1.3, 0.26, 0.31),
+  'hyogo-boss-shirasagi-tenshu': profile('heavy', 'slam', 0.62, 0.82, 0, 0),
+  'hyogo-lastboss-ikeda-terumasa': profile('biped', 'slash', 0.99, 1.08, 0.2, 0.39),
+
+  // west/nara
+  'nara-happazushi': profile('bounce', 'ram', 1.14, 0.83, 0.1, 0),
+  'nara-happazushi-yagura': profile('heavy', 'slam', 0.75, 0.78, 0, 0),
+  'nara-suminosuke': profile('biped', 'spin', 1.19, 0.95, 0.13, 0.39),
+  'nara-sumiryu': profile('biped', 'slash', 1.11, 1.04, 0.14, 0.45),
+  'nara-somen-tsururi': profile('bounce', 'spin', 1.18, 0.85, 0, 0.35),
+  'nara-uzumaki-somen': profile('bounce', 'lash', 1.06, 1.13, 0, 0.35),
+  'nara-chasenmaru': profile('bounce', 'spin', 1.33, 0.82, 0.28, 0),
+  'nara-matcha-arashi': profile('bounce', 'spin', 1.2, 0.94, 0.28, 0),
+  'nara-midboss-hitome-senbon': profile('tree', 'cast', 0.81, 0.79, 0, 0),
+  'nara-boss-shika-daio': profile('quad', 'ram', 0.96, 1.22, 0.25, 0.28),
+  'nara-lastboss-shotoku-taishi': profile('caster', 'cast', 0.87, 0.96, 0.11, 0.53),
+
+  // west/wakayama
+  'wakayama-koromikan': profile('bounce', 'spin', 1.29, 0.93, 0.14, 0),
+  'wakayama-morimori-mikan': profile('bounce', 'slam', 0.94, 0.99, 0.13, 0),
+  'wakayama-kankantan': profile('biped', 'ram', 1.17, 0.9, 0.11, 0.4),
+  'wakayama-bincho-homura': profile('biped', 'slam', 1.01, 1.08, 0.12, 0.38),
+  'wakayama-toudain': profile('hover', 'spin', 1.07, 0.82, 0, 0),
+  'wakayama-mamori-toudai': profile('hover', 'cast', 0.83, 1.02, 0, 0),
+  'wakayama-shibukin': profile('swim', 'ram', 1.22, 1, 0.13, 0.33),
+  'wakayama-ootakimaru': profile('swim', 'slam', 0.81, 1.03, 0, 0.3),
+  'wakayama-midboss-umeboshi-yokozuna': profile('heavy', 'slam', 0.89, 1.17, 0.16, 0.37),
+  'wakayama-boss-kuroshio-ryu': profile('serpent', 'bite', 0.85, 1.14, 0, 0),
+  'wakayama-lastboss-tokugawa-yoshimune': profile('biped', 'slash', 0.96, 1.12, 0.19, 0.36),
+
+  // west/tottori
+  'tottori-nashikoron': profile('bounce', 'ram', 1.21, 0.89, 0.14, 0),
+  'tottori-nijisseikishi': profile('biped', 'slash', 1.11, 0.98, 0.14, 0.36),
+  'tottori-beniganin': profile('crab', 'slash', 1.25, 0.93, 0.28, 0.53),
+  'tottori-beniyoroigani': profile('crab', 'slam', 1.01, 1.1, 0.25, 0.5),
+  'tottori-perawashi': profile('bird', 'peck', 1.19, 0.99, 0.14, 0.46),
+  'tottori-sumiewashi': profile('bird', 'slash', 1.15, 1.19, 0.13, 0.48),
+  'tottori-rakkyon': profile('bounce', 'spin', 1.17, 0.78, 0.23, 0),
+  'tottori-rakkyo-musha': profile('bounce', 'ram', 1.03, 0.92, 0.23, 0),
+  'tottori-midboss-dosshiri-dozo': profile('heavy', 'slam', 0.71, 0.88, 0.17, 0.46),
+  'tottori-boss-sakyu-majin': profile('heavy', 'slam', 0.78, 1.28, 0, 0.52),
+  'tottori-lastboss-otomo-no-yakamochi': profile('caster', 'cast', 0.93, 0.97, 0.1, 0.53),
+
+  // west/shimane
+  'shimane-shijimin': profile('swim', 'spin', 1.2, 0.94, 0, 0),
+  'shimane-yuhi-shijimi': profile('swim', 'cast', 0.99, 1.06, 0, 0),
+  'shimane-warigon': profile('bounce', 'spin', 1.17, 0.95, 0, 0.38),
+  'shimane-warigo-tower': profile('heavy', 'slam', 0.78, 0.92, 0, 0.48),
+  'shimane-chidorin': profile('bird', 'peck', 1.16, 0.95, 0.13, 0.4),
+  'shimane-tenshu-chidori': profile('bird', 'peck', 1.09, 1.12, 0.14, 0.4),
+  'shimane-rosokun': profile('biped', 'spin', 1.2, 0.86, 0.22, 0),
+  'shimane-oohi-rosoku': profile('biped', 'cast', 1.05, 0.94, 0.23, 0),
+  'shimane-midboss-shirogane-mogura': profile('biped', 'slash', 1.1, 0.99, 0.12, 0.45),
+  'shimane-boss-kagura-orochi': profile('serpent', 'bite', 0.81, 1.26, 0, 0),
+  'shimane-lastboss-koizumi-yakumo': profile('caster', 'cast', 0.85, 0.94, 0.11, 0.57),
+
+  // west/okayama
+  'okayama-fukuromomo': profile('bounce', 'spin', 1.12, 0.91, 0, 0),
+  'okayama-hakuto-hime': profile('hover', 'cast', 0.96, 0.94, 0, 0),
+  'okayama-muscatton': profile('hover', 'spin', 1.19, 0.97, 0, 0),
+  'okayama-emeraldou': profile('hover', 'cast', 0.99, 1.09, 0, 0),
+  'okayama-bizentsubon': profile('bounce', 'ram', 1.01, 0.82, 0, 0.38),
+  'okayama-bizen-ootsubo': profile('heavy', 'slam', 0.85, 0.99, 0, 0),
+  'okayama-aizomen': profile('bounce', 'spin', 1.15, 0.87, 0.24, 0),
+  'okayama-denim-bushi': profile('bounce', 'ram', 1, 0.97, 0.25, 0),
+  'okayama-midboss-mouretsu-jersey': profile('quad', 'ram', 0.89, 1.23, 0.28, 0.32),
+  'okayama-boss-kibi-no-onio': profile('heavy', 'slam', 0.85, 1.28, 0.15, 0.42),
+  'okayama-lastboss-ikeda-mitsumasa': profile('biped', 'slash', 0.91, 1.08, 0.19, 0.39),
+
+  // west/hiroshima
+  'hiroshima-kasaneyakin': profile('bounce', 'spin', 1.15, 0.86, 0, 0.39),
+  'hiroshima-teppan-double': profile('heavy', 'slam', 0.89, 0.96, 0, 0.43),
+  'hiroshima-kakigaran': profile('swim', 'spin', 1.08, 0.83, 0, 0.53),
+  'hiroshima-kakigara-don': profile('swim', 'slam', 0.86, 1.03, 0, 0.54),
+  'hiroshima-setolemon': profile('hover', 'spin', 1.28, 0.98, 0, 0.34),
+  'hiroshima-taiyo-lemon': profile('hover', 'cast', 1.1, 1.12, 0, 0.42),
+  'hiroshima-iwabashigame': profile('quad', 'ram', 0.89, 0.85, 0.21, 0.22),
+  'hiroshima-onbashigame': profile('quad', 'slam', 0.69, 0.92, 0.18, 0.21),
+  'hiroshima-midboss-fude-daisho': profile('biped', 'slash', 1.02, 1.08, 0.14, 0.36),
+  'hiroshima-boss-momiji-ryu': profile('serpent', 'lash', 0.88, 1.14, 0, 0.34),
+  'hiroshima-lastboss-mouri-motonari': profile('biped', 'slash', 0.9, 1.11, 0.18, 0.38),
+
+  // west/yamaguchi
+  'yamaguchi-pukufuku': profile('fish', 'spin', 1.22, 0.95, 0, 0.38),
+  'yamaguchi-kanmon-fuku': profile('fish', 'ram', 1.04, 1.14, 0, 0.46),
+  'yamaguchi-nanabaken': profile('biped', 'ram', 1.16, 0.87, 0.15, 0.42),
+  'yamaguchi-noborigaman': profile('heavy', 'slam', 0.82, 1.07, 0.14, 0.49),
+  'yamaguchi-natsumikan-bushi': profile('bounce', 'ram', 1.21, 0.93, 0.25, 0),
+  'yamaguchi-mikan-daimyo': profile('biped', 'slam', 1.03, 1.02, 0.23, 0.35),
+  'yamaguchi-hashiwatari': profile('bird', 'peck', 1.25, 0.96, 0.14, 0.54),
+  'yamaguchi-oohashiwatari': profile('bird', 'slash', 1.19, 1.17, 0.13, 0.49),
+  'yamaguchi-midboss-kintai-shirohebi': profile('serpent', 'bite', 1.03, 1.15, 0, 0),
+  'yamaguchi-boss-akiyoshi-daiou': profile('heavy', 'slam', 0.71, 1.12, 0.17, 0.5),
+  'yamaguchi-lastboss-yoshida-shoin': profile('caster', 'cast', 0.93, 0.94, 0.12, 0.55),
+
+  // west/tokushima
+  'tokushima-sudachibi': profile('biped', 'ram', 1.26, 0.95, 0.13, 0.4),
+  'tokushima-sudachi-musha': profile('biped', 'slash', 1.12, 1.01, 0.14, 0.37),
+  'tokushima-kintokin': profile('bounce', 'spin', 1.2, 0.97, 0.13, 0.4),
+  'tokushima-oo-kintoki': profile('heavy', 'slam', 0.97, 1.05, 0.12, 0.36),
+  'tokushima-kazura-musasabi': profile('winged', 'ram', 1.25, 1.08, 0.12, 0.57),
+  'tokushima-sorawatari': profile('winged', 'spin', 1.17, 1.21, 0.13, 0.59),
+  'tokushima-hamagamen': profile('swim', 'ram', 1, 0.91, 0, 0.22),
+  'tokushima-oogamedon': profile('swim', 'slam', 0.79, 1.08, 0, 0.32),
+  'tokushima-midboss-uzushion': profile('swim', 'spin', 1.13, 1.26, 0, 0.47),
+  'tokushima-boss-awaodori-ou': profile('biped', 'spin', 1.3, 1.2, 0.27, 0.49),
+  'tokushima-lastboss-hachisuka-iemasa': profile('biped', 'slash', 0.92, 1.13, 0.18, 0.38),
+
+  // west/kagawa
+  'kagawa-boss-oudon-ryu': profile('serpent', 'lash', 0.85, 1.04, 0, 0.41),
+  'kagawa-lastboss-hiraga-gennai': profile('caster', 'cast', 0.99, 0.91, 0.12, 0.55),
+  'kagawa-midboss-ritsurin-no-nushi': profile('fish', 'cast', 1.02, 1.07, 0.24, 0.45),
+  'kagawa-kororibu': profile('biped', 'ram', 1.21, 0.95, 0.13, 0),
+  'kagawa-minoribu': profile('biped', 'slam', 0.97, 1.05, 0.14, 0.34),
+  'kagawa-aogin': profile('winged', 'spin', 1.16, 0.98, 0, 0.43),
+  'kagawa-tsumuji-uchiwa': profile('winged', 'spin', 1.29, 1.2, 0, 0.44),
+  'kagawa-zenigani': profile('crab', 'slash', 1.26, 1, 0.31, 0.57),
+  'kagawa-oozenigani': profile('crab', 'slam', 1, 1.09, 0.28, 0.58),
+  'kagawa-mizukagami': profile('hover', 'cast', 1.09, 0.88, 0, 0),
+  'kagawa-sorautsushi': profile('hover', 'cast', 0.87, 1.06, 0, 0),
+
+  // west/ehime
+  'ehime-midboss-yuamisagi': profile('bird', 'peck', 0.88, 1.13, 0, 0.32),
+  'ehime-boss-ishizuchi-ou': profile('heavy', 'slam', 0.76, 1.23, 0.22, 0.51),
+  'ehime-lastboss-murakami-takeyoshi': profile('biped', 'slash', 1.07, 1.18, 0.21, 0.38),
+  'ehime-komikan': profile('bounce', 'spin', 1.26, 0.97, 0.13, 0),
+  'ehime-iyokan-musha': profile('biped', 'slash', 1.09, 1.03, 0.14, 0.34),
+  'ehime-mofutaoru': profile('winged', 'spin', 1.14, 0.97, 0, 0.43),
+  'ehime-soratobi-taoru': profile('winged', 'ram', 1.19, 1.13, 0, 0.44),
+  'ehime-jakotengyo': profile('fish', 'ram', 1.07, 0.88, 0, 0.44),
+  'ehime-jakotendai': profile('fish', 'slam', 0.96, 1.08, 0, 0.45),
+
+  // west/kochi
+  'kochi-midboss-narukomai': profile('biped', 'spin', 1.23, 1.11, 0.19, 0.48),
+  'kochi-boss-kuroshio-kujira': profile('swim', 'slam', 0.71, 1.19, 0, 0.37),
+  'kochi-lastboss-sakamoto-ryoma': profile('biped', 'slash', 1.06, 1.13, 0.11, 0.55),
+  'kochi-aburikatsuo': profile('fish', 'ram', 1.29, 1.08, 0, 0.37),
+  'kochi-homura-katsuo': profile('fish', 'slash', 1.14, 1.19, 0, 0.36),
+  'kochi-yuzupika': profile('bounce', 'spin', 1.24, 0.9, 0.12, 0),
+  'kochi-kagayaki-yuzu': profile('bounce', 'cast', 1.09, 1.01, 0.13, 0),
+  'kochi-kamiwashi': profile('bird', 'peck', 1.33, 1.03, 0, 0.32),
+  'kochi-oowashigami': profile('bird', 'slash', 1.27, 1.25, 0, 0.34),
+
+  // west/fukuoka
+  'fukuoka-tobikanna': profile('bounce', 'spin', 1.1, 0.84, 0, 0),
+  'fukuoka-rokuro-kanna': profile('hover', 'spin', 1.25, 1.02, 0, 0),
+  'fukuoka-midboss-banana-taisho': profile('biped', 'slam', 1.09, 1.03, 0.19, 0.43),
+  'fukuoka-boss-hiraodaio': profile('quad', 'ram', 0.91, 1.27, 0.26, 0.31),
+  'fukuoka-lastboss-kuroda-kanbei': profile('biped', 'slash', 0.99, 1.15, 0.19, 0.37),
+  'fukuoka-barikatan': profile('bounce', 'spin', 1.17, 0.84, 0, 0),
+  'fukuoka-kaedama-oh': profile('bounce', 'slam', 0.91, 0.97, 0, 0),
+  'fukuoka-strobaby': profile('bounce', 'ram', 1.27, 0.97, 0.13, 0),
+  'fukuoka-stroberion': profile('biped', 'slam', 0.99, 1.08, 0.14, 0.41),
+  'fukuoka-donkomaru': profile('swim', 'cast', 1.03, 0.89, 0, 0.3),
+  'fukuoka-suigo-maru': profile('swim', 'slash', 1.1, 1.08, 0, 0.29),
+
+  // west/saga
+  'saga-yumonbou': profile('biped', 'ram', 0.95, 0.82, 0.35, 0),
+  'saga-yumon-douji': profile('heavy', 'slam', 0.83, 0.98, 0.28, 0),
+  'saga-midboss-toumeika': profile('swim', 'lash', 1.09, 1.17, 0, 0.36),
+  'saga-boss-akajishi-oh': profile('heavy', 'bite', 0.97, 1.22, 0, 0),
+  'saga-lastboss-nabeshima-naomasa': profile('biped', 'slash', 0.96, 1.11, 0.18, 0.39),
+  'saga-pyongoro': profile('swim', 'ram', 1.24, 1.09, 0, 0.33),
+  'saga-higata-taisho': profile('swim', 'slam', 0.93, 1.2, 0, 0.32),
+  'saga-sometsubon': profile('hover', 'spin', 1.06, 0.91, 0, 0),
+  'saga-kinran-tsubo': profile('hover', 'cast', 0.86, 1.09, 0, 0),
+  'saga-chakoron': profile('bounce', 'spin', 1.22, 0.92, 0.15, 0),
+  'saga-chabashira': profile('tree', 'cast', 0.91, 0.89, 0, 0.5),
+
+  // west/nagasaki
+  'nagasaki-midboss-megane-golem': profile('heavy', 'slam', 0.72, 0.96, 0.25, 0),
+  'nagasaki-boss-unzen-ryu': profile('serpent', 'lash', 0.83, 1.24, 0, 0.32),
+  'nagasaki-lastboss-siebold': profile('caster', 'cast', 0.95, 1, 0.11, 0.57),
+  'nagasaki-fuwatera': profile('bounce', 'ram', 1.11, 0.78, 0.1, 0),
+  'nagasaki-castel-knight': profile('biped', 'slam', 0.98, 0.87, 0.12, 0.36),
+  'nagasaki-mogikko': profile('bounce', 'spin', 1.2, 0.96, 0.14, 0),
+  'nagasaki-mogi-tawawa': profile('bounce', 'slam', 1, 1.03, 0.13, 0),
+  'nagasaki-yadoshima': profile('crab', 'ram', 1.21, 0.86, 0.21, 0.29),
+  'nagasaki-yado-retto': profile('crab', 'slash', 0.99, 1.05, 0.24, 0.33),
+  'nagasaki-kurawanbou': profile('bounce', 'spin', 1.13, 0.87, 0, 0.38),
+  'nagasaki-kurawan-nushi': profile('bounce', 'slam', 0.89, 1.01, 0, 0.38),
+
+  // west/kumamoto
+  'kumamoto-midboss-kindouro': profile('biped', 'spin', 1.09, 0.96, 0.12, 0.37),
+  'kumamoto-boss-mushagaeshi': profile('heavy', 'slam', 0.64, 0.86, 0, 0.44),
+  'kumamoto-lastboss-kato-kiyomasa': profile('biped', 'slash', 0.95, 1.22, 0.19, 0.37),
+  'kumamoto-shimadama': profile('bounce', 'spin', 1.22, 0.92, 0.14, 0),
+  'kumamoto-suikabuto': profile('biped', 'slam', 0.93, 1.1, 0.15, 0.42),
+  'kumamoto-karuderan': profile('bounce', 'ram', 1.01, 0.89, 0, 0.21),
+  'kumamoto-dai-karudera': profile('heavy', 'slam', 0.75, 1.01, 0, 0.19),
+  'kumamoto-ebiguruma': profile('crab', 'ram', 1.28, 1.03, 0.17, 0.32),
+  'kumamoto-ebi-musha': profile('crab', 'slash', 1.05, 1.15, 0.18, 0.35),
+  'kumamoto-tatamin': profile('biped', 'spin', 1.11, 0.88, 0.12, 0.49),
+  'kumamoto-oritatamin': profile('biped', 'slam', 0.95, 0.96, 0.13, 0.47),
+
+  // west/oita
+  'oita-yukemurin': profile('swim', 'cast', 0.92, 0.79, 0, 0),
+  'oita-yubune-don': profile('swim', 'slam', 0.79, 0.93, 0, 0),
+  'oita-kabosuppa': profile('bounce', 'spin', 1.29, 0.95, 0, 0),
+  'oita-kabosu-daisho': profile('biped', 'slash', 1.12, 0.99, 0.15, 0.33),
+  'oita-sekiajiro': profile('fish', 'ram', 1.32, 1.12, 0, 0.39),
+  'oita-oozeki-aji': profile('heavy', 'slam', 0.94, 1.21, 0.19, 0.52),
+  'oita-midboss-yabakeiwa': profile('heavy', 'slam', 0.69, 0.91, 0, 0),
+  'oita-boss-yukemuryu': profile('serpent', 'cast', 0.83, 1.19, 0, 0.32),
+  'oita-lastboss-fukuzawa-yukichi': profile('caster', 'cast', 0.94, 0.93, 0.11, 0.57),
+  'oita-shiitaken': profile('bounce', 'ram', 1.18, 0.91, 0.12, 0),
+  'oita-hodagi-oh': profile('heavy', 'slam', 0.84, 1.09, 0.13, 0.34),
+
+  // west/miyazaki
+  'miyazaki-mangocchi': profile('hover', 'spin', 1.06, 0.83, 0, 0),
+  'miyazaki-kanjuku-mango': profile('winged', 'cast', 1.09, 1.02, 0, 0.43),
+  'miyazaki-tarutaru-kokko': profile('bird', 'peck', 1.18, 1.01, 0.13, 0.4),
+  'miyazaki-nanban-ondori': profile('bird', 'peck', 1.07, 1.14, 0.11, 0.34),
+  'miyazaki-misaki-pony': profile('quad', 'ram', 1.2, 1.15, 0.31, 0.36),
+  'miyazaki-misaki-tenba': profile('quad', 'ram', 1.34, 1.28, 0.33, 0.34),
+  'miyazaki-hyuganattsu': profile('biped', 'ram', 1.29, 0.93, 0.16, 0.36),
+  'miyazaki-hyuga-maru': profile('biped', 'spin', 1.18, 1.03, 0.17, 0.37),
+  'miyazaki-midboss-sentaku-oni': profile('heavy', 'slam', 0.88, 1.08, 0.13, 0.43),
+  'miyazaki-boss-takachiho-no-nushi': profile('heavy', 'slam', 0.7, 0.98, 0.19, 0),
+  'miyazaki-lastboss-komura-jutaro': profile('caster', 'cast', 0.94, 0.93, 0.11, 0.53),
+
+  // west/kagoshima
+  'kagoshima-roppaku-boo': profile('biped', 'ram', 1.17, 0.97, 0.12, 0.43),
+  'kagoshima-kurogane-boo': profile('heavy', 'slam', 0.95, 1.13, 0.14, 0.43),
+  'kagoshima-maru-daikon': profile('bounce', 'spin', 1.22, 0.99, 0, 0),
+  'kagoshima-daikon-shogun': profile('bounce', 'lash', 1.02, 1.05, 0, 0.27),
+  'kagoshima-nabezurun': profile('bird', 'peck', 1.02, 1.14, 0.29, 0.49),
+  'kagoshima-watari-zuru': profile('bird', 'slash', 1.09, 1.32, 0, 0.37),
+  'kagoshima-chappa': profile('biped', 'ram', 1.22, 1.03, 0.19, 0.47),
+  'kagoshima-shincha-dou': profile('biped', 'cast', 1, 1.06, 0.18, 0.42),
+  'kagoshima-midboss-tsubo-musha': profile('bounce', 'ram', 0.95, 0.92, 0.12, 0),
+  'kagoshima-boss-sakurajimaguma': profile('heavy', 'slam', 0.73, 1.22, 0.19, 0.44),
+  'kagoshima-lastboss-saigo-takamori': profile('caster', 'cast', 0.89, 0.97, 0.11, 0.57),
+
+  // west/okinawa
+  'okinawa-goyamaru': profile('bounce', 'spin', 1.17, 0.91, 0, 0),
+  'okinawa-goya-musha': profile('bounce', 'ram', 1.09, 1.08, 0, 0),
+  'okinawa-painapon': profile('bounce', 'spin', 1.2, 0.94, 0, 0),
+  'okinawa-ougon-pine': profile('hover', 'cast', 1.05, 1.12, 0, 0),
+  'okinawa-garasu-kurage': profile('swim', 'lash', 1.04, 0.9, 0, 0),
+  'okinawa-niji-kurage': profile('swim', 'spin', 0.96, 1.08, 0, 0),
+  'okinawa-yanbaru-totto': profile('bird', 'peck', 1.22, 1.09, 0.22, 0.48),
+  'okinawa-yanbaru-kakeru': profile('bird', 'ram', 1.39, 1.24, 0.23, 0.52),
+  'okinawa-midboss-eisa-daiko': profile('biped', 'spin', 1.16, 1.02, 0.1, 0),
+  'okinawa-boss-dairyuchu': profile('serpent', 'lash', 0.83, 1.12, 0, 0),
+  'okinawa-lastboss-sho-hashi': profile('caster', 'cast', 0.88, 1.03, 0.11, 0.56),
+
+  // west/guardians
+  'hokuriku-islandboss-kagamiutsushi': profile('hover', 'cast', 0.78, 0.87, 0, 0),
+  'tokai-islandboss-nagaretae': profile('serpent', 'lash', 0.99, 1.15, 0, 0),
+  'kinki-islandboss-rokkagi-no-ori': profile('hover', 'slam', 0.71, 0.96, 0, 0),
+  'chugoku-islandboss-itsutsu-no-kataribe': profile('caster', 'cast', 0.9, 1.11, 0, 0.38),
+  'shikoku-islandboss-yotsu-no-tenbin': profile('hover', 'spin', 0.82, 1.04, 0, 0),
+  'kyushu-okinawa-islandboss-chishikigui': profile('caster', 'cast', 0.79, 1.19, 0, 0.49),
+
+  // east/forms
+  'iwate-boss-konjiki-no-tora.p0': profile('quad', 'ram', 1.18, 1.31, 0.32, 0.39),
+  'iwate-midboss-tetsubin-game.p0': profile('quad', 'ram', 0.93, 0.98, 0.23, 0.24),
+  'miyagi-boss-mikazuki-shogun.p0': profile('biped', 'slash', 1.04, 1.28, 0.15, 0.4),
+  'akita-boss-namahage-ou.p0': profile('heavy', 'slam', 0.99, 1.32, 0.12, 0.44),
+  'yamagata-boss-juhyo-no-kami.p0': profile('heavy', 'cast', 0.83, 1.13, 0.15, 0.43),
+  'fukushima-midboss-goshiki-slime.p0': profile('bounce', 'cast', 0.95, 1.18, 0, 0),
+  'fukushima-boss-tsurugajo-no-nushi.p0': profile('bird', 'cast', 1.17, 1.34, 0.12, 0.41),
+  'tohoku-boss-rokufuyu.p0': profile('heavy', 'slam', 0.86, 1.19, 0.16, 0.46),
+  'tohoku-boss-rokufuyu.p1': profile('caster', 'cast', 1.13, 1.04, 0.13, 0.45),
+  'hokkaido-boss-higuma-daio.p0': profile('heavy', 'slash', 0.91, 1.31, 0.16, 0.56),
+  'ibaraki-boss-tsukuba-gama-o.p0': profile('bounce', 'bite', 0.94, 1.29, 0.17, 0.36),
+  'tochigi-boss-kegon-ryuo.p0': profile('serpent', 'lash', 0.97, 1.24, 0, 0),
+  'gunma-boss-gankake-daruma.p0': profile('heavy', 'slam', 0.92, 1.24, 0, 0.47),
+  'saitama-boss-yomatsuri-daio.p0': profile('heavy', 'ram', 1.02, 1.15, 0, 0),
+  'chiba-boss-shoyu-ryu.p0': profile('serpent', 'bite', 0.98, 1.21, 0, 0.43),
+  'tokyo-boss-mihara-no-nushi.p0': profile('heavy', 'cast', 0.86, 1.29, 0.17, 0.48),
+  'kanagawa-boss-yokohama-shishi-oh.p0': profile('quad', 'slam', 1.12, 1.34, 0.22, 0.26),
+  'niigata-boss-shinanogawa-no-nushi.p0': profile('fish', 'ram', 0.99, 1.25, 0, 0.46),
+  'yamanashi-boss-suisho-ryu.p0': profile('heavy', 'cast', 0.92, 1.28, 0, 0.45),
+  'nagano-boss-inazuma-raicho.p0': profile('bird', 'peck', 1.15, 1.32, 0.14, 0.47),
+  'koshinetsu-boss.p0': profile('heavy', 'cast', 0.83, 1.28, 0.14, 0.44),
+  'shizuoka-boss-fujimine-ou.p0': profile('heavy', 'slam', 0.88, 1.33, 0, 0.39),
+  'aomori-boss-tsugaru-no-nushi.p0': profile('serpent', 'lash', 0.91, 1.34, 0, 0),
+
+  // west/forms
+  'toyama-boss-tateyama-ou.p0': profile('heavy', 'cast', 0.86, 1.26, 0.24, 0),
+  'ishikawa-boss-yukitsuri-oomatsu.p0': profile('tree', 'cast', 0.74, 1.08, 0, 0),
+  'fukui-boss-echizen-gani-ou.p0': profile('crab', 'slam', 1.13, 1.28, 0.36, 0.48),
+  'gifu-boss-gassho-daiou.p0': profile('heavy', 'slam', 0.86, 1.15, 0.14, 0.33),
+  'aichi-boss-kinshachi-ou.p0': profile('fish', 'ram', 1.03, 1.14, 0, 0.48),
+  'mie-boss-iseebi-taisho.p0': profile('crab', 'slam', 1.05, 1.32, 0.21, 0.35),
+  'shiga-boss-dainamazu.p0': profile('fish', 'cast', 0.96, 1.27, 0, 0.29),
+  'kyoto-boss-amano-hiryu.p0': profile('serpent', 'cast', 0.94, 1.18, 0, 0),
+  'osaka-boss-takoishi-daio.p0': profile('heavy', 'slam', 0.81, 1.19, 0, 0.24),
+  'hyogo-boss-shirasagi-tenshu.p0': profile('heavy', 'cast', 0.76, 0.96, 0, 0),
+  'nara-boss-shika-daio.p0': profile('quad', 'ram', 1.11, 1.35, 0.23, 0.27),
+  'wakayama-boss-kuroshio-ryu.p0': profile('serpent', 'lash', 0.96, 1.26, 0, 0),
+  'tottori-boss-sakyu-majin.p0': profile('heavy', 'spin', 0.91, 1.31, 0, 0.53),
+  'shimane-boss-kagura-orochi.p0': profile('serpent', 'lash', 1.01, 1.36, 0, 0),
+  'okayama-boss-kibi-no-onio.p0': profile('heavy', 'slash', 1.01, 1.37, 0.15, 0.43),
+  'hiroshima-boss-momiji-ryu.p0': profile('serpent', 'cast', 1.02, 1.25, 0, 0.35),
+  'yamaguchi-boss-akiyoshi-daiou.p0': profile('heavy', 'slam', 0.89, 1.28, 0.17, 0.51),
+  'tokushima-boss-awaodori-ou.p0': profile('biped', 'spin', 1.41, 1.31, 0.27, 0.49),
+  'kagawa-boss-oudon-ryu.p0': profile('serpent', 'cast', 1.04, 1.19, 0, 0.43),
+  'ehime-boss-ishizuchi-ou.p0': profile('heavy', 'slam', 0.89, 1.39, 0.2, 0.51),
+  'kochi-boss-kuroshio-kujira.p0': profile('swim', 'cast', 0.85, 1.34, 0, 0.4),
+  'fukuoka-boss-hiraodaio.p0': profile('quad', 'ram', 1.07, 1.39, 0.25, 0.3),
+  'saga-boss-akajishi-oh.p0': profile('heavy', 'ram', 1.12, 1.34, 0, 0),
+  'nagasaki-boss-unzen-ryu.p0': profile('serpent', 'bite', 0.99, 1.31, 0, 0.31),
+  'kumamoto-boss-mushagaeshi.p0': profile('heavy', 'slam', 0.79, 1.01, 0, 0.44),
+  'oita-boss-yukemuryu.p0': profile('serpent', 'lash', 1.01, 1.29, 0, 0.31),
+  'miyazaki-boss-takachiho-no-nushi.p0': profile('heavy', 'cast', 0.85, 1.18, 0.17, 0),
+  'kagoshima-boss-sakurajimaguma.p0': profile('heavy', 'slam', 0.9, 1.34, 0.18, 0.43),
+  'okinawa-boss-dairyuchu.p0': profile('serpent', 'bite', 0.99, 1.23, 0, 0),
+};
+
+/** Call after battleModel has selected a concrete sculpt, including any transformation. */
+export function speciesMotion(id: string): SpeciesMotion {
+  // A crest changes the costume, not the underlying anatomy.
+  if (Object.hasOwn(regalia, id)) id = id.split('.p')[0]!;
+  if (!Object.hasOwn(profiles, id)) throw new Error('Missing motion profile for ' + id);
+  return profiles[id]!;
+}

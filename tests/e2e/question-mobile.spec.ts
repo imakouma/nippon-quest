@@ -154,6 +154,18 @@ test('スマホで正答順の教材を出題するとカードの並べ替え�
   await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
 });
 
+test('スマホでカードを順にタップして並べ替えられる', async ({ page }, info) => {
+  await page.goto('/playground.html?q=sample.sort-order.0001');
+  for (const id of ['jomon', 'kofun', 'nara']) {
+    const card = page.locator(`.nq-sort-pick[data-card-id="${id}"]`);
+    await card.tap();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.screenshot({ path: info.outputPath('sort-touch.png') });
+  await page.locator('.nq-sort-submit').tap();
+  await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+});
+
 test('広い画面でも一覧幅と周辺UIの文字を画面に比例して拡大しない', async ({ page }) => {
   await page.goto('/playground.html?q=sansu.g1.tokei.0002');
   await expect(page.locator('.nq-q-prompt-img')).toBeVisible();
@@ -392,7 +404,7 @@ test('復元した国語12問の練習文をスマホで読んで正答できる
     .filter((file) => String(file).endsWith('.json'))
     .flatMap((file) => JSON.parse(readFileSync(`content/questions/kokugo/${file}`, 'utf8')));
   expect(restored).toHaveLength(12);
-  const representative = new Set(['1bc2578e027c', '51a081fff200']);
+  const representative = new Set(['1bc2578e027c', '51a081fff200', '530cc8361ed8']);
   const metrics = [];
   for (const { id } of restored) {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -472,7 +484,7 @@ test('置換した国語7問の練習文をスマホで読んで正答できる'
     await page.goto(`/playground.html?q=${id}`);
     await expect(page.locator('.nq-q')).toBeVisible();
     await expect(page.locator('.nq-q-prompt')).toContainText(/練習用|れんしゅうよう/);
-    const representative = /a94e12e7a508|6b30823de3da/.test(id);
+    const representative = /a94e12e7a508|6b30823de3da|70d7c5b1832e/.test(id);
     for (const width of representative ? [390, 320, 768, 1024, 1440, 390] : [390]) {
       await page.setViewportSize({ width, height: 844 });
       await expect

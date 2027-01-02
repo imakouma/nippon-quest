@@ -74,7 +74,10 @@ describe('通常国語の内容修復', () => {
     expect(plain(get('b7adfb821ddb').payload.prompt)).toContain('陸上競技');
     expect(plain(get('c7c16f373027').payload.prompt)).toContain('走る、とぶ、投げる');
     expect(plain(get('70d7c5b1832e').payload.prompt)).toContain('架空の観察記録');
-    expect(plain(get('6b30823de3da').payload.prompt)).not.toContain('現象（温だん化）');
+    const heat = plain(get('6b30823de3da').payload.prompt);
+    expect(heat).toContain('アスファルトの地面');
+    expect(heat).toContain('エアコン');
+    expect(heat).not.toContain('現象（温だん化）');
   });
 });
 

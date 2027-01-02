@@ -7,7 +7,9 @@ function grain(armored: boolean) {
   feet(p.brown, 0.32);
   head(p.paper, 0, 0.83, 0, armored ? 0.66 : 0.54, 0.729, 0.536, armored, 0.042, 0.96);
   for (const s of sides) {
+    m.part(13);
     ell(p.paper, s * (armored ? 0.643 : 0.509), 0.705, 0.031, 0.154, 0.099, 0.121, 0, 0, s * 0.18);
+    m.part(0);
     if (!armored && s < 0) {
       sprout(m, 0, 1.45, 0, -0.88);
       continue;
@@ -58,8 +60,10 @@ function grain(armored: boolean) {
         -0.24,
         8,
       );
+    m.part(14);
     block(p.sand, -0.61, 0.52, 0.488, 0.393, 0.266, 0.216, 0.81);
     for (let j = -1; j <= 1; j++) block(p.brown, -0.61 + 0.232 * j, 0.52, 0.491, 0.035, 0.274, 0.219, 0.76);
+    m.part(0);
     rod(p.green, [0, 1.4, 0], [0, 1.69, 0], 0.089, 0.04);
   }
   return m;
@@ -72,9 +76,11 @@ function jade(golem: boolean) {
     block(p.gray, 0, 0.532, 0, 0.574, 0.349, 0.44, 0.477);
     gem(0, 0.536, 0.541, 0.28, p.leaf);
     for (const s of sides) {
+      m.part(13);
       block(p.gray, s * 0.774, 1.099, 0, 0.224, 0.28, 0.312);
       block(p.slate, s * 0.832, 0.674, 0.077, 0.204, 0.254, 0.273);
       crystal(m, [s * 0.752, 1.262, 0], [s * 0.851, 1.65, 0], 0.123, p.green, p.lime);
+      m.part(0);
     }
     for (let j = -2; j <= 2; j++)
       crystal(
@@ -120,7 +126,9 @@ function ibis(adult: boolean) {
     if (adult) wing(m, s, [s * 0.381, 0.725, -0.04], 0.819, p.blush, p.vermilion);
     else ell(p.blush, s * 0.511, 0.724, -0.09, 0.153, 0.352, 0.244, 0.068, 0, -0.466 * s);
     ell(p.white, s * 0.192, y + 0.385, -0.16, 0.085, 0.14, adult ? 0.559 : 0.288, 0.299, -0.324 * s);
+    m.part(15);
     ell(p.blush, s * 0.148, 0.595, -0.573, 0.151, 0.084, 0.318, -0.355, -0.223 * s);
+    m.part(0);
   }
   return m;
 }
@@ -131,11 +139,15 @@ function salmon(north: boolean) {
   ell(p.beige, 0, 0.591, 0.308, 0.446, 0.181, 0.168);
   ell(p.navy, 0, 1.326, 0, 0.601, 0.413, 0.516);
   for (const s of sides) {
+    m.part(5);
     ell(p.red, 0.583 * s, 0.677, -0.016, 0.159, 0.298, 0.134, 0, 0, 0.772 * s);
+    m.part(11);
     ell(p.vermilion, 0.198 * s, 0.213, 0, 0.152, 0.34, 0.145, 0, 0, s * 0.889);
+    m.part(0);
     for (let i = 0; i < 4; i++)
       ell(p.brick, s * (0.175 + i * 0.066), 0.49 + i * 0.204, -0.372, 0.059, 0.083, 0.049);
     if (north) {
+      m.part(5);
       for (let j = 0; j < 3; j++)
         rod(
           p.ice,
@@ -144,6 +156,7 @@ function salmon(north: boolean) {
           0.04,
           0.006,
         );
+      m.part(0);
     }
   }
   if (north) ell(p.blue, 0, 1.451, -0.315, 0.133, 0.43, 0.287, -0.583);
@@ -198,7 +211,9 @@ function koi(ascended: boolean) {
   ell(p.vermilion, 0.415, 0.841, -0.14, 0.386, 0.257, 0.324);
   crown(1.618, 0.978, 0.516);
   for (const s of sides) {
+    m.part(15);
     ell(fin, -0.464, 0.643 + s * 0.203, -0.812, 0.409, 0.185, 0.089, 0, 0, -s * 0.612);
+    m.part(5);
     for (let j = 0; j < 3; j++)
       ell(
         fin,
@@ -212,6 +227,7 @@ function koi(ascended: boolean) {
         0,
         s * (0.397 + j * 0.13),
       );
+    m.part(0);
     shape(
       m,
       p.gold,

@@ -8,6 +8,7 @@ const aqua = '#61d8fb';
 function nigoron() {
   const m = model();
   for (const s of sides) {
+    m.part(15);
     shape(
       m,
       aqua,
@@ -20,6 +21,7 @@ function nigoron() {
       true,
     );
     m.rod('#2885d3', [s * 0.152, 0.262, 0.113], [s * 0.426, 0.075, 0.17], 0.033, 0.012);
+    m.part(5);
     shape(
       m,
       aqua,
@@ -32,6 +34,7 @@ function nigoron() {
       true,
     );
     m.rod('#2c8bce', [s * 0.598, 0.811, 0.084], [s * 0.859, 0.573, 0.16], 0.046, 0.009);
+    m.part(0);
   }
   shape(
     m,
@@ -134,9 +137,11 @@ function nashikoron() {
   boots(m, '#3a9956', 0.317, 1.043);
   const skin = body(m, '#badf58', [0, 0.845, 0], [0.83, 0.712, 0.742], 0.937);
   face(m, skin, 0.903, 0.245, 1.177);
+  m.part(7);
   m.ell('#81ad42', 0, 1.531, 0, 0.177, 0.042, 0.135);
   m.rod('#79462c', [0, 1.533, 0], [-0.058, 1.843, 0], 0.06, 0.042);
   sprout(m, -0.03, 1.693, 0.003, 1.176);
+  m.part(0);
   // Stagger the rows around the skin and spare the eyes and cheeks.
   for (let i = 0; i < 5; i++) {
     const y = 0.408 + i * 0.235;
@@ -208,8 +213,11 @@ function pukufuku() {
     shape(m, s === 1 ? blue : '#fffbec', rows, false, 32);
     m.ell(ivory, s * 0.734, 0.954, 0.29, 0.086, 0.186, 0.177, 0, s * 0.364);
     m.ell(navy, s * 0.772, 0.958, 0.306, 0.078, 0.134, 0.139, 0, s * 0.364);
+    m.part(5);
     m.ell(aqua, s * 0.789, 0.723, 0.028, 0.229, 0.108, 0.158, 0, 0, -s * 0.375);
+    m.part(15);
     m.ell(aqua, s * 0.124, 0.924, -0.849, 0.106, 0.303, 0.111, 0, 0, -s * 0.412);
+    m.part(0);
     for (const [x, y] of [
       [0.17, 1.557],
       [0.383, 1.422],

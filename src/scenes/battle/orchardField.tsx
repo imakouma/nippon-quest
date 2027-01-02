@@ -1,3 +1,5 @@
+import type { Strike } from '../../rendering/orchardBattle/battleBlocking';
+import { playSfx } from '../../ui/sfx';
 import type { HeroAppearance, HeroBattlePose } from '../../rendering/characters';
 import { render } from 'preact';
 import { isMusubiDama } from '../../shared/musubiDama';
@@ -34,6 +36,8 @@ export function mountField(
   // The battle HUD owns damage popups and health changes. Here only the movement is animated.
   const field = stage(canvas, undefined, {
     hud: plates,
+    intro: hud.get().intro,
+    slash: () => playSfx('slash'),
     appearance,
     heroPose,
     kind,
@@ -57,6 +61,7 @@ export function mountField(
     maxHp: stats.hp,
   }));
   let joined = false;
+  let fleeing = false;
   const draw = () => {
     const { enemy, allies, menu, result, question, intro } = hud.get();
     const [player, hudPartner] = allies;
@@ -70,9 +75,9 @@ export function mountField(
       !result && !question ? (
         <>
           {!joined && enemy && enemy.hp > 0 && <Status actor={enemy} side="enemy" />}
-          {!intro && player && <Status actor={player} side="player" />}
-          {!intro && lead && lead.hp > 0 && <Status actor={lead} side="ally" />}
-          {lineup && (
+          {!intro && !fleeing && player && <Status actor={player} side="player" />}
+          {!intro && !fleeing && lead && lead.hp > 0 && <Status actor={lead} side="ally" />}
+          {lineup && !fleeing && (
             <div class="bench" role="group" aria-label={ja.bench}>
               {field.reserves.map((i, j) => {
                 const m = party[i];
@@ -99,6 +104,16 @@ export function mountField(
       layer.remove();
       root.classList.remove('nq-orchard');
     },
+    levelUp(uid?: string) {
+      if (!uid) field.level('hero');
+      else {
+        const slot = party.findIndex((member) => member.id === uid);
+        if (slot >= 0) field.level(slot);
+      }
+    },
+    enter: field.enter,
+    step: field.step,
+    victory: field.victory,
     setGuard(id?: string) {
       field?.setGuard(id);
       if (id) layer.dataset.guard = id;
@@ -109,7 +124,29 @@ export function mountField(
       const point = field.anchor(slot);
       return point && { x: point.x, y: Math.max(72, point.y - 64) };
     },
-    async play(e: BattleEvent) {
+    async play(e: BattleEvent, strike?: Strike) {
+      if (e.t === 'bossTargetWarning') return field.cue({ kind: 'aim' });
+      if (
+        e.t === 'act' ||
+        e.t === 'swap' ||
+        e.t === 'fleeAttempt' ||
+        e.t === 'itemUsed' ||
+        e.t === 'recruitGift'
+      )
+        field.clearWarning();
+      if (e.t === 'recruitGift') return field.cue({ kind: 'gift', id: e.itemId });
+      if (e.t === 'itemUsed' && e.side !== 'enemy') {
+        const use = content.items.get(e.itemId)?.use;
+        if (use?.mp && !use.heal) {
+          const target = e.targetId === ally.hero.id ? 'player' : party.findIndex((m) => m.id === e.targetId);
+          if (target !== -1) return field.cue({ kind: 'drink', id: e.itemId, target });
+        }
+      }
+      if (e.t === 'fleeAttempt' && e.success) {
+        fleeing = true;
+        draw();
+        return field.escape();
+      }
       if (e.t === 'itemUsed' && e.side === 'enemy' && isMusubiDama(e.itemId)) {
         return field.cue({ kind: 'throw', id: e.itemId });
       }
@@ -141,7 +178,7 @@ export function mountField(
       if (e.t === 'act') {
         if (e.command === 'scan') return field.cue({ kind: 'scan', target: 'enemy' });
         const skill = e.skillId ? content.skills.get(e.skillId) : undefined;
-        const hero = e.actorId === ally.hero.id || e.targetIds.includes(ally.hero.id);
+        const hero = e.side === 'enemy' ? e.targetIds.includes(ally.hero.id) : e.actorId === ally.hero.id;
         const hit = state().log.find((item) => item.t === 'damage' && item.actionId === e.actionId);
         await field.attack(
           e.side === 'enemy',
@@ -150,6 +187,8 @@ export function mountField(
           e.command === 'defend',
           undefined,
           hero,
+          state().log.some((item) => item.t === 'miss' && item.actionId === e.actionId),
+          strike,
         );
       }
       if (e.t === 'swap') {
@@ -162,7 +201,12 @@ export function mountField(
       if (e.t === 'bossPhase') return field.cue({ kind: 'phase', change: () => showPhase(e.phaseIndex) });
       if (e.t === 'ko') {
         if (e.side === 'enemy') await field.finish(true);
-        else if (e.targetId !== ally.hero.id && !state().companion) field.hidePartner();
+        else if (e.targetId === ally.hero.id) field.fall('hero');
+        else {
+          const slot = party.findIndex((member) => member.id === e.targetId);
+          if (slot >= 0) field.fall(slot);
+          if (!state().companion) await field.retire();
+        }
       }
     },
   };

@@ -1,3 +1,4 @@
+import { journeyLines } from './storyDirection';
 import type { GameState } from '../../core/state/schema';
 import type { StoryCompanionId } from '../../core/progression/storyCompanion';
 import type { DialogueLine } from '../../ui/dialogue';
@@ -77,11 +78,11 @@ export function companionChoiceLines(): DialogueLine[] {
 }
 
 export function iwateArrivalLines(): DialogueLine[] {
-  return [
+  return journeyLines('town', 'iwate', [
     { speaker: t('field.prologueFairy'), text: t('field.iwateArrival') },
     { speaker: t('field.prologueFairy'), text: t('field.iwateStone') },
     { speaker: t('field.prologueFairy'), text: t('field.iwateShrineGuide') },
-  ];
+  ]);
 }
 
 export type TohokuTownStoryArea = 'aomori' | 'miyagi' | 'akita' | 'yamagata' | 'fukushima' | 'hokkaido';
@@ -107,105 +108,109 @@ export type StoryTownArea =
 
 /** 東北の結界を越え、第二章へ入る瞬間。 */
 export function hokkaidoChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'hokkaido', [
     { text: t('field.hokkaidoChapterArrival.sea') },
     { speaker: t('field.storyHaru'), text: t('field.hokkaidoChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.hokkaidoChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.hokkaidoChapterArrival.hero') },
     { text: t('field.hokkaidoChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 北海道で得た手がかりを追い、情報が激しく行き交う第三章へ入る。 */
 export function kantoChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'ibaraki', [
     { text: t('field.kantoChapterArrival.bell') },
     { speaker: t('field.storyHaru'), text: t('field.kantoChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.kantoChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.kantoChapterArrival.hero') },
     { text: t('field.kantoChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 消された記録の痕跡を追い、推測と証拠を分けて復元する第四章へ入る。 */
 export function hokurikuChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'niigata', [
     { text: t('field.hokurikuChapterArrival.mirror') },
     { speaker: t('field.storyHaru'), text: t('field.hokurikuChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.hokurikuChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.hokurikuChapterArrival.hero') },
     { text: t('field.hokurikuChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 山越えの二つの視点を重ね、仮説を確かめる第五章へ入る。 */
 export function koshinetsuChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'nagano', [
     { text: t('field.koshinetsuChapterArrival.paper') },
     { speaker: t('field.storyHaru'), text: t('field.koshinetsuChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.koshinetsuChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.koshinetsuChapterArrival.hero') },
     { text: t('field.koshinetsuChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 山から海まで因果の流れを追い、仕組みを直す第六章へ入る。 */
 export function tokaiChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'shizuoka', [
     { text: t('field.tokaiChapterArrival.water') },
     { speaker: t('field.storyHaru'), text: t('field.tokaiChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.tokaiChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.tokaiChapterArrival.hero') },
     { text: t('field.tokaiChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 六つに分類された記録の関係を結びなおす第七章へ入る。 */
 export function kinkiChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'shiga', [
     { text: t('field.kinkiChapterArrival.keys') },
     { speaker: t('field.storyHaru'), text: t('field.kinkiChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.kinkiChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.kinkiChapterArrival.hero') },
     { text: t('field.kinkiChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 同じ一日を語る五つの証言を照合し、名前だけで人を裁かない第八章へ入る。 */
 export function chugokuChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'tottori', [
     { text: t('field.chugokuChapterArrival.voices') },
     { speaker: t('field.storyHaru'), text: t('field.chugokuChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.chugokuChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.chugokuChapterArrival.hero') },
     { text: t('field.chugokuChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 目的・手段・予測・責任を四つの天秤で考える第九章へ入る。 */
 export function shikokuChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'kagawa', [
     { text: t('field.shikokuChapterArrival.scales') },
     { speaker: t('field.storyHaru'), text: t('field.shikokuChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.shikokuChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.shikokuChapterArrival.hero') },
     { text: t('field.shikokuChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 集めた方法を八つの鍵へ変え、壺と魔王へ向かう最終章へ入る。 */
 export function kyushuOkinawaChapterArrivalLines(game: GameState): DialogueLine[] {
-  return [
+  return journeyLines('chapter', 'fukuoka', [
     { text: t('field.kyushuOkinawaChapterArrival.castle') },
     { speaker: t('field.storyHaru'), text: t('field.kyushuOkinawaChapterArrival.haru') },
     { speaker: t('field.prologueFairy'), text: t('field.kyushuOkinawaChapterArrival.michiru') },
     { speaker: game.player.name, text: t('field.kyushuOkinawaChapterArrival.hero') },
     { text: t('field.kyushuOkinawaChapterArrival.title') },
-  ];
+  ]);
 }
 
 /** 各地を点ではなく一本の旅として見せる、シオリの見聞帳イベント。 */
 export function tohokuTownArrivalLines(area: StoryTownArea, game: GameState): DialogueLine[] {
+  return journeyLines('town', area, townScript(area, game));
+}
+
+function townScript(area: StoryTownArea, game: GameState): DialogueLine[] {
   const haru = t('field.storyHaru');
   switch (area) {
     case 'aomori':

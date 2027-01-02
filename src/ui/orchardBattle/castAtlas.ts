@@ -1,6 +1,8 @@
 import { aomoriOpponents } from '../../rendering/orchardBattle/aomoriCast';
 import { eastPages, eastPortraitForms } from '../../rendering/orchardBattle/eastRoster';
 import { westPages, westForms } from '../../rendering/orchardBattle/westRoster';
+import { regalia } from '../../rendering/orchardBattle/bossRegalia';
+import regaliaSheet from './regalia.webp';
 import aomoriSheet from './cast.webp';
 
 // Rendered from the battle meshes by scripts/render-orchard-picker.mjs.
@@ -38,6 +40,8 @@ function register(ids: string[], columns: number, rows: number, url?: string) {
 for (const { area, sheet, ids, columns, rows } of castPages) {
   register(ids, columns, rows, area === 'aomori' ? aomoriSheet : sheets['./' + sheet + '/' + area + '.webp']);
 }
+const phases = Object.keys(regalia).sort();
+register(phases, 11, Math.ceil(phases.length / 11), regaliaSheet);
 register(eastPortraitForms, 6, 4, sheets['./east/forms.webp']);
 register(
   westForms.map((id) => id + '.p0'),

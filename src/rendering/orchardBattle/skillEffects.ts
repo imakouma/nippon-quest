@@ -5,14 +5,25 @@ import { elementColors } from './elementColors';
 import { type Model, model, type Vec } from './geometry';
 import type { Mesh, Object3D } from './renderer';
 import { choreography } from './skillChoreography';
+import { addSkillCrest } from './skillCrests';
 import { loop } from './westBosses/parts';
 
 const { sin, cos, PI } = Math;
 
+const subjectAccents = {
+  kokugo: p.berry,
+  sansu: p.aqua,
+  rika: p.azure,
+  shakai: p.orange,
+  seikatsu: p.lime,
+  eigo: p.blush,
+};
+
 export function skillDesign(skill?: Skill) {
-  const [motif, flight, count, bend] = choreography[skill?.id ?? ''] ?? ['star', 'arc', 1, 6];
+  const [motif, flight, count, bend, crest] = choreography[skill?.id ?? ''] ?? ['star', 'arc', 1, 6];
   const [color, edge] = elementColors[skill?.element ?? 'hikari'];
-  return { motif, flight, count, bend: bend / 10, color, edge };
+  const accent = skill ? subjectAccents[skill.subject] : p.gold;
+  return { motif, flight, count, bend: bend / 10, color, edge, crest, accent };
 }
 
 type Design = ReturnType<typeof skillDesign>;
@@ -45,7 +56,7 @@ export function skillPath({ flight, count, bend }: Design, t: number, lane: numb
   }
 }
 
-export function skillSculpt({ motif, color: c, edge: e }: Design): Model {
+export function skillSculpt({ motif, color: c, edge: e, crest, accent }: Design): Model {
   const m = model();
   const line = (a: Vec, b: Vec, r = 0.12, paint = c) => m.rod(paint, a, b, r, r, 7);
   switch (motif) {
@@ -68,10 +79,10 @@ export function skillSculpt({ motif, color: c, edge: e }: Design): Model {
     case 'flame':
       for (let i = -1; i <= 1; i++) {
         const h = i === 0 ? 1.24 : 0.78;
-        m.ell(c, i * 0.36, -0.16, 0, 0.36, 0.52, 0.4);
+        m.ell(c, i * 0.36, -0.16, 0, 0.36, 0.52, 0.4, 0, 0, 0, 10);
         m.rod(c, [i * 0.36, -0.04, 0], [i * 0.48 + 0.16, h, -0.37], 0.37, 0.002);
       }
-      m.ell(e, 0, -0.21, 0.31, 0.32, 0.49, 0.33);
+      m.ell(e, 0, -0.21, 0.31, 0.32, 0.49, 0.33, 0, 0, 0, 10);
       break;
     case 'leaf':
     case 'feather':
@@ -148,7 +159,7 @@ export function skillSculpt({ motif, color: c, edge: e }: Design): Model {
       break;
     case 'ring':
       loop(m, c, 0, 0, 0, 0.73, 0.126);
-      m.ell(e, 0.61, 0.41, 0, 0.28, 0.28, 0.28);
+      m.ell(e, 0.61, 0.41, 0, 0.28, 0.28, 0.28, 0, 0, 0, 8);
       break;
     case 'star':
       for (let i = 0; i < 5; i++) {
@@ -158,10 +169,11 @@ export function skillSculpt({ motif, color: c, edge: e }: Design): Model {
       m.ell(e, 0, 0, 0, 0.384, 0.384, 0.441);
       break;
   }
+  if (crest) addSkillCrest(m, crest, accent);
   return m;
 }
 
-// Use the same GPU context and cache at the sculpt + palette level. A trail
+// Each move owns a distinct head within this GPU context. A trail
 // reuses one low-poly glint per point instead of repeating the detailed head.
 export function skillEffect(upload: (m: Model) => Mesh) {
   const meshes = new Map<string, Mesh>();
@@ -175,7 +187,7 @@ export function skillEffect(upload: (m: Model) => Mesh) {
   }
   return (skill?: Skill) => {
     const fx = skillDesign(skill);
-    const head = get(fx.motif + fx.color, () => skillSculpt(fx));
+    const head = get(skill?.id ?? 'default', () => skillSculpt(fx));
     const spark = get(fx.color, () => {
       const m = model();
       m.ell(fx.color, 0, 0, 0, 1, 1, 1, 0, 0, 0, 7);

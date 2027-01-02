@@ -30,6 +30,7 @@ function fireflySquid(galaxy: boolean) {
         x = s * sin(t),
         z = cos(t);
       const reach = (galaxy ? 0.67 : 0.52) + 0.04 * cos(3 * t);
+      m.part(z < 0 ? 11 : 12);
       shape(
         m,
         i % 2 ? blue : '#408ee6',
@@ -43,9 +44,11 @@ function fireflySquid(galaxy: boolean) {
         12,
       );
       m.ell(light, reach * x, 0.105, 0.53 * z, 0.1, 0.098, 0.104);
+      m.part(0);
     }
     const tip = galaxy ? 1.04 : 0.81,
       h = galaxy ? 1.03 : 0.66;
+    m.part(13);
     shape(
       m,
       blue,
@@ -61,6 +64,7 @@ function fireflySquid(galaxy: boolean) {
     );
     m.ell(light, s * tip, h, 0.14, 0.098, 0.147, 0.098, 0, 0, -s * 0.3);
     m.ell(ivory, s * tip, h + 0.045, 0.224, 0.036, 0.053, 0.021);
+    m.part(0);
     shape(m, '#52b4f6', [
       [s * 0.29, 1.02, -0.06, 0.13, 0.092],
       [s * 0.413, 1.11, -0.06, 0.245, 0.117],
@@ -163,6 +167,7 @@ function raptor(crest: boolean) {
     hide = crest ? '#b86d3b' : '#d8904c',
     sand = '#ffdda0',
     stripe = '#85442a';
+  m.part(15);
   shape(
     m,
     hide,
@@ -175,16 +180,21 @@ function raptor(crest: boolean) {
     ],
     true,
   );
+  m.part(0);
   m.ell(hide, 0, 0.637, 0, 0.403, 0.533, 0.408);
   m.ell(sand, 0, 0.604, 0.221, 0.328, 0.405, 0.23);
   for (const s of sides) {
     const step = crest ? 0.095 * s : 0;
+    m.part(11);
     m.ell(hide, s * 0.332, 0.401, step, 0.238, 0.331, 0.258, -0.341);
     m.ell(hide, s * 0.372, 0.14, 0.127 + step, 0.218, 0.14, 0.294);
     for (const toe of [-1, 0, 1])
       m.ell(ivory, s * 0.372 + toe * 0.109, 0.098, 0.384 + step - 0.032 * Math.abs(toe), 0.067, 0.061, 0.104);
+    m.part(0);
     const hand: Vec = [s * (crest ? 0.62 : 0.44), crest ? 0.654 : 0.587, crest ? 0.414 : 0.387];
+    m.part(13);
     m.rod(hide, [s * 0.276, 0.845, 0.112], hand, 0.112, 0.079);
+    m.part(14);
     m.ell(hide, ...hand, 0.115, 0.103, 0.113);
     for (const t of sides)
       m.rod(
@@ -194,10 +204,12 @@ function raptor(crest: boolean) {
         0.047,
         0.006,
       );
+    m.part(0);
     for (const t of [0, 1, 2])
       m.ell(stripe, s * (0.503 - 0.016 * t), 1.351 - 0.097 * t, -0.095, 0.058, 0.043, 0.154, 0, s * 0.165);
   }
   if (crest) {
+    m.part(7);
     for (const [y, z, r] of [
       [1.695, -0.013, 0.311],
       [1.608, -0.269, 0.279],
@@ -214,6 +226,7 @@ function raptor(crest: boolean) {
         true,
       );
     }
+    m.part(0);
   }
   const skin = body(m, hide, [0, 1.313, 0], [0.554, 0.464, 0.487], 0.823);
   face(m, skin, 1.38, 0.234, 1.015, crest ? 'stern' : 'smile');
@@ -234,8 +247,11 @@ function persimmon(tree: boolean) {
   const skin = body(m, fruit, [0, 0.794, 0], [0.795, 0.64, 0.715], 0.83);
   face(m, skin, 0.819, 0.295, 1.267, tree ? 'stern' : 'smile');
   for (const s of sides) {
+    m.part(13);
     m.ell(fruit, s * 0.791, 0.653, 0.111, 0.158, 0.239, 0.171, 0, 0, s * (tree ? -0.69 : 0.53));
+    m.part(0);
     m.ell('#ffb44e', s * 0.394, 1.185, skin(0.394, 1.185), 0.074, 0.034, 0.033, 0, 0, -s * 0.36);
+    m.part(7);
     for (const z of sides) {
       shape(
         m,
@@ -249,7 +265,9 @@ function persimmon(tree: boolean) {
         true,
       );
     }
+    m.part(0);
   }
+  m.part(7);
   m.rod(stem, [0, 1.354, 0], [-0.03, tree ? 1.732 : 1.567, 0], 0.088, 0.068);
   sprout(m, 0, 1.474, 0, tree ? 1.18 : 0.911);
   if (tree) {
@@ -262,6 +280,7 @@ function persimmon(tree: boolean) {
       m.ell(leaf, x, y - 0.012, -0.043, 0.131, 0.044, 0.109);
     }
   }
+  m.part(0);
   return m;
 }
 
