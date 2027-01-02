@@ -118,6 +118,10 @@ for (const tab of ['マナビモノ', 'おたから']) {
       return;
     }
 
+    const firstKnown = page.locator('.nq-dex-numbered [data-menu-entry]:not(.nq-menu-unknown)').first();
+    await expect(firstKnown).toHaveAttribute('aria-current', 'true');
+    await expect(firstKnown).toBeFocused();
+    await expect(firstKnown).toBeInViewport();
     const regions = page.locator('.nq-dex-region summary');
     const regionOptions = page.locator('.nq-dex-region-options');
     const picker = page.locator('details.nq-dex-region');
@@ -138,6 +142,9 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(regions).toBeFocused();
     await regions.click();
     await regionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
+    await expect(regions).toBeFocused();
+    await expect(firstKnown).toHaveAttribute('aria-current', 'true');
+    await expect(firstKnown).toBeInViewport();
     const grid = page.locator('.nq-dex-numbered');
     const cards = grid.locator('[data-menu-entry]');
     const owned = grid.getByRole('button', { name: tab === 'マナビモノ' ? /なかま/ : /りんご/ });

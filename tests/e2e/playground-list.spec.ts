@@ -701,6 +701,57 @@ test('Playground: フォルダ構成APIの保存エラーは静的公開先と�
   await expect(page.getByLabel('保存した構成に戻す')).toBeDisabled();
 });
 
+test('Playground：漢字カテゴリの削除ボタンは見出しの右端に収まり、キャンセルしても開いたまま', async ({
+  page,
+}, testInfo) => {
+  const state = { revision: 0, layout: { folders: [], assignments: {}, hidden: [] }, snapshots: [] };
+  let writes = 0;
+  await page.route('**/__nq/folder-state', (route) => {
+    if (route.request().postDataJSON().action === 'write') writes++;
+    return route.fulfill({ json: state });
+  });
+  await page.goto('/playground.html');
+  const kanji = page.locator('details[data-subject="kanji"]');
+  await kanji.locator(':scope > summary').click();
+  const grade = kanji.locator('details[data-grade="1"]');
+  await grade.locator(':scope > summary').click();
+  const reading = grade.locator('details[data-kanji-category="reading"]');
+  const summary = reading.locator(':scope > summary');
+  await summary.click();
+  const remove = reading.locator(':scope > .pg-folder-actions button');
+  await expect(remove).toBeEnabled({ timeout: 30_000 });
+  for (const width of [320, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const row = await summary.boundingBox();
+    const button = await remove.boundingBox();
+    const count = await summary.locator('.pg-tree-count').boundingBox();
+    expect(row).not.toBeNull();
+    expect(button).not.toBeNull();
+    expect(count).not.toBeNull();
+    expect(button!.y).toBeGreaterThanOrEqual(row!.y);
+    expect(button!.y + button!.height).toBeLessThanOrEqual(row!.y + row!.height);
+    expect(button!.x + button!.width).toBeLessThanOrEqual(row!.x + row!.width);
+    expect(count!.x + count!.width).toBeLessThanOrEqual(button!.x);
+  }
+  await summary.focus();
+  await page.keyboard.press('Tab');
+  await expect(remove).toBeFocused();
+  let confirmationShown = false;
+  page.once('dialog', (dialog) => {
+    confirmationShown = dialog.type() === 'confirm';
+    void dialog.dismiss();
+  });
+  await page.keyboard.press('Enter');
+  expect(confirmationShown).toBe(true);
+  await expect(reading).toHaveAttribute('open', '');
+  await expect(reading.locator('details[data-kanji-reading-kind="on"]')).toBeVisible();
+  expect(writes).toBe(0);
+  await page.screenshot({ path: testInfo.outputPath('folder-alignment.png') });
+  await summary.click();
+  await expect(reading).not.toHaveAttribute('open', '');
+  await expect(remove).toBeHidden();
+});
+
 test('学年の下にフォルダを作り、削除した構成を復元できる', async ({ page }) => {
   let state = { revision: 0, layout: { folders: [], assignments: {}, hidden: [] }, snapshots: [] };
   await page.route('**/__nq/folder-state', async (route) => {

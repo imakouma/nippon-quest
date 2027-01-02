@@ -8,6 +8,7 @@ import {
 } from '../../src/core/encounter/contentAdapter';
 import {
   createEncounterPolicyState,
+  DEFAULT_ENCOUNTER_PACING,
   decideEncounterStep,
   type EncounterPolicyInput,
   type EncounterPacing,
@@ -15,6 +16,7 @@ import {
 import { createRng } from '../../src/core/rng';
 import { ROAD_TILE } from '../../src/core/world/ground';
 import { battleFromEncounterDecision } from '../../src/scenes/overworld/encounterLifecycle';
+import { content } from './helpers';
 
 const immediatePacing: EncounterPacing = {
   transitionInhibitSteps: 0,
@@ -187,6 +189,50 @@ describe('encounter policy', () => {
     }
 
     expect(count.common).toBeGreaterThan(count.rare * 2);
+  });
+});
+
+describe('全国の出現表の遭遇歩数', () => {
+  it('どの地域でも初回は中央値39歩・最長51歩、戦闘後は中央値40歩・最長52歩以内', async () => {
+    const { areas } = await content();
+    const { transitionInhibitSteps, cooldownSteps, maxMissedChecks } = DEFAULT_ENCOUNTER_PACING;
+    const first: number[] = [];
+    const next: number[] = [];
+
+    for (const area of areas.values()) {
+      for (const [index, { stepsPerCheck, rate }] of area.encounters.entries()) {
+        if (rate === 0) continue;
+        const label = `${area.id}:${index}`;
+        // 出現表ごとに累積確率が50%に達する歩数と、連続で外れたときの上限を調べる。
+        const maxChecks = rate === 1 ? 1 : maxMissedChecks + 1;
+        let medianChecks = 1;
+        while (medianChecks < maxChecks && 1 - (1 - rate) ** medianChecks < 0.5) medianChecks++;
+        expect(transitionInhibitSteps + medianChecks * stepsPerCheck, label).toBeLessThanOrEqual(39);
+        expect(cooldownSteps + medianChecks * stepsPerCheck, label).toBeLessThanOrEqual(40);
+        expect(transitionInhibitSteps + maxChecks * stepsPerCheck, label).toBeLessThanOrEqual(51);
+        expect(cooldownSteps + maxChecks * stepsPerCheck, label).toBeLessThanOrEqual(52);
+
+        // 判定結果の状態を次の戦闘まで引き継ぎ、戦闘後の待ち歩数も実測する。
+        const input = policyInput({ stepsPerCheck, rate });
+        const rng = createRng(label);
+        let state = createEncounterPolicyState();
+        const walkUntilEncounter = (limit: number) => {
+          for (let walked = 1; walked <= limit; walked++) {
+            const result = decideEncounterStep(state, input, rng);
+            state = result.state;
+            if (result.decision.kind === 'encounter') return walked;
+          }
+          throw new Error(`${label} で ${limit} 歩以内に遭遇しませんでした`);
+        };
+        first.push(walkUntilEncounter(51));
+        next.push(walkUntilEncounter(52));
+      }
+    }
+
+    const median = (steps: number[]) => steps.sort((a, b) => a - b)[Math.ceil(steps.length / 2) - 1];
+    expect(first.length).toBeGreaterThan(0);
+    expect(median(first)).toBeLessThanOrEqual(39);
+    expect(median(next)).toBeLessThanOrEqual(40);
   });
 });
 

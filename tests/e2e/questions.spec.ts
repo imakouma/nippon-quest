@@ -50,6 +50,22 @@ test('sort-order：カードの順位と移動ボタンの意味を読み上げ�
   await expect(cards.first().getByRole('button').nth(1)).toHaveAttribute('aria-label', /ひとつ うしろへ/);
 });
 
+test('sort-order：カードを順に選び、選択を取り消して答えられる', async ({ page }, info) => {
+  await page.goto('/playground.html?q=sample.sort-order.0001');
+  const cards = page.locator('.nq-sort-card');
+  const pick = (id: string) => page.locator(`.nq-sort-pick[data-card-id="${id}"]`);
+  await pick('nara').click();
+  await expect(cards.first().locator('.nq-sort-pick')).toHaveAttribute('data-card-id', 'nara');
+  await pick('nara').press('Enter');
+  await expect(pick('nara')).toHaveAttribute('aria-pressed', 'false');
+  await expect(cards.first()).toContainText('はにわ');
+  for (const id of ['jomon', 'kofun', 'nara']) await pick(id).click();
+  await expect(page.locator('.nq-sort-pick[aria-pressed="true"]')).toHaveCount(3);
+  await page.screenshot({ path: info.outputPath('sort-pick.png') });
+  await page.locator('.nq-sort-submit').click();
+  await expectScore(page, '100%');
+});
+
 test('pair-match：やりなおし後にキーボードで合わせると score 1', async ({ page }) => {
   await page.goto('/playground.html?q=sample.pair-match.0002');
 

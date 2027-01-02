@@ -17,14 +17,17 @@ function View({
   ctx: Parameters<QuestionRenderer['mount']>[0];
   finish: (score: number, timedOut: boolean, order: string[], endedAt: number) => void;
 }) {
-  const [order, setOrder] = useState(() => {
+  const [baseOrder, setBaseOrder] = useState(() => {
     const initial = payload.cards.map(({ id }) => id);
     if (initial.every((id, index) => id === payload.answer[index])) {
       [initial[0], initial[1]] = [initial[1]!, initial[0]!];
     }
     return initial;
   });
+  const [picked, setPicked] = useState<string[]>([]);
+  const order = [...picked, ...baseOrder.filter((id) => !picked.includes(id))];
   const latestOrder = useRef(order);
+  latestOrder.current = order;
   const [done, setDone] = useState(false);
   const [score, setScore] = useState(0);
   const ended = useRef(false);
@@ -63,8 +66,13 @@ function View({
     const current = next[index]!;
     next[index] = next[target]!;
     next[target] = current;
-    latestOrder.current = next;
-    setOrder(next);
+    // 矢印で動かした後は、表示中の並びを新しい選択の基準にする。
+    setBaseOrder(next);
+    setPicked([]);
+  };
+  const pick = (id: string) => {
+    if (ended.current) return;
+    setPicked((ids) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]));
   };
   return (
     <div class="nq-q nq-q-sort-order">
@@ -77,6 +85,7 @@ function View({
       >
         {order.map((id, index) => {
           const card = payload.cards.find((item) => item.id === id)!;
+          const selected = index < picked.length;
           return (
             <div
               class="nq-sort-card"
@@ -85,9 +94,7 @@ function View({
               aria-posinset={index + 1}
               aria-setsize={order.length}
             >
-              {card.image && <img src={ctx.assets.image(card.image)} alt="" />}
-              <RubyLabel text={card.text} grade={ctx.grade} />
-              <span>
+              <span class="nq-sort-moves">
                 <button
                   type="button"
                   class="nq-btn"
@@ -107,6 +114,21 @@ function View({
                   →
                 </button>
               </span>
+              <button
+                type="button"
+                class="nq-sort-pick"
+                data-card-id={id}
+                aria-pressed={selected}
+                aria-label={t(selected ? 'question.sortUnpick' : 'question.sortPick', {
+                  name: displayText(card.text),
+                  position: selected ? index + 1 : picked.length + 1,
+                })}
+                disabled={done}
+                onClick={() => pick(id)}
+              >
+                {card.image && <img src={ctx.assets.image(card.image)} alt="" />}
+                <RubyLabel text={card.text} grade={ctx.grade} />
+              </button>
             </div>
           );
         })}
