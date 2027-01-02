@@ -4,6 +4,7 @@ import { createHaru } from '../../../src/rendering/aomoriAvatar/haru';
 import type { HeroAppearance } from '../../../src/rendering/characters';
 import type { Walk } from '../walk';
 import { buildRoom } from './models';
+import { createKeepers } from './keeperMotion';
 import { entry, roomLayout, type House } from './plan';
 
 const angle = { north: Math.PI, south: 0, east: Math.PI / 2, west: -Math.PI / 2 };
@@ -11,7 +12,16 @@ const angle = { north: Math.PI, south: 0, east: Math.PI / 2, west: -Math.PI / 2 
 export function roomView(house: House, appearance?: HeroAppearance) {
   const canvas = document.createElement('canvas');
   const room = roomLayout(house);
-  const model = buildRoom(house, room);
+  const model = buildRoom(
+    house,
+    room.filter((f) => f.kind !== 'keeper'),
+  );
+  const spot = room.find((f) => f.kind === 'keeper');
+  const keeper =
+    spot && house.role !== 'home'
+      ? createKeepers(house.town, [{ x: spot.x, z: spot.z, costume: house.role }])
+      : undefined;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const draw = sceneDraw(renderer, 1870000);
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -33,6 +43,7 @@ export function roomView(house: House, appearance?: HeroAppearance) {
   const paint = new T.MeshLambertMaterial();
   const walls = model.finish(paint);
   scene.add(walls);
+  if (keeper) scene.add(keeper.root);
   for (const x of [1.03, 10.97]) {
     const lamp = new T.PointLight(0xffad53, 2.6, 4);
     lamp.position.set(x, 2.32, 0.87);
@@ -69,7 +80,8 @@ export function roomView(house: House, appearance?: HeroAppearance) {
     renderer.shadowMap.needsUpdate = true;
   };
   const size = new T.Vector2();
-  let walking = false;
+  let walking = false,
+    lastShadow = 0;
   return {
     canvas,
     room,
@@ -94,7 +106,11 @@ export function roomView(house: House, appearance?: HeroAppearance) {
       haru.root.position.set(x, 0.045, z);
       shade.position.set(x, 0.069, z);
       haru.animate(now / 1000, walk.phase, walk.moving, angle[walk.facing]);
-      if (walk.moving || walking) renderer.shadowMap.needsUpdate = true;
+      keeper?.animate(now / 1000, x, z, reduced.matches);
+      if (walk.moving || walking || (keeper && !reduced.matches && now - lastShadow > 130)) {
+        renderer.shadowMap.needsUpdate = true;
+        lastShadow = now;
+      }
       draw.render(scene, camera, now, walk.moving || walking, first || resized);
       walking = walk.moving;
     },

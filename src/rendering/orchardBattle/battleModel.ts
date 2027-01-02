@@ -1,3 +1,4 @@
+import { creatureRig } from './creatureRig';
 import { aomoriModel } from './aomoriCast';
 import { eastForms, hasEastJapanModel, starters } from './eastRoster';
 import { easternLeader } from './eastLeaders';
@@ -13,6 +14,12 @@ import { westJapanModel } from './westJapan';
 
 /** The chooser and the battle always use the same model, including intermediate boss phases. */
 export function battleModel(id: string) {
+  const mesh = staticBattleModel(id);
+  if (mesh) mesh.rig = creatureRig(id, mesh);
+  return mesh;
+}
+
+export function staticBattleModel(id: string) {
   const look = Object.hasOwn(regalia, id) ? regalia[id] : undefined;
   if (!look) return authoredModel(id);
   const base = authoredModel(id.split('.p')[0]!);

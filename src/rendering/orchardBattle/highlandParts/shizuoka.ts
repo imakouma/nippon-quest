@@ -10,13 +10,16 @@ function tea(keeper: boolean) {
   ell(p.sprout, 0, 0.49, 0.36, 0.419, 0.252, 0.227);
   for (const s of sides) {
     sprout(m, 0, 1.286, 0, s * (keeper ? 1.519 : 1.15));
+    m.part(13);
     ell(p.leaf, s * 0.553, 0.623, 0.018, 0.155, 0.263, 0.164, 0, 0, s * 0.283);
+    m.part(0);
     if (keeper) {
       ell(p.forest, s * 0.361, 0.762, -0.421, 0.34, 0.597, 0.191, 0.344, -0.294 * s, s * 0.257);
       rod(p.lime, [0, 1.116, -0.426], [s * 0.466, 0.426, -0.703], 0.031, 0.014);
     }
   }
   ell(p.green, 0, 1.534, 0, 0.079, 0.363, 0.092);
+  m.part(14);
   if (keeper) {
     rod(p.green, [0.788, 0.081, 0.169], [0.788, 1.779, 0.169], 0.046);
     sprout(m, 0.788, 1.386, 0.169, -0.541);
@@ -36,6 +39,7 @@ function tea(keeper: boolean) {
     loop(p.tan, 0.667, 0.66, 0.287, 0.239, 0.25, 0.029, true);
     sprout(m, 0.675, 0.497, 0.306, 0.501);
   }
+  m.part(0);
   return m;
 }
 function eel(rising: boolean) {
@@ -140,6 +144,7 @@ function kite(swift: boolean) {
     );
   }
   face(m, () => 0.217, y, 0.212, 0.948, swift ? 'stern' : 'smile');
+  m.part(5);
   for (const s of sides) {
     for (let i = 0; i < (swift ? 3 : 2); i++)
       ell(
@@ -155,6 +160,7 @@ function kite(swift: boolean) {
         -s * (0.316 + i * 0.122),
       );
   }
+  m.part(15);
   for (const j of swift ? [-1, 0, 1] : [-1, 1]) {
     const x = j * (swift ? 0.084 : 0.444),
       h = y - edge + Math.abs(j) * 0.112;
@@ -171,6 +177,7 @@ function kite(swift: boolean) {
       8,
     );
   }
+  m.part(0);
   return m;
 }
 function wasabi(strong: boolean) {
@@ -215,13 +222,17 @@ function lava() {
     for (let j = 0; j < 3; j++) {
       const x = s * (0.928 - j * 0.058),
         z = (j - 1) * 0.301;
+      m.part(z > 0 ? 12 : 11);
       rod(p.night, [0.583 * s, 0.574, z], [x, 0.55, z], 0.116, 0.092);
       rod(p.slate, [x, 0.55, z], [x * 1.099, 0.186, z + 0.038], 0.106, 0.04);
       ell(p.vermilion, x, 0.541, z, 0.119, 0.052, 0.107);
+      m.part(0);
     }
+    m.part(13);
     rod(p.night, [0.548 * s, 0.721, 0.194], [1.009 * s, 1.092, 0.24], 0.156, 0.131);
     rod(p.vermilion, [0.546 * s, 0.739, 0.331], [1.022 * s, 1.088, 0.372], 0.036);
     talon(s, 1.021, 1.123, 0.24, 1.401, p.slate);
+    m.part(0);
     ell(p.vermilion, s * 0.51, 0.579, 0.435, 0.147, 0.039, 0.033, 0, 0, s * 0.183);
     for (let j = 0; j < 3; j++)
       ell(p.night, s * (0.16 + j * 0.148), 1.18 - j * 0.095, -0.287, 0.172, 0.161, 0.183, 0, 0, 0.2, 7);
@@ -248,9 +259,12 @@ function fuji(red: boolean) {
       );
   }
   for (const s of sides) {
+    m.part(13);
     block(mountain, s * 0.744, 0.704, 0, 0.236, 0.361, 0.249, 0.589);
+    m.part(14);
     block(p.slate, s * 0.886, 0.551, 0.304, 0.236, 0.224, 0.234);
     for (let j = 0; j < 3; j++) block(p.gray, s * (0.735 + 0.144 * j), 0.593, 0.529, 0.062, 0.104, 0.051);
+    m.part(0);
   }
   crown(1.891, 0.94);
   return m;

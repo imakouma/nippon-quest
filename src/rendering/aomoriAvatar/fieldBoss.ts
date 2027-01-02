@@ -1,6 +1,9 @@
 import * as T from 'three';
 import { battleModel } from '../orchardBattle/battleModel';
 
+import { restFrame } from '../orchardBattle/motion';
+import { speciesMotion } from '../orchardBattle/speciesMotion';
+
 export function createFieldBoss(id: string) {
   const model = battleModel(id);
   if (!model) return;
@@ -17,20 +20,60 @@ export function createFieldBoss(id: string) {
   geometry.setAttribute('normal', new T.InterleavedBufferAttribute(buffer, 3, 3));
   geometry.setAttribute('color', new T.InterleavedBufferAttribute(buffer, 3, 6));
   geometry.setIndex(model.indices);
-  const boss = new T.Mesh(geometry, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+  const { joints, weights, pose } = model.rig!;
+  geometry.setAttribute('skinIndex', new T.Uint8BufferAttribute(joints, 4));
+  geometry.setAttribute('skinWeight', new T.Uint8BufferAttribute(weights!, 4, true));
+  const boss = new T.SkinnedMesh(
+    geometry,
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+  );
+  // The battle palette already contains the inverse bind transforms. Bones
+  // stay in model space, even as the actor scales and turns on the map.
+  const bones = Array.from({ length: pose(restFrame).length / 16 }, () => new T.Bone());
+  boss.bindMode = T.DetachedBindMode;
+  boss.bind(new T.Skeleton(bones), new T.Matrix4());
+  const profile = speciesMotion(id);
+  const state = { x: 0, z: 0, started: false, frame: { ...restFrame } };
+  function animate(now: number, delta: number, still: boolean, follows: boolean) {
+    const { frame } = state;
+    const { x, z } = boss.position;
+    const distance = state.started && follows ? Math.hypot(x - state.x, z - state.z) : 0;
+    state.started = true;
+    state.x = x;
+    state.z = z;
+    const dt = Math.min(0.1, delta / 1000);
+    const travel = distance < 0.85 ? distance : 0;
+    frame.time = now / 1000;
+    frame.still = still;
+    frame.moving = still
+      ? 0
+      : T.MathUtils.damp(
+          frame.moving,
+          Math.min(1, travel / Math.max(0.001, dt * 1.6)),
+          travel > 0 ? 32 : 16,
+          dt,
+        );
+    if (!still)
+      frame.phase =
+        (frame.phase + (travel * Math.PI * profile.speed) / (0.57 * profile.stride)) % (2 * Math.PI);
+    const palette = pose(frame);
+    for (let i = 0; i < bones.length; i++) bones[i]!.matrixWorld.fromArray(palette, 16 * i);
+  }
   boss.castShadow = boss.receiveShadow = true;
-  return boss;
+  return Object.assign(boss, { animate });
 }
 
 const stance = new T.Matrix4();
 
 export function animateFieldBoss(
-  boss: T.Mesh,
+  boss: NonNullable<ReturnType<typeof createFieldBoss>>,
   nowMs: number,
   deltaMs: number,
   heading: number | undefined,
   reducedMotion = false,
+  follows = false,
 ) {
+  boss.animate(nowMs, deltaMs, reducedMotion, follows);
   if (heading !== undefined) {
     const angle = heading - boss.rotation.y;
     const shortest = Math.atan2(Math.sin(angle), Math.cos(angle));

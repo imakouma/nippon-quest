@@ -32,10 +32,14 @@ function citrus(sudachi: boolean) {
   face(m, skin, 0.993, 0.313, 0.976);
   gloss(m, skin, -0.425, 1.344, sudachi ? NQ.lime : NQ.apricot);
   if (sudachi) {
+    m.part(7);
     m.rod(NQ.brown, [0, 1.568, 0], [0.015, 1.789, 0], 0.065, 0.048);
     sprout(m, 0, 1.674, 0, 0.93);
+    m.part(0);
     for (const s of sides) {
+      m.part(13);
       m.ell(NQ.leaf, s * 0.782, 0.812, 0.088, 0.146, 0.097, 0.132, 0, 0, s * 0.362);
+      m.part(0);
       for (const [x, y] of [
         [0.39, 0.57],
         [0.14, 1.351],
@@ -44,11 +48,13 @@ function citrus(sudachi: boolean) {
         m.ell(NQ.sprout, s * x, y, skin(s * x, y), 0.024, 0.031, 0.022, 0, 0, 0, 8);
     }
   } else {
+    m.part(7);
     for (let i = 0; i < 5; i++) {
       const a = i * PI * 0.4;
       m.ell(NQ.green, 0.087 * sin(a), 1.595, 0.087 * cos(a), 0.06, 0.041, 0.119, 0, a);
     }
     sprout(m, 0, 1.611, 0, -1.227);
+    m.part(0);
   }
   return m;
 }
@@ -59,6 +65,7 @@ function olive() {
   const skin = body(m, NQ.leaf, [0, 0.854, 0], [0.557, 0.713, 0.541]);
   face(m, skin, 0.937, 0.266, 0.8);
   gloss(m, skin, -0.295, 1.312, NQ.lime);
+  m.part(7);
   m.rod(NQ.brown, [0, 1.496, 0], [0, 1.74, 0], 0.047);
   for (const s of sides) {
     const x = s < 0 ? -0.726 : 0.553,
@@ -76,6 +83,7 @@ function olive() {
     );
     m.rod(NQ.silver, [x * 0.139, 1.682, 0.035], [x * 0.866, y - 0.042, 0.04], 0.016, 0.009);
   }
+  m.part(0);
   return m;
 }
 
@@ -124,6 +132,7 @@ function strawberry() {
       );
     }
   }
+  m.part(7);
   for (let j = 0; j < 7; j++) {
     const start = m.vertices.length;
     shape(
@@ -141,6 +150,7 @@ function strawberry() {
     turnFrom(m, start, (j * 2 * PI) / 7);
   }
   m.rod(NQ.green, [0, 1.615, 0], [0.066, 1.889, 0], 0.068, 0.047);
+  m.part(0);
   boots(m, NQ.red, 0.287, 0.838);
   return m;
 }
@@ -158,8 +168,10 @@ function mango() {
   }
   face(m, skin, 0.83, 0.299, 0.908);
   gloss(m, skin, -0.337, 1.195, NQ.apricot);
+  m.part(7);
   m.rod(NQ.brown, [0, 1.37, 0], [0, 1.703, 0], 0.057);
   sprout(m, 0, 1.517, 0, 1.198);
+  m.part(0);
   halo(m, 1.89, 0.417);
   return m;
 }
@@ -235,15 +247,21 @@ function blackPig() {
       true,
     );
     m.ell(NQ.slate, s * 0.443, 1.793, 0.137, 0.079, 0.138, 0.039, 0, 0, -s * 0.521);
+    m.part(11);
     m.ell(NQ.white, s * 0.417, 0.116, 0.045, 0.184, 0.124, 0.204);
+    m.part(13);
     m.ell(NQ.night, s * 0.574, 0.714, 0.304, 0.192, 0.303, 0.196, 0, 0, -s * 0.44);
+    m.part(0);
   }
   body(m, NQ.white, [0, 1.198, 0.645], [0.232, 0.163, 0.092], 0.695);
   for (const s of sides) m.ell(NQ.ink, s * 0.083, 1.201, 0.735, 0.031, 0.056, 0.015);
+  m.part(17);
   m.ell(NQ.berry, 0.315, 0.614, 0.61, 0.264, 0.136, 0.134, 0, 0, 0.475);
   m.ell(NQ.cream, 0.539, 0.724, 0.615, 0.043, 0.069, 0.077, 0, 0, 0.475);
   m.ell(NQ.leaf, 0.448, 0.798, 0.62, 0.047, 0.088, 0.028, 0, 0, -0.42);
+  m.part(14);
   for (const s of sides) m.ell(NQ.white, s * 0.545, 0.525, 0.506, 0.108, 0.089, 0.107);
+  m.part(0);
   return m;
 }
 

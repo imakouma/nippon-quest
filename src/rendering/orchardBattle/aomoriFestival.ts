@@ -22,7 +22,9 @@ export function knight() {
   body(m, '#8f261c', [0, 0.489, 0], [0.671, 0.054, 0.579], 0.746);
   for (const h of [1.189, 0.502]) m.ell(gold, 0, h, h > 1 ? 0.656 : 0.55, 0.072, 0.06, 0.034);
   face(m, skin, 0.949, 0.268, 0.81);
+  m.part(13);
   for (const s of sides) m.ell('#b92522', s * 0.677, 0.662, 0.153, 0.137, 0.182, 0.15);
+  m.part(14);
   m.ell('#23732c', -0.673, 0.668, 0.459, 0.286, 0.394, 0.113);
   m.ell(leaf, -0.675, 0.675, 0.503, 0.238, 0.344, 0.114);
   m.rod('#96cd43', [-0.682, 0.37, 0.584], [-0.669, 0.979, 0.584], 0.023, 0.01);
@@ -132,6 +134,7 @@ export function festival(rank: 'child' | 'warrior' | 'general' | 'boss') {
   for (const s of sides) {
     const x = s * (general ? 0.801 : 0.595),
       y = general && s === 1 ? (boss ? 1.043 : 1.218) : general ? 0.713 : 0.489;
+    m.part(13);
     m.rod(child ? red : blue, [s * 0.414, 0.8, 0], [x, y, 0.214], 0.151, 0.129);
     m.ell(general ? ivory : child ? red : blue, x, y, 0.227, 0.139, 0.144, 0.133);
     if (!child) {
@@ -140,6 +143,7 @@ export function festival(rank: 'child' | 'warrior' | 'general' | 'boss') {
     }
   }
   if (general) {
+    m.part(14);
     const x = boss ? 0.921 : 0.874;
     m.rod(navy, [0.683, 0.404, 0.28], [x, 1.54, 0.241], 0.055);
     m.rod(gold, [x - 0.132, 1.462, 0.241], [x + 0.135, 1.418, 0.241], 0.043);
@@ -155,6 +159,7 @@ export function festival(rank: 'child' | 'warrior' | 'general' | 'boss') {
       true,
     );
   } else if (warrior) {
+    m.part(14);
     m.rod(navy, [0.363, 0.621, 0.279], [0.84, 0.099, 0.16], 0.063);
     m.rod(gold, [0.398, 0.457, 0.231], [0.579, 0.624, 0.231], 0.031);
   }

@@ -32,6 +32,7 @@ function angel(ice: boolean) {
   head(p.ice, 0, 1.206, 0.021, 0.448, 0.402, 0.383, false, 0.019, 0.823);
   for (const s of sides) {
     ell(p.ice, s * 0.222, 1.549, 0.026, 0.081, 0.199, 0.086, 0, 0, -s * 0.287);
+    m.part(5);
     for (let j = 0; j < (ice ? 4 : 1); j++) {
       const length = ice ? 0.533 - 0.054 * j : 0.36;
       ell(
@@ -47,6 +48,7 @@ function angel(ice: boolean) {
         -s * (0.958 + j * 0.273),
       );
     }
+    m.part(0);
     if (ice)
       for (let i = 0; i < 3; i++)
         block(
@@ -111,7 +113,9 @@ function dragon(kind: 'wakame' | 'blue' | 'spring') {
       gem(s * 0.201, 1.515, 0.543, 0.047, p.yellow);
     } else if (vapor) {
       blossom(m, s * 0.439, 1.75, 0.183, 0.131, p.blush);
+      m.part(19);
       loop(p.mint, 0.115, 0.287 + s * 0.062, 0, 0.686 + s * 0.042, 0.583, 0.031);
+      m.part(0);
     } else {
       ell(p.blue, s * 0.423, 0.916, 0.026, 0.143, 0.251, 0.139, 0, 0, -s * 0.604);
       for (let i = -1; i <= 1; i++)
@@ -147,8 +151,11 @@ function fish(type: 'cave' | 'cake' | 'sword') {
   const color = blue ? p.sky : p.paper;
   const skin = head(color, 0, 0.883, 0.043, 0.533, 0.698, 0.463, guard, 0.031, 0.936);
   for (const s of sides) {
+    m.part(guard ? 13 : 5);
     ell(p.azure, s * 0.521, 0.732, 0, 0.151, 0.327, 0.084, 0, 0, -s * 0.857);
+    m.part(11);
     ell(p.blue, s * 0.146, 0.193, -0.125, 0.109, 0.28, 0.095, 0, 0, s * 0.813);
+    m.part(0);
     if (blue) {
       rod(p.gold, [s * 0.138, 1.453, 0.04], [s * 0.189, 1.856, -0.078], 0.074, 0.004);
       rod(p.cream, [s * 0.082, 0.736, 0.481], [s * 0.563, 0.519, 0.353], 0.025, 0.009);
@@ -162,6 +169,7 @@ function fish(type: 'cave' | 'cake' | 'sword') {
   }
   if (guard) {
     band(p.red, 1.216, 0.487, 0.1, 0.455, 0, 0.048);
+    m.part(14);
     rod(p.bark, [0.646, 0.357, 0.094], [0.791, 0.912, 0.084], 0.049);
     ell(p.gold, 0.787, 0.899, 0.076, 0.157, 0.048, 0.081);
     shape(
@@ -175,6 +183,7 @@ function fish(type: 'cave' | 'cake' | 'sword') {
       ],
       true,
     );
+    m.part(0);
   }
   return m;
 }
@@ -217,12 +226,17 @@ function kappa(large: boolean) {
   band(p.cream, 1.659, 0.365, 0.115, 0.431, 0, 0.049);
   band(large ? p.sky : p.mint, 1.72, 0.353, 0.017, 0.352, 0, 0.049);
   for (const s of sides) {
+    m.part(13);
     ell(p.green, s * 0.488, 0.774, 0.14, large ? 0.206 : 0.122, 0.247, 0.149, 0, 0, -s * 0.766);
+    m.part(14);
     ell(p.lime, s * 0.671, 0.797, 0.244, 0.133, 0.139, 0.116);
+    m.part(0);
   }
+  m.part(14);
   rod(p.forest, [0.641, 0.451, 0.232], [0.943, large ? 1.748 : 1.292, 0.242], 0.081, large ? 0.156 : 0.092);
   for (let j = 0; j < 5; j++)
     ell(p.lime, 0.736 + j * 0.048, 0.854 + j * (large ? 0.186 : 0.101), 0.336, 0.024, 0.027, 0.021);
+  m.part(0);
   return m;
 }
 export const waters = {
