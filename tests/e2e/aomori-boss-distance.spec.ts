@@ -2,58 +2,28 @@ import { expect, test, type Page } from '@playwright/test';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
 import { completeNewGameSetup } from './newGame';
 
-async function pulseDirection(page: Page, key: 'ArrowRight' | 'ArrowUp'): Promise<void> {
-  await page.evaluate(async (arrow) => {
-    const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-player-tile]');
-    if (!canvas) throw new Error('フィールドの canvas が見つかりません');
-    const before = canvas.dataset.playerTile;
-    const direction = arrow === 'ArrowRight' ? 'right' : 'up';
-    const field = window.__nq.scene.getScene('Overworld') as unknown as {
-      fieldInput: { setTouchDirection(direction: 'right' | 'up' | null): void };
-    };
-    await new Promise<void>((resolve) => {
-      let timeout = 0;
-      const finish = () => {
-        observer.disconnect();
-        window.clearTimeout(timeout);
-        field.fieldInput.setTouchDirection(null);
-        resolve();
-      };
-      const observer = new MutationObserver(() => {
-        const decision = canvas.dataset.lastMovement;
-        if (canvas.dataset.playerTile !== before || (decision && decision !== 'move')) finish();
-      });
-      observer.observe(canvas, {
-        attributes: true,
-        attributeFilter: ['data-last-movement', 'data-player-tile'],
-      });
-      timeout = window.setTimeout(finish, 1_000);
-      field.fieldInput.setTouchDirection(direction);
-    });
-  }, key);
-}
-
 async function walk(
   page: Page,
   key: 'ArrowRight' | 'ArrowUp',
   tiles: number,
   expected: 'move' | 'regionBoss' = 'move',
 ): Promise<void> {
+  const player = page.locator('canvas[data-player-tile]');
+  await expect(player).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
   for (let tile = 0; tile < tiles; tile += 1) {
-    const player = page.locator('canvas[data-player-tile]');
-    const before = await player.getAttribute('data-player-tile');
-    let decision: string | null = null;
-    let moved = false;
-    let sawExpected = false;
-    for (let attempt = 0; attempt < 10 && !(sawExpected && (expected !== 'move' || moved)); attempt += 1) {
-      await player.evaluate((canvas) => delete (canvas as HTMLElement).dataset.lastMovement);
-      await pulseDirection(page, key);
-      decision = await player.getAttribute('data-last-movement');
-      sawExpected ||= decision === expected;
-      moved = (await player.getAttribute('data-player-tile')) !== before;
-    }
-    expect(sawExpected, `移動判定 ${expected}（${before} から ${key}）`).toBe(true);
-    if (expected === 'move') expect(moved, `${before} から ${key} で実際に移動する`).toBe(true);
+    const before = (await player.getAttribute('data-player-tile'))!;
+    const [x, y] = before.split(',').map(Number) as [number, number];
+    // 長押しを描画後に解除すると、低速な端末では次の一歩が始まってしまう。
+    await player.evaluate((canvas, arrow) => {
+      delete (canvas as HTMLElement).dataset.lastMovement;
+      const field = window.__nq.scene.getScene('Overworld') as unknown as {
+        fieldInput: { setTouchDirection(direction: 'right' | 'up', singleStep: boolean): void };
+      };
+      field.fieldInput.setTouchDirection(arrow === 'ArrowRight' ? 'right' : 'up', true);
+    }, key);
+    await expect(player).toHaveAttribute('data-last-movement', expected);
+    const next = key === 'ArrowRight' ? [x + 1, y] : [x, y - 1];
+    await expect(player).toHaveAttribute('data-player-tile', expected === 'move' ? next.join(',') : before);
   }
 }
 
