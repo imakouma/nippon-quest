@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type { BackdropKind } from '../../src/rendering/battle/pixelArt';
 import { grounds } from '../../src/rendering/orchardBattle/grounds';
+import * as geometry from '../../src/rendering/orchardBattle/geometry';
 import type { Model } from '../../src/rendering/orchardBattle/geometry';
 
 // The shared orchard and distant landscape are large, static meshes. Exercise the
@@ -33,3 +34,41 @@ it('builds a distinct, finite 3D landscape for every battle backdrop', () => {
   }
   expect(layouts.size).toBe(kinds.length);
 });
+
+it.each(['mountain', 'shore'] as const)(
+  'keeps %s rocks clear of trees, including neighboring rocks',
+  (kind) => {
+    type Footprint = [x: number, z: number, radius: number];
+    const trees: Footprint[] = [];
+    const rocks: Footprint[] = [];
+    const makeModel = geometry.model;
+    const spy = vi.spyOn(geometry, 'model').mockImplementation(() => {
+      const m = makeModel();
+      const { rod, ell } = m;
+      m.rod = (...args) => {
+        const [color, [x, , z], , radius] = args;
+        // Widest pine bough, or the roots extending 0.825 times the beech's size.
+        if (color === '#285645') trees.push([x, z, radius]);
+        if (color === '#92856d' && radius > 0.4) trees.push([x, z, (0.825 * radius) / 0.4]);
+        rod(...args);
+      };
+      m.ell = (...args) => {
+        const [, x, , z, rx, ry, rz, , , , sides] = args;
+        if (sides === 6 || sides === 7) rocks.push([x, z, Math.max(rx, ry, rz)]);
+        ell(...args);
+      };
+      return m;
+    });
+    try {
+      grounds(kind, { upload: (m) => ({ vao: {}, count: m.indices.length }), draw: vi.fn() });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(trees).toHaveLength(kind === 'mountain' ? 19 : 4);
+    expect(rocks.length).toBeGreaterThan(70);
+    for (const [x, z, radius] of rocks) {
+      const clearance = Math.min(...trees.map(([u, v, size]) => Math.hypot(x - u, z - v) - size - radius));
+      expect(clearance, `rock at ${x}, ${z}`).toBeGreaterThan(0);
+    }
+  },
+);
