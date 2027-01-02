@@ -4,6 +4,11 @@ export interface MotionFrame {
   moving: number;
   windup: number;
   strike: number;
+  sweep?: number;
+  overhead?: number;
+  thrust?: number;
+  sip?: number;
+  offer?: number;
   cast: number;
   guard: number;
   hurt: number;
