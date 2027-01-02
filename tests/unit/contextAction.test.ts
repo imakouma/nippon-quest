@@ -161,6 +161,49 @@ describe('FieldContextActions', () => {
     expect(directSign).not.toHaveBeenCalled();
   });
 
+  it('keeps inspect visible through turns, steps and repeated bumps without activating while moving', () => {
+    let phase: 'idle' | 'stepping' | 'turning' | 'bumping' = 'idle';
+    let locked = false;
+    const signs = new Map([[45, vi.fn()]]);
+    const activate = vi.fn();
+    const actions = new FieldContextActions({
+      playerTile: () => [5, 5] as const,
+      facing: () => 'up' as const,
+      indexOf: (x, y) => y * 10 + x,
+      isCounter: () => false,
+      phase: () => phase,
+      busy: () => false,
+      inBattle: () => false,
+      inputLocked: () => locked,
+      overlayOwnsInput: () => false,
+      npcs: () => new Map(),
+      chests: () => new Map(),
+      signs: () => signs,
+      midBoss: () => null,
+      regionBosses: () => new Map(),
+      areaBoss: () => null,
+      lastBoss: () => null,
+      chestUnavailable: () => false,
+      activate,
+    });
+    const view = () => actions.view((k) => k, activate)?.kind;
+    expect(view()).toBe('inspect');
+    for (phase of ['turning', 'stepping', 'bumping', 'idle', 'bumping'] as const) {
+      expect(actions.sync()).toBe(false);
+      expect(view()).toBe('inspect');
+      if (phase !== 'idle') expect(actions.activate()).toBe(false);
+    }
+    expect(activate).not.toHaveBeenCalled();
+    locked = true;
+    expect(view()).toBeUndefined();
+    locked = false;
+    phase = 'idle';
+    expect(view()).toBe('inspect');
+    expect(actions.activate()).toBe(true);
+    signs.clear();
+    expect(view()).toBeUndefined();
+  });
+
   it('resolved action and last rendered action are tracked separately', () => {
     let locked = false;
     const indexOf = vi.fn((x: number, y: number) => y * 10 + x);

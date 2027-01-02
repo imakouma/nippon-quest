@@ -1,5 +1,5 @@
 .nq-orchard-field .orchard-plates {
-  --plate: calc(10 * var(--unit));
+  --plate: min(calc(10 * var(--unit)), 31cqw);
 }
 /* 控えのHPは「いれかえ」で確認する。 */
 .nq-orchard-field .orchard-plates .bench {
@@ -12,17 +12,24 @@
 }
 .orchard-plates {
   /* Floating nameplates share the enemy's typography, meter and position marker.
-   Keep the lead between the two outer labels as the camera rotates. */
+   Keep the projected left-to-right order as the camera rotates. */
   & {
     --rail: calc(10.25 * var(--unit));
     --charge: calc(9.6 * var(--unit));
     --plate: min(calc(9.2 * var(--unit)), 31cqw);
     --edge: calc(var(--plate) / 2 + 5px);
     --space: calc(var(--plate) + calc(0.2 * var(--unit)));
+    --separation: var(--space);
+    --west-min: var(--edge);
+    --west-max: calc(var(--front) - var(--separation));
+    --east-min: calc(var(--front) + var(--separation));
+    --east-max: calc(100% - var(--edge));
+    --center-min: var(--front);
+    --center-max: var(--front);
     --front: clamp(
-      calc(var(--edge) + var(--space)),
-      var(--ally-x, 45cqw),
-      calc(100% - var(--edge) - var(--space))
+      calc(var(--edge) + var(--separation)),
+      var(--center-x, 45cqw),
+      calc(100% - var(--edge) - var(--separation))
     );
   }
   .status {
@@ -46,16 +53,28 @@
       -1px 0 3px #102433;
   }
   .player {
-    left: clamp(var(--edge), var(--player-x, 20cqw), calc(var(--front) - var(--space)));
+    left: clamp(
+      var(--player-min, var(--edge)),
+      var(--player-x, 20cqw),
+      var(--player-max, calc(100% - var(--edge)))
+    );
     --anchor: var(--player-y, 38cqh);
   }
   .ally {
     --tip: #ffdf63;
-    left: var(--front);
+    left: clamp(
+      var(--ally-min, var(--edge)),
+      var(--ally-x, 45cqw),
+      var(--ally-max, calc(100% - var(--edge)))
+    );
     --anchor: var(--ally-y, 44cqh);
   }
   .enemy {
-    left: clamp(calc(var(--front) + var(--space)), var(--enemy-x, 70cqw), calc(100% - var(--edge)));
+    left: clamp(
+      var(--enemy-min, var(--edge)),
+      var(--enemy-x, 70cqw),
+      var(--enemy-max, calc(100% - var(--edge)))
+    );
     --anchor: var(--enemy-y, 32cqh);
   }
   .status:not(.reserve) .row {

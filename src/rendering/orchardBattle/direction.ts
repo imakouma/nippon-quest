@@ -25,12 +25,14 @@ export function battleView(
   const compact = clamp((540 - viewportHeight) / 210) * clamp((ratio - 1.04) * 4);
   // Leave room under the reserves for HP on short portrait displays.
   const lift = clamp((ratio - 0.48) / 0.08) * clamp((1 - ratio) / 0.19);
-  const yaw = (0.12 + angle + 0.078 * Math.sin(seconds * 0.32)) * (1 - 0.57 * narrow) - 0.19 * narrow;
-  const radius = 12.94 + narrow * 0.79 + Math.max(angle, 0) * 1.53;
+  const yaw = angle + (0.12 + 0.078 * Math.sin(seconds * 0.32)) * (1 - 0.57 * narrow) - 0.19 * narrow;
+  // Give the enemy room in the foreground without accumulating zoom over multiple turns.
+  const reverse = (1 - Math.cos(angle)) / 2;
+  const radius = 12.94 + narrow * 0.79 + 2.8 * reverse;
   return {
     eye: [
       Math.sin(yaw) * radius,
-      3.51 + height + 3.59 * narrow + 0.15 * Math.sin(seconds * 0.44),
+      3.51 + height + 1.4 * reverse + 3.59 * narrow + 0.15 * Math.sin(seconds * 0.44),
       Math.cos(yaw) * radius,
     ],
     focus: [
