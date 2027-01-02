@@ -122,7 +122,7 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
     gesture = light = 0;
   }
 
-  function draw(objects: Object3D[], seat: (index: number) => Vec | undefined) {
+  function draw(objects: Object3D[], seat: (index: number) => Vec | undefined, owner = trainer) {
     const cue = active;
     if (!cue && !seal && !warned) return;
     const u = reduced.matches ? 0.5 : t;
@@ -157,12 +157,13 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
     if (warned) {
       const lock = cue?.kind === 'aim' ? ease(u * 1.8) : 1;
       const r = 1.59 - 0.63 * lock;
-      ring([trainer[0], 0.06, trainer[2]], r, p.vermilion);
-      ring([trainer[0], 0.06, trainer[2]], r + 0.14, p.cream);
+      const [x, , z] = owner;
+      ring([x, 0.06, z], r, p.vermilion);
+      ring([x, 0.06, z], r + 0.14, p.cream);
       const pointer = get('aim', (m) => m.rod(p.vermilion, [0, 0.35, 0], [0, 0, 0], 0.19, 0.01, 4));
       for (let j = 0; j < 4; j++) {
         const angle = (j * PI) / 2;
-        add(pointer, [trainer[0] + cos(angle) * r, 0.09, trainer[2] + sin(angle) * r], 1, angle);
+        add(pointer, [x + cos(angle) * r, 0.09, z + sin(angle) * r], 1, angle);
       }
       if (cue?.kind === 'aim') return;
     }

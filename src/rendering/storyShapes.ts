@@ -57,6 +57,7 @@ export function disposeStoryObjects(root: T.Object3D) {
   root.traverse((node) => {
     if (!(node instanceof T.Mesh)) return;
     if (node instanceof T.InstancedMesh) node.dispose();
+    if (node instanceof T.SkinnedMesh) node.skeleton.dispose();
     resources.add(node.geometry);
     for (const m of Array.isArray(node.material) ? node.material : [node.material]) resources.add(m);
   });
