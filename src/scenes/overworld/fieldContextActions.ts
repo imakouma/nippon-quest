@@ -42,12 +42,12 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
   constructor(private readonly source: FieldContextActionSources<TNpc, TChest, TRegionBoss>) {}
 
   refresh(): ResolvedContextAction | null {
-    this.current = this.resolve();
+    this.forDisplay();
     return this.current;
   }
 
   sync(): boolean {
-    return (this.refresh()?.kind ?? null) !== this.presentedKind;
+    return (this.forDisplay()?.kind ?? null) !== this.presentedKind;
   }
 
   activate(): boolean {
@@ -58,7 +58,7 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
   }
 
   view(translate: (key: string) => string, onActivate: () => void): ContextActionView | null {
-    const action = this.refresh();
+    const action = this.forDisplay();
     this.presentedKind = action?.kind ?? null;
     const key =
       action?.kind === 'talk'
@@ -69,8 +69,26 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
     return action ? { kind: action.kind, label: translate(key), onActivate } : null;
   }
 
-  private resolve(): ResolvedContextAction | null {
-    if (Object.values(this.state()).some(Boolean)) return null;
+  // Locomotion locks interaction, but must not blink a nearby sign's prompt.
+  private forDisplay(): ResolvedContextAction | null {
+    const phase = this.source.phase();
+    this.current = null;
+    if (
+      phase === 'scripted' ||
+      phase === 'frozen' ||
+      this.source.busy() ||
+      this.source.inputLocked() ||
+      this.source.inBattle() ||
+      this.source.overlayOwnsInput()
+    )
+      return null;
+    const candidate = this.nearbyAction();
+    if (phase !== 'idle') return candidate?.kind === 'inspect' ? candidate : null;
+    this.current = candidate;
+    return candidate;
+  }
+
+  private nearbyAction(): ResolvedContextAction | null {
     const [x, y] = this.source.playerTile();
     const [dx, dy] = DELTA[this.source.facing()];
     const frontX = x + dx;
@@ -109,18 +127,6 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
     if ([front, current, ...nearby].some((index) => this.source.signs().has(index)))
       return this.action('inspect');
     return null;
-  }
-
-  private state() {
-    const phase = this.source.phase();
-    return {
-      moving: phase === 'stepping',
-      turning: phase === 'turning',
-      bumping: phase === 'bumping',
-      busy: this.source.busy() || this.source.inputLocked() || phase === 'scripted' || phase === 'frozen',
-      inBattle: this.source.inBattle(),
-      overlayOwnsInput: this.source.overlayOwnsInput(),
-    };
   }
 
   private action(kind: ResolvedContextAction['kind']): ResolvedContextAction {

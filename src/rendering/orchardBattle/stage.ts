@@ -102,25 +102,27 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   let visible = true,
     partnerVisible = !!pals[index] && !knockedOut.has(index),
     exit = 0;
+  let cameraReturn: { start: number; yaw: number; tilt: number } | undefined;
   let tracking: { pointerId: number; x: number; y: number; angle: number; tilt: number } | undefined;
   canvas.onpointerdown = (e) => {
     if (tracking) return;
     canvas.setPointerCapture(e.pointerId);
+    cameraReturn = undefined;
     tracking = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, angle: drag, tilt };
   };
   canvas.onpointermove = (e) => {
     if (!tracking || e.pointerId !== tracking.pointerId) return;
-    drag = Math.min(
-      0.62,
-      Math.max(
-        -0.39,
-        tracking.angle + ((tracking.x - e.clientX) / canvas.getBoundingClientRect().width) * 2.4,
-      ),
-    );
+    // Interpolate an unwrapped angle so crossing north never reverses the camera.
+    const width = canvas.getBoundingClientRect().width;
+    if (width) drag = tracking.angle + ((tracking.x - e.clientX) / width) * Math.PI;
     tilt = Math.min(2.5, Math.max(-1.3, tracking.tilt + (e.clientY - tracking.y) * 0.012));
   };
   canvas.onlostpointercapture = (e) => {
-    if (tracking?.pointerId === e.pointerId) tracking = undefined;
+    if (tracking?.pointerId !== e.pointerId) return;
+    tracking = undefined;
+    // Pick the closest equivalent heading, even after multiple full turns.
+    const yaw = Math.atan2(Math.sin(drag), Math.cos(drag));
+    cameraReturn = { start: performance.now() + 3000, yaw, tilt };
   };
   let frameId: number;
   let disposed = false;
@@ -129,7 +131,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   function frame(ms: number) {
     if (disposed) return;
     frameId = requestAnimationFrame(frame);
+    const returning = cameraReturn && ms >= cameraReturn.start;
     const moving =
+      returning ||
       tween ||
       tracking ||
       blocking.moving(last, reduced.matches) ||
@@ -150,8 +154,15 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       canvas.height = Math.round(h * dpr);
     }
     const turn = firstFrame || reduced.matches ? 1 : 1 - Math.exp(-dt / 345);
-    angle = mix(angle, drag, turn);
+    angle = mix(angle, drag, firstFrame || reduced.matches ? 1 : 1 - Math.exp(-dt / 85));
     height = mix(height, tilt, turn);
+    if (cameraReturn && returning) {
+      const progress = reduced.matches ? 1 : ease((ms - cameraReturn.start) / 1000);
+      // Keep the drag origin in sync so a new gesture can interrupt the return.
+      angle = drag = cameraReturn.yaw * (1 - progress);
+      height = tilt = cameraReturn.tilt * (1 - progress);
+      if (progress === 1) cameraReturn = undefined;
+    }
     const view = battleView(ratio, angle, height, t, h);
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
     const { action: attack, missed } = moveCue;
@@ -383,6 +394,18 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       contact && !fromEnemy ? near : paw,
       party[index] === 'iwate-izumiko' ? 1.74 : party[index] === 'iwate-kodamaru' ? 1.95 : 2.28,
     );
+    // The camera can pass behind either side. Keep each HP bar on its own actor.
+    const slots = partnerVisible ? ['player', 'ally', 'enemy'] : ['player', 'enemy'];
+    const xOf = (slot: string) => anchors.get(slot)!.x;
+    slots.sort((a, b) => xOf(a) - xOf(b));
+    const middle = partnerVisible ? xOf(slots[1]!) : (xOf(slots[0]!) + xOf(slots[1]!)) / 2;
+    hud.style.setProperty('--center-x', middle + 'px');
+    hud.style.setProperty('--separation', partnerVisible ? 'var(--space)' : 'calc(var(--space) / 2)');
+    slots.forEach((slot, i) => {
+      const side = i === 0 ? 'west' : i === slots.length - 1 ? 'east' : 'center';
+      hud.style.setProperty('--' + slot + '-min', 'var(--' + side + '-min)');
+      hud.style.setProperty('--' + slot + '-max', 'var(--' + side + '-max)');
+    });
     pin('left', seats[0]!, 0);
     pin('right', seats[1]!, 0);
     if (number && !number.hidden) {
@@ -544,7 +567,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       blocking.reset();
       effects.reset();
       index = active;
-      tilt = drag = exit = 0;
+      tracking = undefined;
+      cameraReturn = undefined;
+      height = angle = tilt = drag = exit = 0;
       visible = true;
       knockedOut.clear();
       cast?.fainted.forEach((i) => knockedOut.add(i));
