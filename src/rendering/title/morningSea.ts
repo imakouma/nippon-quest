@@ -3,6 +3,11 @@ import * as T from 'three';
 // The same sun azimuth lights the sky and reflects across the rippling water.
 const atmosphere = `
   uniform float seconds;
+  uniform vec2 resolution;
+  // Match the original 960x540 composition at the centre of every viewport.
+  vec2 frame() {
+    return (gl_FragCoord.xy - .5 * resolution) / (resolution.x * vec2(1., .5625)) + .5;
+  }
   float hash(vec2 p) {
     vec3 t = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
     t += dot(t, t.yzx + 33.33);
@@ -19,22 +24,20 @@ const atmosphere = `
 
 export function morningSea(scene: T.Scene) {
   const time = { value: 0 };
+  const resolution = { value: new T.Vector2(960, 540) };
   const sky = new T.Mesh(
     new T.PlaneGeometry(2, 2),
     new T.ShaderMaterial({
-      uniforms: { seconds: time },
+      uniforms: { seconds: time, resolution },
       depthWrite: false,
-      vertexShader: `varying vec2 coord;
-      void main() {
-        coord = uv;
+      vertexShader: `void main() {
         gl_Position = vec4(position.xy, 1., 1.);
       }`,
       fragmentShader:
         atmosphere +
         `
-      varying vec2 coord;
       void main() {
-        vec2 v = coord, p = (v - sun) * vec2(1.778, 1.);
+        vec2 v = frame(), p = (v - sun) * vec2(1.778, 1.);
         float d = length(p);
         vec3 tint = mix(vec3(1.,.675,.474),vec3(.769,.385,.55),smoothstep(.39,.61,v.y));
         tint = mix(tint,vec3(.275,.254,.541),smoothstep(.51,.81,v.y));
@@ -58,7 +61,7 @@ export function morningSea(scene: T.Scene) {
   const waves = new T.Mesh(
     new T.PlaneGeometry(355, 224),
     new T.ShaderMaterial({
-      uniforms: { seconds: time },
+      uniforms: { seconds: time, resolution },
       vertexShader: `varying vec3 world;
       void main() {
         world = (modelMatrix*vec4(position,1.)).xyz;
@@ -69,7 +72,7 @@ export function morningSea(scene: T.Scene) {
         `
       varying vec3 world;
       void main() {
-        vec2 v = gl_FragCoord.xy / vec2(960.,540.);
+        vec2 v = frame();
         vec2 p = world.xz * vec2(.4,1.92);
         float ripples = noise(p + vec2(seconds*.16, seconds*.49));
         float foam = noise(p*1.6 + vec2(-seconds*.2, seconds*.7));
@@ -87,10 +90,11 @@ export function morningSea(scene: T.Scene) {
     }),
   );
   waves.rotation.x = -Math.PI / 2;
-  waves.position.set(0, -5, -105);
+  waves.position.set(0, -5, -95);
   scene.add(sky, waves);
   return {
     time,
+    resolution,
     dispose() {
       for (const mesh of [sky, waves]) {
         mesh.material.dispose();

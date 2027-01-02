@@ -1,6 +1,6 @@
 .nq-cutscene {
   position: absolute;
-  inset: 0;
+  inset: var(--nq-scene-inset, 0);
   z-index: 140;
   overflow: hidden;
   color: #fff;
@@ -31,7 +31,7 @@
   pointer-events: none;
 }
 .nq-cutscene-stage:not([data-shot]) {
-  mask-image: linear-gradient(black 368px, transparent 460px);
+  mask-image: linear-gradient(black calc(50% + 98px), transparent calc(50% + 190px));
   filter: drop-shadow(0 4px 9px #11193942);
 }
 .nq-cutscene-topbar {
@@ -91,7 +91,7 @@
   animation: nq-fade-in 0.18s ease-out;
   left: 54px;
   right: 54px;
-  bottom: 28px;
+  bottom: max(28px, 50% - 360px);
   min-height: 144px;
   padding: 36px 50px 24px;
   color: #fff;
@@ -134,7 +134,7 @@
 }
 .nq-story-name {
   position: absolute;
-  inset: 0;
+  inset: var(--nq-scene-inset, 0);
   z-index: 80;
   display: grid;
   place-items: center;
