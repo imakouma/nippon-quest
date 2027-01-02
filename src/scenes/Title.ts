@@ -13,7 +13,6 @@ import { TitleMenu } from '../ui/title/TitleMenu';
 import { NewGameSetup } from '../ui/title/NewGameSetup';
 import { SaveSlotSelect } from '../ui/title/SaveSlotSelect';
 import type { NewGameOptions } from '../core/state/newGame';
-import { addImage } from '../rendering/sheet';
 
 /** セーブ確認の上限時間。保存先が応答しない場合でもタイトルを操作できる状態へ戻すため */
 const SAVE_CHECK_TIMEOUT_MS = 15_000;
@@ -76,19 +75,22 @@ export class TitleScene extends Phaser.Scene {
         if (closed) return;
         const dawn = createDawn(player?.appearance);
         if (!dawn) return;
-        const key = 'title.dawn';
-        addImage(this.textures, key, dawn.canvas);
-        const image = this.add.image(0, 0, key).setOrigin(0);
-        const source = image.texture.source[0]!;
+        // 16:9のPhaserテクスチャに転写せず、景色だけ上下まで描画する。
+        const sky = dawn.canvas;
+        sky.className = 'nq-title-dawn';
+        sky.setAttribute('aria-hidden', 'true');
+        document.getElementById('ui-layer')!.prepend(sky);
         canvas.dataset.title3d = 'ready';
         const draw = (time: number) => {
-          if (!this.starting && this.menuView !== 'setup' && dawn.draw(time)) source.update();
+          const { fadeEffect, flashEffect } = this.cameras.main;
+          const opacity = fadeEffect.direction ? 1 - fadeEffect.progress : fadeEffect.progress;
+          sky.style.opacity = String(flashEffect.isRunning ? flashEffect.progress : opacity);
+          if (!this.starting && this.menuView !== 'setup') dawn.draw(time);
         };
         this.events.on(Phaser.Scenes.Events.UPDATE, draw);
         dispose = () => {
           this.events.off(Phaser.Scenes.Events.UPDATE, draw);
-          image.destroy();
-          this.textures.remove(key);
+          sky.remove();
           dawn.dispose();
         };
       })

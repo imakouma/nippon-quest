@@ -137,7 +137,7 @@ import { unavailableDeveloperSceneRecovery } from './overworld/developerScene';
 import { accessibleLastInn, persistOverworldLocation } from './overworld/locationPersistence';
 import { WorldMapOverlay, type MapRegionInfo, type WorldMapData } from '../ui/field/WorldMapOverlay';
 import { t, tOpt } from '../ui/i18n';
-import { createSpeaker } from '../ui/overlay';
+import { createSpeaker, TOUCH_SCREEN } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
 import { walkFrame, type Dir } from '../rendering/characters';
@@ -289,7 +289,7 @@ export class OverworldScene extends Phaser.Scene {
   private facing: Dir = 'down';
   private playerLocomotion!: PlayerLocomotionController;
   private fieldInput!: FieldInputController;
-  private readonly portraitViewport = window.matchMedia('(orientation: portrait)');
+  private readonly touchPortrait = window.matchMedia(`(orientation: portrait) and ${TOUCH_SCREEN}`);
   private fieldActions!: FieldContextActions<Npc, Chest, RegionBoss>;
   readonly rng: Rng = createRng(freshSeed());
   readonly speak = createSpeaker();
@@ -657,7 +657,7 @@ export class OverworldScene extends Phaser.Scene {
   }
   override update(time: number, delta: number): void {
     if (!this.player?.active) return;
-    const orientationNotice = this.portraitViewport.matches;
+    const orientationNotice = this.touchPortrait.matches;
     if (orientationNotice) this.waitRelease = true;
     const inputLocked = this.inBattle || this.busy || this.game.canvas.dataset.fieldLoading === 'true';
     if (
@@ -809,7 +809,7 @@ export class OverworldScene extends Phaser.Scene {
     input: FieldInteractionIntent | 'context-button',
     position?: FieldPosition,
   ): void {
-    if (input !== 'arrive' && this.portraitViewport.matches) return;
+    if (input !== 'arrive' && this.touchPortrait.matches) return;
     const intent = input === 'context-button' ? 'interact' : input;
     const locked =
       this.busy ||
@@ -3131,7 +3131,7 @@ export class OverworldScene extends Phaser.Scene {
 
   /** ひらいた地図：県の全体を見て、いったことの ある ばしょ へワープする */
   private openAreaMap(openJournal = false, guidanceLabel?: string): void {
-    if (this.busy || this.inBattle || this.moving || this.portraitViewport.matches) return;
+    if (this.busy || this.inBattle || this.moving || this.touchPortrait.matches) return;
     const map = this.areaMapView();
     if (!map || !this.baseMap) return;
     const places = this.places();

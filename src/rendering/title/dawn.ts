@@ -6,13 +6,13 @@ import type { HeroAppearance } from '../characters';
 import { headland } from './headland';
 import { morningSea } from './morningSea';
 
-/** The scene is rendered into a Phaser texture so the logo, fades and the menu keep their original framing. */
+/** Preserve the original horizontal framing of the hero, tree and sunrise as the viewport grows taller. */
 export function createDawn(appearance?: HeroAppearance) {
   const canvas = document.createElement('canvas');
   const context = createAcceleratedContext(canvas, {
     alpha: false,
     antialias: true,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false,
   });
   if (!context) return;
   try {
@@ -78,11 +78,28 @@ export function createDawn(appearance?: HeroAppearance) {
       renderer.render(scene, camera);
       return true;
     }
+    const observer = new ResizeObserver(() => {
+      const height = Math.max(540, canvas.clientHeight);
+      // Keep a bounded drawing buffer even in a very narrow desktop window.
+      const scale = Math.min(1, 1620 / height);
+      const width = Math.round(960 * scale);
+      const rows = Math.round(height * scale);
+      renderer.setSize(width, rows, false);
+      camera.aspect = 960 / height;
+      camera.zoom = 540 / height;
+      camera.updateProjectionMatrix();
+      sea.resolution.value.set(width, rows);
+      const now = Math.max(0, last);
+      last = -Infinity;
+      draw(now);
+    });
+    observer.observe(canvas);
     draw(0);
     return {
       canvas,
       draw,
       dispose() {
+        observer.disconnect();
         hero.dispose();
         sea.dispose();
         petals.dispose();

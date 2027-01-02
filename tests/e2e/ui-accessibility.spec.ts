@@ -43,16 +43,19 @@ for (const width of [640, 960]) {
   });
 }
 
-test('縦向きの小画面では横向き案内を表示する', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+test.describe('タッチ端末', () => {
+  test.use({ hasTouch: true });
+  test('縦向きの小画面では横向き案内を表示する', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
 
-  const notice = page.locator('#nq-orientation-notice');
-  await expect(notice).toBeVisible();
-  await expect(notice).toContainText('よこ');
+    const notice = page.locator('#nq-orientation-notice');
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText('よこ');
 
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect(notice).toBeHidden();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(notice).toBeHidden();
+  });
 });
 
 test('横長スマホではゲーム画面を表示領域の高さまで拡大する', async ({ page }) => {

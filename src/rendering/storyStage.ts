@@ -38,7 +38,9 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
   function resize() {
     const ratio =
       canvas.clientWidth && canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : 16 / 9;
-    const width = Math.round((slow ? 720 : 960) * Math.min(1, (ratio * 9) / 16));
+    // 全画面の物語ではカメラの前後位置を保ち、縦に広い分だけ上下を映す。
+    const width = Math.round((slow ? 720 : 960) * Math.min(1, ratio * (wide ? 1.5 : 9 / 16)));
+    if (wide) camera.zoom = Math.min(1, (ratio * 9) / 16);
     renderer.setSize(width, Math.round(width / ratio), false);
     camera.aspect = ratio;
     camera.updateProjectionMatrix();
@@ -91,7 +93,7 @@ export function createStoryStage(canvas: HTMLCanvasElement, appearance: HeroAppe
     if (shot) {
       // Keep feet just above the dialogue on wide cutscenes, or centre the full
       // company in the separate area beside a choice or nickname prompt.
-      const frame = Math.max(wide ? 3.99 : 2.92, 5.39 / camera.aspect);
+      const frame = wide ? 3.99 : Math.max(2.92, 5.39 / camera.aspect);
       const aim = wide ? 0.54 : 1.13;
       const drift = 0.072 * Math.sin(time * 0.46);
       focus = reduced.matches ? 0 : T.MathUtils.damp(focus, reading && shot.journey ? 1 : 0, 5, dt);
