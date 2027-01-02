@@ -34,6 +34,11 @@ test('Michiru banks into turns and tucks her legs without changing the camera po
 
 test.each([
   'ferry',
+  'story-kanae',
+  'story-shiori',
+  'story-riku',
+  'story-child',
+  'story-grower',
   'npc_talk_1',
   'npc_talk_2',
   'npc_talk_3',

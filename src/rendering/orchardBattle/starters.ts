@@ -1,4 +1,4 @@
-import { model } from './geometry';
+import { model, unit, type Model } from './geometry';
 
 export function kodamaru() {
   const m = model();
@@ -111,6 +111,49 @@ export function kodamaru() {
   return m;
 }
 
+// Four rings follow the forehead marking. Their shared surface normals
+// keep the highlight continuous through the blue and turquoise bands.
+function izumikoHead(m: Model) {
+  const { cos, sin, PI } = Math;
+  const sides = 64;
+  for (let i = 0; i < sides; i++) {
+    const angle = (2 * PI * i) / sides;
+    const x = sin(angle),
+      z = cos(angle);
+    const arch = 0.52 + 0.275 * sin(PI * Math.abs(x));
+    const width = 0.08 * Math.max(0, z);
+    const low = arch - width - 0.026,
+      high = arch + width + 0.026;
+    const rows = [
+      ...Array.from({ length: 17 }, (_, j) => -PI / 2 + ((low + PI / 2) * j) / 16),
+      arch - width,
+      arch + width,
+      high,
+      ...Array.from({ length: 7 }, (_, j) => high + ((PI / 2 - high) * (j + 1)) / 7),
+    ];
+    const start = m.vertices.length / 9;
+    const next = start + (i === sides - 1 ? 1 - sides : 1) * rows.length;
+    for (const [j, a] of rows.entries()) {
+      const u = cos(a) * x,
+        v = sin(a),
+        w = cos(a) * z;
+      const cyan = (j === 17 || j === 18) && z > 0;
+      m.vertices.push(
+        0.63 * u,
+        1.076 + 0.427 * v,
+        -0.035 + 0.503 * w,
+        ...unit([u / 0.63, v / 0.427, w / 0.503]),
+        ...(cyan ? [94 / 255, 227 / 255, 1] : [25 / 255, 115 / 255, 215 / 255]),
+      );
+      if (j) {
+        const l = start + j,
+          r = next + j;
+        m.indices.push(l - 1, r - 1, l, l, r - 1, r);
+      }
+    }
+  }
+}
+
 export function izumiko() {
   const m = model();
   // The curled tail sits behind the body, exposed from the battle camera.
@@ -138,13 +181,13 @@ export function izumiko() {
     const next = tail[i + 1];
     if (next) m.rod(color, [...p], [...next], r, r - 0.0047);
   }
-  m.part(0);
-  m.ell('#1973d7', 0, 1.076, -0.035, 0.63, 0.427, 0.503, 0, 0, 0, 24);
+  m.part(1);
+  izumikoHead(m);
   m.ell('#2bb6ec', 0, 0.943, 0.025, 0.555, 0.353, 0.444, 0, 0, 0, 22);
   m.rod('#2796f8', [0, 1.352, -0.106], [0, 1.7, -0.232], 0.279, 0.046, 18);
   m.ell('#5ed6fc', 0, 1.687, -0.23, 0.052, 0.06, 0.058);
-  m.ell('#b5f8ff', 0, 0.831, 0.07, 0.416, 0.215, 0.402);
-  m.ell('#fff8da', 0, 0.923, 0.255, 0.43, 0.226, 0.268, 0, 0, 0, 20);
+  m.ell('#b5f8ff', 0, 0.831, 0.07, 0.416, 0.215, 0.402, 0, 0, 0, 32);
+  m.ell('#fff8da', 0, 0.923, 0.255, 0.43, 0.231, 0.268, 0, 0, 0, 40);
   for (const s of [-1, 1]) {
     m.part(6);
     // A swept-up silhouette and a turquoise edge running down both faces of each fin.
@@ -154,7 +197,6 @@ export function izumiko() {
     m.ell('#63d6fa', s * 1.272, 1.377, -0.159, 0.212, 0.079, 0.121, 0, 0, s * 1.133);
     m.ell('#b5fcff', s * 1.33, 1.493, -0.15, 0.129, 0.032, 0.056, 0, 0, s * 1.435);
     m.ell('#88edff', s * 0.722, 0.963, -0.065, 0.511, 0.109, 0.285, 0, s * 0.22, s * 0.4);
-    m.ell('#5ee3ff', s * 0.337, 1.335, -0.046, 0.357, 0.086, 0.396, 0, 0, -s * 0.398, 20);
     for (let i = 0; i < 5; i++) {
       const radius = 0.06 - i * 0.007;
       m.ell(
@@ -171,17 +213,23 @@ export function izumiko() {
         10,
       );
     }
-    m.part(0);
-    m.ell('#194c9a', s * 0.244, 1.144, 0.401, 0.14, 0.158, 0.066, 0, s * 0.36);
-    m.ell('#fffced', s * 0.243, 1.13, 0.417, 0.133, 0.143, 0.068, 0, s * 0.36);
-    m.ell('#0879a3', s * 0.217, 1.129, 0.477, 0.091, 0.119, 0.043, 0, s * 0.37);
-    m.ell('#0c2446', s * 0.208, 1.144, 0.503, 0.073, 0.093, 0.03, 0, s * 0.37);
+    m.part(1);
+    m.ell('#194c9a', s * 0.244, 1.144, 0.401, 0.14, 0.158, 0.066, 0, s * 0.36, 0, 24);
+    m.ell('#fffced', s * 0.243, 1.13, 0.417, 0.133, 0.143, 0.068, 0, s * 0.36, 0, 24);
+    m.ell('#0879a3', s * 0.217, 1.129, 0.477, 0.091, 0.119, 0.043, 0, s * 0.37, 0, 24);
+    m.ell('#0c2446', s * 0.208, 1.144, 0.503, 0.073, 0.093, 0.03, 0, s * 0.37, 0, 24);
     m.ell('#ffffff', s * 0.207 - 0.02, 1.185, 0.53, 0.027, 0.03, 0.013);
     m.ell('#b2f8ff', s * 0.21 + 0.027, 1.089, 0.526, 0.013, 0.013, 0.01);
-    m.ell('#ffe3cb', s * 0.301, 0.996, 0.433, 0.087, 0.039, 0.039, 0, s * 0.43);
+    m.ell('#ffe3cb', s * 0.301, 0.996, 0.419, 0.084, 0.036, 0.026, 0, s * 0.48);
   }
-  m.ell('#421c37', 0, 0.947, 0.517, 0.115, 0.074, 0.027);
-  m.ell('#f56d6a', 0, 0.919, 0.539, 0.071, 0.035, 0.013);
-  m.ell('#fff8da', 0, 1.019, 0.524, 0.136, 0.037, 0.023);
+  const smile = m.vertices.length;
+  m.ell('#421c37', 0, 0.939, 0.514, 0.116, 0.051, 0.028, 0, 0, 0, 24);
+  m.ell('#f56d6a', 0, 0.919, 0.536, 0.066, 0.022, 0.009, 0, 0, 0, 20);
+  for (let i = smile; i < m.vertices.length; i += 9) {
+    const x = m.vertices[i]!;
+    m.vertices[i + 1]! += 2.9 * x * x;
+    m.vertices[i + 2]! -= 0.82 * x * x;
+  }
+  m.part(0);
   return m;
 }

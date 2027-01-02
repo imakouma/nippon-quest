@@ -33,8 +33,9 @@ for (const viewport of [
       const pose = () => (anchor.getData('heroBattlePose') as HeroBattlePose).state;
       const states = [pose()];
       anchor.on('changedata-heroBattlePose', () => states.push(pose()));
-      const meshes = new Map<WebGLVertexArrayObject, number>();
-      const frames: Record<string, number> = {};
+      // A single rigged VAO now covers the whole animation. Check the
+      // actual shoulder and waist rotations submitted for each drawn pose.
+      const frames: Record<string, { armUp: number; waistForward: number }> = {};
       const uniform = gl.uniform3fv.bind(gl);
       const draw = gl.drawElements.bind(gl);
       let drawingHero = false;
@@ -47,9 +48,10 @@ for (const viewport of [
       gl.drawElements = (mode, count, type, offset) => {
         draw(mode, count, type, offset);
         if (drawingHero && count > 0) {
-          const vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject;
-          if (!meshes.has(vao)) meshes.set(vao, meshes.size + 1);
-          frames[pose()] = meshes.get(vao)!;
+          const program = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram;
+          const bone = (index: number) =>
+            gl.getUniform(program, gl.getUniformLocation(program, 'bones[' + index + ']')!) as Float32Array;
+          frames[pose()] = { armUp: -bone(3)[5]!, waistForward: -bone(1)[9]! };
         }
         drawingHero = false;
       };
@@ -69,7 +71,7 @@ for (const viewport of [
       };
     }, trainer);
     const sample = () => read.evaluate((f) => f());
-    await expect.poll(async () => (await sample()).frames.idle).toBe(1);
+    await expect.poll(async () => (await sample()).frames.idle?.armUp).toBeLessThan(-0.95);
     expect(await sample()).toMatchObject({ state: 'idle', animated: false, inside: true });
     await page.screenshot({ path: testInfo.outputPath('hero-idle.png') });
     await page.evaluate(async () => {
@@ -85,7 +87,7 @@ for (const viewport of [
     });
     await expect.poll(async () => (await sample()).state).toBe('idle');
     await page.evaluate(() => (window.__nq.scene.getScene('Battle') as Battle).victoryPose());
-    await expect.poll(async () => (await sample()).frames.victory).toBe(2);
+    await expect.poll(async () => (await sample()).frames.victory?.armUp).toBeGreaterThan(0.4);
     await page.screenshot({ path: testInfo.outputPath('hero-victory.png') });
     await page.evaluate(async () => {
       const battle = window.__nq.scene.getScene('Battle') as Battle;
@@ -104,7 +106,7 @@ for (const viewport of [
       });
       await battle.animate({ t: 'ko', actionId: 'turn:1:action:1', side: 'ally', targetId });
     });
-    await expect.poll(async () => (await sample()).frames.knockout).toBe(3);
+    await expect.poll(async () => (await sample()).frames.knockout?.waistForward).toBeGreaterThan(0.5);
     expect((await sample()).states).toEqual([
       'idle',
       'attack',

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { bone } from '../../src/rendering/orchardBattle/creaturePose';
 import { battleModel } from '../../src/rendering/orchardBattle/battleModel';
 import {
   restFrame,
@@ -100,4 +101,19 @@ it('keeps the wind ring beneath each glider independent of its membrane and feet
     expect(end).toBeGreaterThan(start);
     expect(rig!.joints.subarray(start, end).every((joint) => joint === 0)).toBe(true);
   }
+});
+
+it('keeps Izumiko’s forehead marking flush on the head instead of moving with the fins', () => {
+  const { vertices: v, rig } = battleModel('iwate-izumiko')!;
+  let count = 0;
+  for (let n = 0; n < v.length / 9; n++) {
+    const i = 9 * n;
+    if (v[i + 6] !== 94 / 255 || v[i + 7] !== 227 / 255 || v[i + 8] !== 1) continue;
+    count++;
+    expect(rig!.joints[n * 4]).toBe(bone.head);
+    const surface =
+      (v[i]! / 0.63) ** 2 + ((v[i + 1]! - 1.076) / 0.427) ** 2 + ((v[i + 2]! + 0.035) / 0.503) ** 2;
+    expect(surface).toBeCloseTo(1, 5);
+  }
+  expect(count).toBeGreaterThan(10);
 });
