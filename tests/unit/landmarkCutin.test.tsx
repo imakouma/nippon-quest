@@ -29,25 +29,38 @@ function mount() {
   );
   return done;
 }
+
+function advance(ms: number) {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+function signalImage(type: 'load' | 'error') {
+  act(() => {
+    document.querySelector('img')!.dispatchEvent(new Event(type));
+  });
+}
+
 it('発見した模型の読込後に表示時間を確保する', () => {
   const done = mount();
-  act(() => vi.advanceTimersByTime(2300));
+  advance(2300);
   expect(done).not.toHaveBeenCalled();
-  act(() => document.querySelector('img')!.dispatchEvent(new Event('load')));
-  act(() => vi.advanceTimersByTime(2199));
+  signalImage('load');
+  advance(2199);
   expect(done).not.toHaveBeenCalled();
-  act(() => vi.advanceTimersByTime(1));
+  advance(1);
   expect(done).toHaveBeenCalledTimes(1);
 });
 it('画像失敗、早送り、タイムアウトが重複しても一度だけ終える', () => {
   const done = mount();
-  act(() => document.querySelector('img')!.dispatchEvent(new Event('error')));
+  signalImage('error');
   document.querySelector('button')!.click();
-  act(() => vi.advanceTimersByTime(10000));
+  advance(10000);
   expect(done).toHaveBeenCalledTimes(1);
 });
 it('応答が停止しても自動進行できる', () => {
   const done = mount();
-  act(() => vi.advanceTimersByTime(10000));
+  advance(10000);
   expect(done).toHaveBeenCalledTimes(1);
 });

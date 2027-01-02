@@ -58,10 +58,26 @@ it.each([
   const setGuard = vi.fn();
   const victory = vi.fn();
   const levelUp = vi.fn();
-  mocks.mountField.mockReturnValue({ dispose, setGuard, victory, levelUp, anchor: vi.fn(), play: vi.fn() });
+  const enter = vi.fn();
+  const step = vi.fn();
+  mocks.mountField.mockReturnValue({
+    dispose,
+    setGuard,
+    victory,
+    levelUp,
+    enter,
+    step,
+    anchor: vi.fn(),
+    play: vi.fn(),
+  });
   const { battle, curtain } = launchBattle(id, 'side');
   expect(await battle.reveal(0)).toBe(true);
   expect(curtain.animate).toHaveBeenCalledOnce();
+  battle.enter();
+  battle.step(true);
+  battle.step(false);
+  expect(enter).toHaveBeenCalledOnce();
+  expect(step.mock.calls).toEqual([[true], [false]]);
   battle.setGuard('iwate-kodamaru');
   battle.setGuard();
   expect(setGuard.mock.calls).toEqual([['iwate-kodamaru'], [undefined]]);
