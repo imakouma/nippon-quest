@@ -9944,7 +9944,7 @@
     },
     {
       "file": "questions/kokugo/g4/legacy-jpn-4-32/set-001.json",
-      "sha256": "8b7189c143d35b8ffccc09589265a158bddbd5a113be4556d1ee640ef29554d2",
+      "sha256": "fc76aff4d2b8d9279d379de0d04e4e417925416efbab3c33693d2d92fa601b96",
       "questionCount": 3,
       "subjects": ["kokugo"],
       "grades": [4],
@@ -10471,7 +10471,7 @@
     },
     {
       "file": "questions/kokugo/g3/legacy-jpn-3-7/set-001.json",
-      "sha256": "eab15a6507630e7859f4f180fd642abf2b196ba219dd85c3c8c8679eede220f4",
+      "sha256": "b278caa1c112af2bf9240bacb5d1d88ab40651d6807ec1eec938cb9192a9bc9d",
       "questionCount": 4,
       "subjects": ["kokugo"],
       "grades": [3],

@@ -11,6 +11,7 @@ if (process.platform === 'darwin') {
 
 test('りんご園も本編と同じ比率で中央に収まり、縦持ちでは回転を案内する', async ({ page }) => {
   await page.goto('/orchard-battle.html');
+  await expect(page).toHaveTitle('日本クエスト　りんごえんのバトル');
   const field = page.locator('#field');
   const hud = page.locator('#hud');
   const notice = page.getByRole('status').filter({ hasText: ja.ui.turnScreen });
