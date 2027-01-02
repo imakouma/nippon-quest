@@ -8,10 +8,13 @@ function haniwa(warrior: boolean) {
   for (const s of sides) {
     ell(p.bark, s * 0.161, 1.297, 0.358, 0.072, 0.101, 0.027);
     const h = s > 0 || warrior ? 0.452 : 1.367;
+    m.part(13);
     rod(p.tan, [s * 0.282, 0.86, 0], [s * 0.65, 0.842, 0.04], 0.121);
     rod(p.tan, [s * 0.65, 0.842, 0.04], [s * 0.652, h, 0.071], 0.118);
     ell(p.tan, s * 0.65, 0.833, 0.038, 0.12, 0.121, 0.117);
+    m.part(14);
     ell(p.tan, s * 0.651, h, 0.071, 0.12, 0.122, 0.122);
+    m.part(0);
   }
   ell(p.bark, 0, 1.069, 0.369, 0.061, 0.092, 0.02);
   if (warrior) {
@@ -20,8 +23,10 @@ function haniwa(warrior: boolean) {
     band(p.brown, 1.513, 0.487, 0.105);
     ell(p.brown, 0, 1.532, 0, 0.438, 0.271, 0.421);
     block(p.sand, 0, 1.81, 0, 0.036, 0.132, 0.277);
+    m.part(14);
     block(p.brown, 0.581, 0.624, 0.325, 0.293, 0.41, 0.082);
     for (let j = -1; j <= 1; j++) block(p.sand, 0.582, 0.625 + j * 0.223, 0.409, 0.253, 0.034, 0.031);
+    m.part(0);
   }
   return m;
 }
@@ -41,14 +46,18 @@ function leek(lancer: boolean) {
     );
     ell(p.forest, i * 0.384, 1.944 - 0.137 * i * i, -0.075, 0.09, 0.024, 0.089, 0, 0, -i * 0.36);
   }
+  m.part(13);
   for (const s of sides)
     ell(p.white, s * 0.39, 0.567, 0.058, 0.098, 0.197, 0.093, 0, 0, -s * (lancer ? 1.03 : 0.473));
+  m.part(0);
   if (lancer) {
     band(p.green, 1.09, 0.412, 0.105);
     for (const s of sides) ell(p.green, s * 0.353, 1.171, 0, 0.129, 0.42, 0.282, 0, 0, -s * 0.253);
+    m.part(14);
     rod(p.paper, [0.449, 0.221, 0.13], [0.771, 1.491, 0.02], 0.064, 0.065);
     for (let i = -1; i <= 1; i++)
       rod(p.leaf, [0.768, 1.485, 0.02], [0.902 + i * 0.119, 1.875, 0.014], 0.058, 0.021);
+    m.part(0);
   }
   return m;
 }
@@ -64,9 +73,12 @@ function senbei(shield: boolean) {
     for (const s of sides) ell(p.brown, x, y, s * skin(x, y), 0.05, 0.046, 0.032);
   }
   block(p.forest, 0, 0.424, 0, 0.541, 0.148, 0.253);
+  m.part(13);
   for (const s of sides) ell(p.tan, s * 0.722, 0.726, 0, 0.129, 0.221, 0.131, 0, 0, -s * 0.617);
+  m.part(0);
   for (let j = -1; j <= 1; j++) flame(j * 0.221, 1.474, 0, 0.207 - 0.085 * j * j);
   if (shield) {
+    m.part(14);
     ell(p.tan, 0.725, 0.721, 0.323, 0.489, 0.52, 0.133);
     ell(p.sand, 0.725, 0.721, 0.379, 0.429, 0.45, 0.111);
     for (let j = 0; j < 9; j++)
@@ -80,6 +92,7 @@ function senbei(shield: boolean) {
         0.023,
       );
     block(p.night, 0.725, 0.721, 0.468, 0.124, 0.456, 0.042);
+    m.part(0);
   }
   return m;
 }

@@ -37,7 +37,8 @@ function house(big: boolean) {
     if (big) block(p.cream, i * 0.18, 1.34, 0.411, 0.053, 0.092, 0.033);
   }
   for (const s of sides) {
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < 4; i++) {
+      m.walkingLeg(i, 4);
       rod(
         p.brick,
         [0.28 * s, 0.526, 0.127 - 0.108 * i],
@@ -45,6 +46,8 @@ function house(big: boolean) {
         0.058,
         0.038,
       );
+    }
+    m.part(0);
     rod(p.red, [s * 0.359, 0.518, 0.412], [s * 0.826, big ? 1.037 : 0.673, 0.454], 0.098, 0.069);
     talon(s, 0.825, big ? 1.024 : 0.665, 0.453, big ? 1.067 : 0.703);
     for (let i = 0; i < 9; i++)

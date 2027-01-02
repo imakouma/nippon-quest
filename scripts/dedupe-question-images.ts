@@ -15,7 +15,11 @@ function questionSets() {
     });
 }
 
-export function duplicateQuestionImages(questions: unknown): Map<string, string> {
+function loadImage(path: string) {
+  return readFileSync(join('assets', path));
+}
+
+export function duplicateQuestionImages(questions: unknown, readImage = loadImage): Map<string, string> {
   // SVGの説明が違うときは、すべての利用元で説明がimgのaltに残る場合だけ絵を共用する。
   const captions = new Map<string, string[]>();
   function collect(value: unknown, caption = ''): void {
@@ -49,7 +53,7 @@ export function duplicateQuestionImages(questions: unknown): Map<string, string>
   const paths = [...captions.keys()].sort();
   if (needsApple) paths.unshift(apple);
   for (const path of paths) {
-    const bytes = readFileSync(join('assets', path));
+    const bytes = readImage(path);
     const digest = createHash('sha256').update(bytes).digest('hex');
     const original = first.get(digest);
     if (original) duplicates.set(path, original);
@@ -67,8 +71,8 @@ export function duplicateQuestionImages(questions: unknown): Map<string, string>
 }
 
 /** 生成済みの教科データや旧版から昇格した問題の書き出しにも同じ規則を使う。 */
-export function sharedQuestionImages(questions: unknown) {
-  const duplicates = duplicateQuestionImages(questions);
+export function sharedQuestionImages(questions: unknown, readImage = loadImage) {
+  const duplicates = duplicateQuestionImages(questions, readImage);
   return (_key: string, value: unknown) =>
     typeof value === 'string' ? (duplicates.get(value) ?? value) : value;
 }

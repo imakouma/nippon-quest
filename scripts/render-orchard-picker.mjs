@@ -6,8 +6,9 @@ import { chromium } from '@playwright/test';
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 4175 || port > 65535) throw Error('Pass the Vite development port');
 const region = process.argv[3]?.slice(2);
-if (region && region !== 'east' && region !== 'west') throw Error('Use --east or --west');
-if (region)
+if (region && region !== 'east' && region !== 'west' && region !== 'regalia')
+  throw Error('Use --east, --west or --regalia');
+if (region && region !== 'regalia')
   await mkdir(new URL('../src/ui/orchardBattle/' + region + '/', import.meta.url), { recursive: true });
 // The software renderer is especially slow for hundreds of shadow passes on macOS.
 const browser = await chromium.launch(
@@ -59,6 +60,12 @@ try {
     }
     if (region) {
       const { battleModel } = await import('/src/rendering/orchardBattle/battleModel.ts');
+      if (region === 'regalia') {
+        const { regalia } = await import('/src/rendering/orchardBattle/bossRegalia.ts');
+        return {
+          regalia: sheet(Object.keys(regalia).sort(), 11, 176, 176, (id) => framing(battleModel(id))),
+        };
+      }
       const { eastPages, eastPortraitForms } = await import('/src/rendering/orchardBattle/eastRoster.ts');
       const { westPages, westForms } = await import('/src/rendering/orchardBattle/westRoster.ts');
       const pages =

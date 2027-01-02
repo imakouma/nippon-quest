@@ -96,6 +96,7 @@ export function kagurabi() {
       const x = s * (front ? 0.37 : 0.351),
         z = front ? 0.576 : -0.576;
       const knee = front ? 0.467 : -0.436;
+      m.part(front ? 12 : 11);
       m.ell(
         coat,
         x,

@@ -72,7 +72,9 @@ function pineapple(golden: boolean) {
       }
     }
   }
+  m.part(7);
   crown(m, golden);
+  m.part(0);
   face(m, skin, 0.748, 0.296, 0.86, golden ? 'stern' : 'smile');
   for (const s of sides) {
     const x = s * w * 0.57;
@@ -123,8 +125,10 @@ function bitterMelon(armored: boolean) {
     }
   }
   face(m, skin, 0.913, 0.29, 0.845, armored ? 'stern' : 'smile');
+  m.part(7);
   m.rod(NQ.brown, [0, 1.515, 0], [0, 1.797, 0], 0.064, 0.05);
   for (const s of sides) sprout(m, 0, 1.667, 0, s * (armored ? 1.02 : 0.81));
+  m.part(0);
   if (armored) {
     hoop(m, NQ.forest, 0.432, w * 0.906, 0.052);
     hoop(m, NQ.sand, 0.515, w * 0.954, 0.042);
@@ -161,10 +165,15 @@ function watermelon() {
       m.face(NQ.green, path(j, -1), path(j, 1), path(j + 1, 1), path(j + 1, -1));
     }
   }
+  m.part(7);
   m.rod(NQ.bark, [0, 1.692, 0], [0.038, 1.928, -0.017], 0.061, 0.048);
+  m.part(0);
   for (const s of sides) {
+    m.part(7);
     m.ell(NQ.lime, s * 0.143, 1.78, 0.016, 0.172, 0.081, 0.105, 0, 0, s * 0.43);
+    m.part(11);
     m.ell(NQ.green, s * 0.347, 0.158, 0.067, 0.151, 0.163, 0.204);
+    m.part(0);
   }
   face(m, skin, 1.003, 0.315, 1.03);
   return m;
@@ -174,7 +183,9 @@ function castella() {
   const m = model();
   const skin = body(m, NQ.yellow, [0, 0.963, 0], [0.88, 0.698, 0.502], 0.214);
   for (const y of [0.282, 1.61]) body(m, NQ.amber, [0, y, 0], [0.887, 0.086, 0.508], 0.248);
+  m.part(11);
   for (const s of sides) m.ell(NQ.tan, s * 0.529, 0.117, 0.021, 0.14, 0.151, 0.207);
+  m.part(0);
   for (let i = 0; i < 10; i++) {
     const x = (i - 4.5) * 0.172;
     body(m, NQ.paper, [x, 0.223, 0.495], [0.054, 0.034, 0.02], 0.4);
@@ -189,10 +200,12 @@ function castella() {
 function shiitake() {
   const m = model();
   const skin = body(m, NQ.beige, [0, 0.655, 0], [0.536, 0.586, 0.458], 0.536);
+  m.part(11);
   for (const s of sides) {
     m.ell(NQ.brown, s * 0.342, 0.106, 0.036, 0.296, 0.12, 0.316);
     m.ell(NQ.tan, s * 0.492, 0.189, 0.038, 0.163, 0.06, 0.228);
   }
+  m.part(0);
   face(m, skin, 0.794, 0.275, 0.88, 'calm');
   m.ell(NQ.tan, 0, 1.21, 0, 0.729, 0.158, 0.727);
   for (let i = 0; i < 22; i++) {

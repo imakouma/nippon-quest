@@ -22,25 +22,17 @@ it('全マナビモノの一覧は戦闘モデルから描いた固有のマス�
   expect(castPortrait('iwate-kagurabi-stage-2')).toBeUndefined();
 });
 
-it('全形態に3Dモデルがあり、撮影済みの52形態だけが図鑑の専用マスを持つ', async () => {
-  const { areas, monsters } = await content();
-  const expected = new Set([
-    ...[...areas.values()].map((area) => area.boss + '.p0'),
-    'iwate-midboss-tetsubin-game.p0',
-    'fukushima-midboss-goshiki-slime.p0',
-    'tohoku-boss-rokufuyu.p0',
-    'tohoku-boss-rokufuyu.p1',
-    'koshinetsu-boss.p0',
-  ]);
+it('変身後の全形態に3Dモデルと読み込み時の専用マスがある', async () => {
+  const { monsters } = await content();
   const cells = new Set<string>();
   for (const monster of monsters.values()) {
     for (const index of (monster.bossPhases ?? []).keys()) {
       const id = monster.id + '.p' + index;
       const portrait = castPortrait(id);
       expect(battleModel(id), id).toBeDefined();
-      expect(!!portrait, id).toBe(expected.has(id));
+      expect(portrait, id).toBeDefined();
       if (portrait) cells.add(portrait.backgroundImage + portrait.backgroundPosition);
     }
   }
-  expect(cells.size).toBe(expected.size);
+  expect(cells.size).toBe(162);
 });

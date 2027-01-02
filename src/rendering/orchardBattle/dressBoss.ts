@@ -15,7 +15,7 @@ export function dressBoss(m: Model, [crest, element]: (typeof regalia)[string], 
   for (let i = 0; i < m.vertices.length; i += 9) span = Math.max(span, Math.abs(m.vertices[i]!));
   const arm = Math.max(0.82, Math.min(1.36, span + 0.2));
   const z = -0.43;
-  m.part(0);
+  m.part(20);
   if (final || crest === 'mirror') {
     loop(m, gold, 0, 1.09, z - 0.05, 1.1, 0.038);
     for (let i = 0; i < 12; i++) {
@@ -129,5 +129,6 @@ export function dressBoss(m: Model, [crest, element]: (typeof regalia)[string], 
     }
     gem(m, s * arm * 0.69, 1.03, z + 0.2, 0.105, edge);
   }
+  m.part(0);
   return fitBattleModel(m);
 }

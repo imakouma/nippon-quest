@@ -30,7 +30,11 @@ export function createHaru(appearance?: HeroAppearance) {
   );
   if (hat && id) {
     hat.name = id;
-    face.add(hat);
+    if (id === 'aomori-jomon-kubikazari') {
+      // The beads use head-local coordinates but rest on the coat as it scales.
+      hat.position.y = 423;
+      outfit.coat.add(hat);
+    } else face.add(hat);
   }
   face.name = 'head';
   outfit.torso.add(face);
@@ -45,6 +49,7 @@ export function createHaru(appearance?: HeroAppearance) {
   let wasMoving = false;
   let strength = 0;
   let headLead = 0;
+  let phase = 0;
   function animate(elapsedSeconds: number, walkPhase: number, moving: boolean, heading = root.rotation.y) {
     const dt = Math.max(0, elapsedSeconds - lastTime);
     if (lastTime === 0) root.rotation.y = heading;
@@ -60,6 +65,8 @@ export function createHaru(appearance?: HeroAppearance) {
 
     // The field can report idle for one frame between consecutive tiles.
     if (moving) {
+      // A tile boundary or a stop may reset the input phase. Ease out of the actual last step.
+      phase = walkPhase;
       strength = Math.min(1, strength + dt / 0.075);
     } else if (!wasMoving) {
       strength = Math.max(0, strength - dt / 0.11);
@@ -67,11 +74,11 @@ export function createHaru(appearance?: HeroAppearance) {
     wasMoving = moving;
     const weight = T.MathUtils.smoothstep(strength, 0, 1);
     const breath = Math.sin(elapsedSeconds * 2.7) * (1 - weight);
-    outfit.animate(walkPhase, weight, breath);
+    outfit.animate(phase, weight, breath, headLead * weight);
     // The torso already leans forward. Let each footfall settle the chin a little later.
-    face.rotation.x = -0.082 + 0.012 * breath - weight * (0.04 + 0.027 * Math.cos(2 * walkPhase - 0.6));
-    face.rotation.y = headLead - weight * 0.067 * Math.sin(walkPhase);
-    face.rotation.z = -weight * 0.021 * Math.cos(walkPhase);
+    face.rotation.x = -0.082 + 0.012 * breath - weight * (0.04 + 0.027 * Math.cos(2 * phase - 0.6));
+    face.rotation.y = headLead - weight * 0.067 * Math.sin(phase);
+    face.rotation.z = -weight * (0.021 * Math.cos(phase) - 0.15 * headLead);
     blink(Math.max(0, 1 - Math.abs((elapsedSeconds % 3.9) - 3.65) * 13));
   }
   animate(0, 0, false);
@@ -84,9 +91,10 @@ export function createHaru(appearance?: HeroAppearance) {
   }
   return {
     root,
+    joints: { ...outfit.joints, head: face },
     animate,
     resetMotion() {
-      lastTime = strength = headLead = 0;
+      lastTime = strength = headLead = phase = 0;
       wasMoving = false;
     },
     setHairStyle,

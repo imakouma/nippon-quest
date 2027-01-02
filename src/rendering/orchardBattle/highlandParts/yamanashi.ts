@@ -93,7 +93,9 @@ function inkstone(master: boolean) {
   block(p.gray, 0, 1.439, 0.455, r - 0.203, 0.015, 0.011);
   head(p.gray, 0, 0.674, 0.361, r - 0.07, 0.413, 0.092, master, 0.052, 0.932, 0.306);
   for (const s of sides) {
+    m.part(13);
     ell(p.slate, s * (r + 0.049), 0.621, 0.101, 0.179, 0.163, 0.151);
+    m.part(0);
     if (master) {
       ell(p.paper, s * 0.136, 0.508, 0.467, 0.188, 0.059, 0.054, 0, 0, -s * 0.23);
       ell(p.paper, -0.655, 1.143, -0.382, 0.097, 0.341, 0.047, 0, 0, 0.75 * s);
@@ -101,6 +103,7 @@ function inkstone(master: boolean) {
   }
   if (master) {
     block(p.paper, 0, 1.098, 0, r + 0.014, 0.055, 0.463);
+    m.part(14);
     rod(p.tan, [0.85, 0.061, 0.255], [0.85, 1.51, 0.255], 0.063);
     rod(p.night, [0.85, 1.324, 0.255], [0.85, 1.53, 0.255], 0.097);
     shape(
@@ -115,9 +118,12 @@ function inkstone(master: boolean) {
       true,
     );
     rod(p.ink, [0.805, 1.835, 0.255], [0.849, 1.966, 0.255], 0.067, 0.003);
+    m.part(0);
   } else {
+    m.part(14);
     block(p.night, 0.638, 0.914, 0.104, 0.086, 0.294, 0.071);
     block(p.gold, 0.638, 1.098, 0.104, 0.091, 0.041, 0.078);
+    m.part(0);
   }
   return m;
 }
@@ -159,6 +165,7 @@ function reflection() {
     band(i % 2 ? p.sky : p.ice, 0.144 + 0.154 * i, 0.107 + i * 0.141, 0.154, 0.248 + i * 0.141);
   ell(p.ice, 0, 0.864, 0, 0.937, 0.053, 0.886);
   for (const s of sides) {
+    m.part(13);
     shape(
       m,
       p.azure,
@@ -170,6 +177,7 @@ function reflection() {
       true,
     );
     ell(p.ice, s * 0.834, 1.409, 0, 0.121, 0.147, 0.125);
+    m.part(0);
     for (let j = 0; j < 3; j++)
       ell(p.white, s * (0.673 + 0.115 * j), 1.524 - 0.057 * j, 0, 0.031, 0.045, 0.036);
   }
@@ -186,6 +194,7 @@ function quartz(lit: boolean) {
     ell(i % 2 ? p.gold : p.orange, 0, 0.425 + 0.151 * i, 0.427, 0.301, 0.118, 0.137);
   head(p.violet, 0, 1.376, 0.062, 0.551, 0.431, 0.481, true, -0.037, 0.953, 0.753);
   crown(1.817);
+  m.part(15);
   shape(
     m,
     p.indigo,
@@ -197,6 +206,7 @@ function quartz(lit: boolean) {
     ],
     true,
   );
+  m.part(0);
   for (const s of sides) {
     crystal(m, [s * 0.321, 1.594, 0], [s * 0.609, 2.03, -0.11], 0.114, stone, edge);
     for (let i = 0; i < 4; i++)
@@ -208,6 +218,7 @@ function quartz(lit: boolean) {
         stone,
         edge,
       );
+    m.part(13);
     ell(p.indigo, s * 0.468, 0.38, 0.137, 0.257, 0.237, 0.303);
     ell(p.violet, s * 0.541, 0.741, 0.247, 0.147, 0.343, 0.16, 0, 0, 0.575 * s);
     for (let j = 0; j < 3; j++)
@@ -218,6 +229,7 @@ function quartz(lit: boolean) {
         0.058,
         0.004,
       );
+    m.part(0);
     if (lit)
       for (let j = 0; j < 3; j++)
         crystal(

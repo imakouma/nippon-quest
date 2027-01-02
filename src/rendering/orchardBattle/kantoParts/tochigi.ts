@@ -21,13 +21,17 @@ function berry(prince: boolean) {
   }
   rod(p.leaf, [0, 1.47, 0], [0.044, 1.647, 0], 0.063, 0.031);
   for (const s of sides) {
+    m.part(13);
     ell(p.brick, s * 0.541, 0.716, 0.064, 0.204, 0.105, 0.103, 0, 0, s * (prince ? 0.337 : -0.256));
+    m.part(0);
     if (prince) ell(p.green, s * 0.368, 0.79, -0.277, 0.365, 0.679, 0.285, 0, 0, s * 0.46);
   }
   if (prince) {
     blossom(m, -0.186, 1.545, 0.26, 0.227);
+    m.part(14);
     rod(p.green, [0.749, 0.151, 0.093], [0.836, 1.406, 0.085], 0.042);
     blossom(m, 0.835, 1.435, 0.097, 0.242);
+    m.part(0);
   }
   return m;
 }
@@ -43,16 +47,20 @@ function dumpling(warrior: boolean) {
   }
   for (let i = -1; i <= 1; i++)
     flame(i * 0.318, 1.322 - 0.087 * i * i, 0.028, (warrior ? 0.259 : 0.153) - 0.037 * i * i);
+  m.part(13);
   for (const s of sides) ell(p.beige, s * 0.836, 0.579, 0.113, 0.216, 0.114, 0.129, 0, 0, -0.43 * s);
+  m.part(0);
   if (warrior) {
     ell(p.red, 0, 0.937, 0, 0.878, 0.082, 0.472);
     for (const s of sides)
       ell(p.brick, -0.857, 0.912 + 0.105 * s, -0.144, 0.331, 0.077, 0.085, 0, 0, s * 0.396);
+    m.part(14);
     rod(p.bark, [0.896, 0.524, 0.411], [1.073, 1.26, 0.184], 0.064);
     ell(p.night, 0.885, 0.527, 0.399, 0.418, 0.454, 0.13);
     ell(p.slate, 0.885, 0.527, 0.508, 0.364, 0.401, 0.069);
     for (const i of [-1, 0, 1])
       ell(p.sand, 0.894 + i * 0.179, 0.493, 0.577, 0.081, 0.193, 0.069, 0, 0, 0.248 * i);
+    m.part(0);
   }
   return m;
 }
@@ -65,8 +73,10 @@ function cow(adult: boolean) {
   for (const s of sides) {
     for (const z of [-0.614, 0.111]) {
       const x = s * breadth * 0.696;
+      m.part(z > 0 ? 12 : 11);
       rod(p.paper, [x, 0.108, z], [x, 0.592, z], 0.125, 0.166);
       ell(p.ink, x, 0.108, z, 0.149, 0.111, 0.169);
+      m.part(0);
     }
     ell(p.ink, s * 0.664, 1.347, 0.17, 0.254, 0.122, 0.132, 0.034, 0, s * 0.173);
     ell(p.blush, s * 0.707, 1.34, 0.271, 0.12, 0.048, 0.039, 0, 0, s * 0.173);
@@ -98,11 +108,15 @@ function cow(adult: boolean) {
 function tuff() {
   const { m, block, head, rod, crown } = sculpt();
   for (const s of sides) {
+    m.part(11);
     block(p.gray, s * 0.355, 0.227, 0, 0.281, 0.222, 0.398);
+    m.part(13);
     block(p.silver, s * 0.818, 1.042, 0, 0.269, 0.259, 0.317);
     block(p.slate, s * 0.959, 0.802, 0.036, 0.189, 0.308, 0.211);
+    m.part(14);
     block(p.gray, s * 0.964, 0.553, 0.17, 0.299, 0.282, 0.366);
     for (let j = -1; j <= 1; j++) block(p.silver, s * 0.957 + j * 0.154, 0.516, 0.544, 0.067, 0.136, 0.044);
+    m.part(0);
   }
   block(p.gray, 0, 0.754, 0, 0.59, 0.361, 0.367);
   head(p.silver, 0, 1.404, 0, 0.527, 0.349, 0.391, true, 0.01, 1, 0.202);

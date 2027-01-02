@@ -61,7 +61,9 @@ function soba(stack: boolean) {
     band(m, p.tan, t + 0.156, 0.234, 0.225, 0.043, 0.404 * sin(a), 0.397 * cos(a));
   }
   for (const s of sides) {
+    m.part(13);
     m.ell(p.brick, 0.756 * s, y - 0.191, 0, 0.159, 0.107, 0.132, 0, 0, -s * 0.419);
+    m.part(0);
     m.rod(p.hairBrown, [s * 0.238, t + 0.066, -0.033], [s * 0.769, t + 0.626, -0.174], 0.03, 0.041);
     sprout(m, s * 0.214, t + 0.211, 0.143, 0.494 * s);
   }

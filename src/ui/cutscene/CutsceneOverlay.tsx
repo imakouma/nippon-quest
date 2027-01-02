@@ -118,7 +118,15 @@ export function CutsceneOverlay({
 
   if (!line) return null;
   const alone = kind === 'opening' && line.shot === 'aomori/19' && !heroActive && !fairyActive;
-  const cue = alone ? 'alone' : fairyActive ? 'fairy' : heroActive ? 'hero' : 'both';
+  const cue = alone
+    ? 'alone'
+    : fairyActive
+      ? 'fairy'
+      : line.speaker === t('field.storyHaru')
+        ? 'shiori'
+        : heroActive
+          ? 'hero'
+          : 'both';
   return (
     <section
       ref={cutsceneRef}

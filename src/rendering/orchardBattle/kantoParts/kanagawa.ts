@@ -72,7 +72,9 @@ function kite(soaring: boolean) {
   ell(p.brown, 0, 0.809, 0, 0.377, 0.531, 0.32);
   ell(p.sand, 0, 0.746, 0.128, 0.302, 0.416, 0.227);
   for (const s of sides) {
+    m.part(15);
     ell(p.bark, s * 0.143, 0.379, -0.197, 0.147, 0.362, 0.084, 0.169, 0, s * 0.307);
+    m.part(11);
     for (let j = -1; j <= 1; j++)
       rod(
         p.orange,
@@ -81,14 +83,17 @@ function kite(soaring: boolean) {
         0.036,
         0.023,
       );
+    m.part(0);
     for (let j = 0; j < 3; j++)
       ell(p.brown, s * 0.109, 0.584 + j * 0.127, 0.332, 0.024, 0.082, 0.027, 0, 0, -0.654 * s);
   }
   head(p.tan, 0, 1.237, 0.128, 0.391, 0.35, 0.355, soaring, 0.046, 0.799);
   rod(p.gold, [0, 1.252, 0.47], [0, 1.169, 0.622], 0.092, 0.067);
   rod(p.bark, [0, 1.17, 0.622], [0, 1.068, 0.612], 0.07, 0.009);
+  m.part(19);
   loop(p.mint, 0, 0.163, 0, 0.632, 0.291, 0.025);
   if (soaring) loop(p.white, 0, 0.28, 0, 0.84, 0.401, 0.019);
+  m.part(0);
   return m;
 }
 
@@ -145,9 +150,11 @@ function lion(festival: boolean) {
   }
   for (const s of sides) {
     for (const z of [0.221, -0.786]) {
+      m.part(z > 0 ? 12 : 11);
       ell(p.red, s * 0.496, 0.371, z, 0.212, 0.341, 0.219);
       for (let i = -1; i <= 1; i++) ell(p.paper, s * 0.493 + i * 0.144, 0.247, z, 0.113, 0.148, 0.244);
       ell(p.gold, s * 0.496, 0.122, z + 0.056, 0.209, 0.119, 0.265);
+      m.part(0);
     }
     ell(p.red, s * 0.689, 1.642, -0.052, 0.204, 0.318, 0.153, 0, 0, -s * 0.589);
     ell(p.gold, s * 0.392, 1.403, 0.739, 0.288, 0.281, 0.131);

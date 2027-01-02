@@ -8,7 +8,7 @@ const cylinders = new Map<string, T.CylinderGeometry>();
 // The same primitives are batched across the entire room. Model coordinates are local to each footprint.
 export class RoomArt {
   constructor(
-    readonly stage: Scenery,
+    readonly stage: Pick<Scenery, 'put'>,
     private readonly x = 0,
     private readonly z = 0,
     private readonly y = 0,

@@ -70,6 +70,7 @@ function bat(tower: boolean) {
       0,
       0.064 * sin(j),
     );
+  m.part(5);
   for (const s of sides) {
     for (let j = 0; j < 3; j++) {
       const x = s * (0.556 + 0.194 * j),
@@ -88,6 +89,7 @@ function bat(tower: boolean) {
       rod(p.night, [x - s * 0.057, y + 0.071, -0.089], [x + s * 0.19, y + 0.287, -0.141], 0.039, 0.028);
     }
   }
+  m.part(0);
   if (tower)
     for (const s of sides) {
       rod(p.brick, [-0.482, 1.967, 0.072 + s * 0.059], [0.921, 2.184, 0.071 + s * 0.083], 0.023, 0.041);
@@ -177,7 +179,11 @@ function iron(hot: boolean) {
       ell(hot ? p.orange : p.gray, 0.765 * r * sin(a), y, -0.138 + 0.695 * r * cos(a), 0.045, 0.045, 0.045);
     }
   for (const s of sides)
-    for (const j of sides) ell(iron, s * 0.488, 0.203, j * 0.362 - 0.095, 0.22, 0.189, 0.23);
+    for (const j of sides) {
+      m.part(j > 0 ? 12 : 11);
+      ell(iron, s * 0.488, 0.203, j * 0.362 - 0.095, 0.22, 0.189, 0.23);
+      m.part(0);
+    }
   head(hot ? p.vermilion : p.gray, 0, 0.469, 0.512, 0.395, 0.339, 0.351, true, 0.027, 0.823, 0.867);
   return m;
 }

@@ -49,7 +49,8 @@ function island(chain: boolean) {
   const m = model();
   head(m, p.azure, [0, 0.605, 0], [0.715, 0.415, 0.559], chain, 0.648, 0.231, 0.907);
   for (const s of sides) {
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
+      m.walkingLeg(i);
       pipe(
         m,
         p.blue,
@@ -61,6 +62,8 @@ function island(chain: boolean) {
         0.082,
         0.027,
       );
+    }
+    m.part(0);
     const y = chain ? 0.99 : 0.68;
     m.rod(p.azure, [s * 0.531, 0.531, 0.266], [s * 0.862, y - 0.059, 0.34], 0.105, 0.114);
     for (const k of sides)

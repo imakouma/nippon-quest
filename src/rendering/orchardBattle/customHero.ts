@@ -1,10 +1,11 @@
-import { Color, Matrix3, Mesh, SRGBColorSpace, Vector3 } from 'three';
+import { Color, Matrix3, Mesh, SRGBColorSpace, Vector3, type Object3D } from 'three';
 import { createHaru } from '../aomoriAvatar/haru';
 import type { HeroAppearance } from '../characters';
 import { model } from './geometry';
+import { bindHaru, haruPose } from './haruPose';
 
 export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knockout') {
-  const { root, dispose } = createHaru(appearance);
+  const { root, joints, dispose } = createHaru(appearance);
   root.scale.multiplyScalar(1.24);
   root.rotation.y = 0.32;
   // Pose the avatar before baking the GPU mesh so the held weapon follows the hand.
@@ -32,7 +33,20 @@ export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knock
   }
   root.updateMatrixWorld(true);
 
+  const result = bakeModel(root, bindHaru(root, joints));
+  dispose();
+  return result;
+}
+
+// Flatten the same Three.js assets used by the field and inventory into a battle draw.
+export function bakeModel(root: Object3D, bind?: ReturnType<typeof bindHaru>) {
   const result = model();
+  let count = 0;
+  if (bind)
+    root.traverse((node) => {
+      if (node instanceof Mesh) count += node.geometry.getAttribute('position').count;
+    });
+  const jointIds = new Uint8Array(count);
   const point = new Vector3();
   const normal = new Vector3();
   const tint = new Color();
@@ -45,6 +59,12 @@ export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knock
     const colors = geometry.getAttribute('color');
     const normalMatrix = new Matrix3().getNormalMatrix(matrixWorld);
     const start = result.vertices.length / 9;
+    // Hats, held weapons and boots move with their nearest articulated parent.
+    if (bind) {
+      let joint: Object3D | null = object;
+      while (joint && !bind.ids.has(joint)) joint = joint.parent;
+      if (joint) jointIds.fill(bind.ids.get(joint)!, start, start + positions.count);
+    }
     for (let i = 0; i < positions.count; i++) {
       point.fromBufferAttribute(positions, i).applyMatrix4(matrixWorld);
       normal.fromBufferAttribute(normals, i).applyNormalMatrix(normalMatrix);
@@ -57,6 +77,6 @@ export function customHero(appearance: HeroAppearance, pose?: 'victory' | 'knock
     for (let i = 0; i < (indices?.count ?? positions.count); i++)
       result.indices.push(start + (indices?.getX(i) ?? i));
   });
-  dispose();
+  if (bind) result.rig = { joints: jointIds, pose: haruPose(bind.skeleton) };
   return result;
 }

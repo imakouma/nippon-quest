@@ -1,3 +1,4 @@
+import { offeringModel, handPosition, showOffering, type Offering } from './battleOffering';
 import { NQ as p } from '../palette';
 import { blend, clamp, ease, far, near, trainer } from './direction';
 import { model, type Model, type Vec } from './geometry';
@@ -7,6 +8,8 @@ import { sealDuration, sealPose, talisman } from './talisman';
 import { loop } from './westBosses/parts';
 
 export type BattleCue =
+  | Offering
+  | { kind: 'aim' }
   | { kind: 'throw'; id: string }
   | { kind: 'resolve'; success: boolean; shakes: number }
   | { kind: 'join' }
@@ -21,6 +24,12 @@ const resting: Vec = [far[0] - 0.1, 0.73, far[2] + 0.25];
 
 function cueLength(cue: BattleCue) {
   switch (cue.kind) {
+    case 'aim':
+      return timing.warning;
+    case 'gift':
+      return 850;
+    case 'drink':
+      return 680;
     case 'throw':
       return timing.throw;
     case 'resolve':
@@ -55,6 +64,7 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
   }
   let seal: Mesh | undefined;
   let active: BattleCue | undefined;
+  let warned = false;
   let t = 0;
   let size = 1,
     joined = 0,
@@ -62,6 +72,7 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
     gesture = 0;
 
   function reset() {
+    warned = false;
     active = seal = undefined;
     t = light = gesture = joined = 0;
     size = 1;
@@ -69,6 +80,9 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
 
   async function play(cue: BattleCue) {
     const duration = cueLength(cue);
+    if (cue.kind === 'aim') warned = true;
+    if ((cue.kind === 'drink' || cue.kind === 'gift') && !cache.has(cue.id))
+      cache.set(cue.id, upload(offeringModel(cue)));
     if (cue.kind === 'throw') {
       if (!cache.has(cue.id)) cache.set(cue.id, upload(talisman(cue.id)));
       seal = cache.get(cue.id);
@@ -108,9 +122,9 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
     gesture = light = 0;
   }
 
-  function draw(objects: Object3D[], seat: (index: number) => Vec | undefined) {
+  function draw(objects: Object3D[], seat: (index: number) => Vec | undefined, owner = trainer) {
     const cue = active;
-    if (!cue && !seal) return;
+    if (!cue && !seal && !warned) return;
     const u = reduced.matches ? 0.5 : t;
     const arc = sin(PI * u);
     function add(mesh: Mesh, origin: Vec, r: number, yaw = 0, material = 4) {
@@ -139,6 +153,19 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
           0.173 * sin(progress * PI),
         );
       }
+    }
+    if (warned) {
+      const lock = cue?.kind === 'aim' ? ease(u * 1.8) : 1;
+      const r = 1.59 - 0.63 * lock;
+      const [x, , z] = owner;
+      ring([x, 0.06, z], r, p.vermilion);
+      ring([x, 0.06, z], r + 0.14, p.cream);
+      const pointer = get('aim', (m) => m.rod(p.vermilion, [0, 0.35, 0], [0, 0, 0], 0.19, 0.01, 4));
+      for (let j = 0; j < 4; j++) {
+        const angle = (j * PI) / 2;
+        add(pointer, [x + cos(angle) * r, 0.09, z + sin(angle) * r], 1, angle);
+      }
+      if (cue?.kind === 'aim') return;
     }
     if (seal) {
       const flight = cue?.kind === 'throw';
@@ -184,7 +211,15 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
       ring([pos[0], 0.1 + 1.39 * time, pos[2]], 1.34 * sin(PI * time), p.cream);
       return;
     }
-    if (cue.kind === 'resolve') return;
+    if (cue.kind === 'resolve' || cue.kind === 'aim') return;
+    if (cue.kind === 'gift' || cue.kind === 'drink') {
+      const actor = cue.kind === 'gift' ? far : cue.target === 'player' ? trainer : seat(cue.target);
+      if (!actor) return;
+      const prop = showOffering(cue, cache.get(cue.id)!, u, actor);
+      if (prop.scale![0] > 0.001) objects.push(prop);
+      glints(actor, clamp((u - 0.42) / 0.58), cue.kind === 'gift' ? p.gold : p.aqua, 1.22);
+      return;
+    }
     const pos = cue.target === 'player' ? trainer : cue.target === 'enemy' ? far : seat(cue.target);
     if (!pos) return;
     const [x, y, z] = pos;
@@ -224,5 +259,31 @@ export function battleCues(upload: (m: Model) => Mesh, animate: Animate, reduced
     glints(pos, u, p.cream, 1.08);
   }
 
-  return { play, draw, reset, pose: () => ({ size, joined, light, gesture }) };
+  function pose() {
+    const move = reduced.matches ? 0 : handPosition(t);
+    return {
+      size,
+      joined,
+      light,
+      gesture,
+      aim: active?.kind === 'aim' ? move : 0,
+      aimed: warned && !reduced.matches,
+      sip: active?.kind === 'drink' && active.target === 'player' ? move : 0,
+      partnerSip: active?.kind === 'drink' && active.target !== 'player' ? move : 0,
+      offer: active?.kind === 'gift' ? move : 0,
+      giving:
+        active?.kind === 'gift' && !reduced.matches
+          ? 0.79 * ease((t - 0.04) / 0.65) * (1 - ease((t - 0.68) / 0.32))
+          : 0,
+    };
+  }
+  return {
+    play,
+    draw,
+    reset,
+    pose,
+    clearWarning() {
+      warned = false;
+    },
+  };
 }

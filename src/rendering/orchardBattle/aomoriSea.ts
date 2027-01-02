@@ -79,7 +79,9 @@ export function tuna(armored: boolean) {
       ],
       true,
     );
+    m.part(13);
     m.ell(azure, s * 0.685, 0.831, 0.02, 0.149, 0.171, 0.113, 0, 0, s * 0.51);
+    m.part(0);
     for (const j of [0, 1])
       m.ell(gold, s * 0.477, 0.501 + j * 0.113, mask(s * 0.477, 0.501 + j * 0.113), 0.038, 0.039, 0.038);
   }
@@ -100,6 +102,7 @@ export function tuna(armored: boolean) {
   } else m.ell('#ace7fc', 0, 0.54, 0.544, 0.344, 0.305, 0.187);
   face(m, mask, 1.088, 0.302, 0.791, armored ? 'stern' : 'smile');
   m.ell(azure, -0.286, 1.526, skin(-0.286, 1.526), 0.066, 0.036, 0.029, 0, -0.336, 0.348);
+  m.part(17);
   m.rod(navy, [0.849, 0.636, 0.143], [0.849, 0.993, 0.143], 0.055);
   m.rod(gold, [0.679, 0.988, 0.143], [1.017, 0.988, 0.143], 0.044);
   shape(m, '#e2eafb', [
@@ -107,6 +110,7 @@ export function tuna(armored: boolean) {
     [0.849, armored ? 1.691 : 1.487, 0.143, 0.073, 0.031],
     [0.86, armored ? 1.809 : 1.609, 0.143, 0.004, 0.006],
   ]);
+  m.part(0);
   return m;
 }
 
@@ -141,6 +145,7 @@ export function dragon(kind: 'lake' | 'sea' | 'wind') {
     fin = lake ? navy : wind ? '#8aeecf' : '#44b9ff';
   coil(m, scales, 0.26, 0.657, 0.221, !lake);
   if (!lake) coil(m, scales, 0.505, 0.523, 0.171, true);
+  m.part(15);
   shape(
     m,
     scales,
@@ -154,6 +159,7 @@ export function dragon(kind: 'lake' | 'sea' | 'wind') {
     true,
   );
   m.ell(fin, 1.051, 0.876, -0.307, 0.095, 0.195, 0.07, 0, 0, -0.44);
+  m.part(0);
   shape(m, scales, [
     [0, 0.238, 0, 0.393],
     [0, 0.629, 0, 0.295],
@@ -163,6 +169,7 @@ export function dragon(kind: 'lake' | 'sea' | 'wind') {
   for (let j = 0; j < 4; j++)
     m.ell(lake ? '#f6d082' : '#73c9ee', 0, 0.593 + j * 0.124, 0.191, 0.235 - j * 0.011, 0.105, 0.096);
   for (const s of sides) {
+    m.part(6);
     for (let j = 0; j < 4; j++) {
       const a = (j - 1.5) * 0.44;
       const x = s * (0.453 + 0.375 * Math.cos(a)),
@@ -180,6 +187,7 @@ export function dragon(kind: 'lake' | 'sea' | 'wind') {
           true,
         );
     }
+    m.part(0);
     m.rod(lake ? gold : fin, [s * 0.308, 1.508, -0.041], [s * 0.561, 1.899, -0.144], 0.114, 0.017);
     if (lake) {
       m.ell(scales, s * 0.379, 0.552, 0.424, 0.156, 0.126, 0.104);

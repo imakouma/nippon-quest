@@ -275,20 +275,6 @@ export class HudStore {
     return () => this.subs.delete(fn);
   }
 
-  subscribeSelector<T>(
-    select: (state: HudState) => T,
-    listener: (value: T) => void,
-    equal: (previous: T, next: T) => boolean = Object.is,
-  ): () => void {
-    let selected = select(this.state);
-    return this.subscribe(() => {
-      const next = select(this.state);
-      if (equal(selected, next)) return;
-      selected = next;
-      listener(next);
-    });
-  }
-
   dispatch(a: UiAction): void {
     this.onAction?.(a);
   }
@@ -301,19 +287,6 @@ export function useHud(store: HudStore): HudState {
     return store.subscribe(() => setS(store.get()));
   }, [store]);
   return s;
-}
-
-export function useHudSelector<T>(
-  store: HudStore,
-  select: (state: HudState) => T,
-  equal: (previous: T, next: T) => boolean = Object.is,
-): T {
-  const [selected, setSelected] = useState(() => select(store.get()));
-  useEffect(() => {
-    setSelected(select(store.get()));
-    return store.subscribeSelector(select, setSelected, equal);
-  }, [equal, select, store]);
-  return selected;
 }
 
 const skillGroups = new WeakMap<readonly SkillOption[], { normal: SkillOption[]; charge: SkillOption[] }>();
