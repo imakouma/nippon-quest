@@ -50,6 +50,7 @@ function lobster(molten: boolean) {
   for (const s of sides) {
     ell(p.brick, 0.245 * s, 0.092, -0.508, 0.264, 0.095, 0.415, 0, -s * 0.442);
     for (let j = 0; j < 3; j++) {
+      m.walkingLeg(j);
       const y = 0.294 + j * 0.185;
       rod(p.red, [s * 0.394, y, -0.111], [s * 0.784, y - 0.131, 0.236 - j * 0.226], 0.072, 0.04);
       rod(
@@ -60,6 +61,7 @@ function lobster(molten: boolean) {
         0.013,
       );
     }
+    m.part(0);
     rod(p.brick, [s * 0.441, 0.645, 0.091], [s * 0.848, 0.817, 0.306], 0.139, 0.106);
     talon(s, 0.892, 0.888, 0.344, molten ? 1.56 : 1.19);
     shape(

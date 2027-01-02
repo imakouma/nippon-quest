@@ -76,6 +76,38 @@ it('uses the creature signature at projectile release and keeps friendly skills 
   expect(attackCue(undefined, false, true, false).action).toBe('guard');
 });
 
+it('keeps each crustacean leg on one foot through the full length of its mesh', () => {
+  for (const id of [
+    'shizuoka-midboss-yogan-gani',
+    'fukui-boss-echizen-gani-ou',
+    'fukui-boss-echizen-gani-ou.p0',
+    'mie-boss-iseebi-taisho',
+    'mie-boss-iseebi-taisho.p0',
+    'tottori-beniganin',
+    'tottori-beniyoroigani',
+    'kagawa-zenigani',
+    'kagawa-oozenigani',
+    'kumamoto-ebiguruma',
+    'kumamoto-ebi-musha',
+    'nagasaki-yadoshima',
+    'nagasaki-yado-retto',
+    'kyoto-funayadokari',
+    'kyoto-funaya-don',
+  ]) {
+    const { parts, rig, vertices } = battleModel(id)!;
+    const rows = new Set<number>();
+    parts.forEach((part, i) => {
+      if (![11, 12, 21].includes(part.id)) return;
+      const feet = new Set<number>();
+      for (let k = part.start; k < (parts[i + 1]?.start ?? vertices.length / 9); k++)
+        feet.add(rig!.joints[k * 4 + 1]!);
+      expect(feet.size, id).toBe(1);
+      for (const foot of feet) rows.add(foot);
+    });
+    expect(rows.size, id).toBe(6);
+  }
+});
+
 it('binds a pair of off-centre boots as complete left and right soles', () => {
   for (const id of ['fukui-fukui-raptor', 'gunma-lastboss-nitta-yoshisada']) {
     const { parts, rig, vertices } = battleModel(id)!;

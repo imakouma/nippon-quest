@@ -508,6 +508,7 @@ export function createOutfit(
   }
   return {
     torso,
+    coat,
     joints: { waist, limbs },
     animate,
     setBodyType,
