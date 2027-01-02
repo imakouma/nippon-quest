@@ -41,6 +41,8 @@
   }
   .status:not(.reserve) {
     position: absolute;
+    /* 3D側が毎フレーム投影する座標を、視差軽減時の共通transitionで再補間しない。 */
+    transition-property: none;
     top: clamp(calc(3.72 * var(--unit)), var(--anchor), 78cqh);
     transform: translate(-50%, -100%);
     font-size: min(calc(0.91 * var(--unit)), 3.6cqw);

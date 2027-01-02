@@ -95,6 +95,24 @@ test('本編の青森戦で回転と仲間交代を行い、描画を失うと�
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const enemy = field.locator('.status.enemy');
   const before = (await enemy.boundingBox())!;
+  // ドラッグ後に静止してから測ると、投影座標に遅れて追いつくフレームを見逃す。
+  const measure = await enemy.evaluateHandle((el) => {
+    const plates = el.parentElement!;
+    let maxOffset = 0;
+    const sample = () => {
+      const frame = plates.getBoundingClientRect();
+      const y = parseFloat(getComputedStyle(plates).getPropertyValue('--enemy-y'));
+      const projected = frame.top + y * (frame.height / plates.clientHeight);
+      maxOffset = Math.max(maxOffset, Math.abs(el.getBoundingClientRect().bottom - projected));
+    };
+    const observer = new MutationObserver(sample);
+    observer.observe(plates, { attributeFilter: ['style'] });
+    return () => {
+      observer.disconnect();
+      sample();
+      return maxOffset;
+    };
+  });
   // 横回転で高さの差が打ち消されないよう、縦方向にだけドラッグする。
   await field.locator('canvas').hover({ position: { x: 360, y: 160 } });
   await page.mouse.down();
@@ -102,13 +120,8 @@ test('本編の青森戦で回転と仲間交代を行い、描画を失うと�
   await page.mouse.move(bounds.x + 360, bounds.y + 300, { steps: 4 });
   await page.mouse.up();
   await expect.poll(async () => Math.abs((await enemy.boundingBox())!.y - before.y)).toBeGreaterThan(5);
-  const offset = await enemy.evaluate((el) => {
-    const plates = el.parentElement!;
-    const frame = plates.getBoundingClientRect();
-    const y = parseFloat(getComputedStyle(plates).getPropertyValue('--enemy-y'));
-    return Math.abs(el.getBoundingClientRect().bottom - frame.top - y * (frame.height / plates.clientHeight));
-  });
-  expect(offset).toBeLessThan(1);
+  expect(await measure.evaluate((finish) => finish())).toBeLessThan(1);
+  await measure.dispose();
   const swap = page.locator('.nq-cmd[data-cmd="swap"]');
   await swap.click();
   const choice = page.locator('.nq-menu .nq-opt:not(.nq-opt-off)').filter({ hasText: 'ブナッコ' }).first();
