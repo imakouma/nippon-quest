@@ -1,3 +1,4 @@
+import { timing } from '../../rendering/orchardBattle/effectTiming';
 import type Phaser from 'phaser';
 import type { Element } from '../../core/content/schemas';
 import type { SkillKind, SkillLook } from '../../rendering/battle/skillLook';
@@ -18,7 +19,7 @@ export class Motions {
   constructor(private readonly scene: Phaser.Scene) {}
 
   throwMusubiDama(): Promise<void> {
-    return this.wait(650);
+    return this.wait(timing.throw);
   }
 
   resolveMusubiDama(shakes: number, onWobble: () => void): Promise<void> {

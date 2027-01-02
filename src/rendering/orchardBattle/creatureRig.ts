@@ -107,6 +107,11 @@ export function creatureRig(id: string, mesh: Model): Rig {
       bind(bone.base);
       continue;
     }
+    // Keep the transformation crest together, away from limb weights.
+    if (part === 20) {
+      bind(bone.spine);
+      continue;
+    }
     if (part === 18) {
       bind(bone.carry);
       continue;

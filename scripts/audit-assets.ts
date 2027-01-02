@@ -1,5 +1,5 @@
-/** お宝図鑑で使う県ごとの紋章を確認する。道具と発見イラストは描画テストで検査する。 */
-import { existsSync } from 'node:fs';
+/** お宝図鑑で使う県ごとの紋章の立体モデルを確認する。道具と発見イラストは描画テストで検査する。 */
+import { crestModel } from '../src/rendering/collection/crests';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadContent, type FileReader } from '../src/core/content/loader';
@@ -31,8 +31,8 @@ const areaOrder = new Map(
 const missing: MissingAsset[] = [];
 
 for (const { id: area } of content.areas.values()) {
-  const path = `assets/treasures/${area}.webp`;
-  if (!existsSync(resolve(ROOT, path)))
+  const path = `src/rendering/collection/crests.ts#${area}`;
+  if (!crestModel(area)?.children.length)
     missing.push({ key: `crest.${area}`, path, kind: 'crest', area, priority: priorityFor(area, areaOrder) });
 }
 

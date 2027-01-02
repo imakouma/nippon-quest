@@ -6,14 +6,6 @@ const sprite = () => ({
   x: 0,
   y: 0,
   data: new Map<string, unknown>(),
-  texture: { key: 'hero' },
-  setTexture(key: string) {
-    this.texture.key = key;
-    return this;
-  },
-  setFrame() {
-    return this;
-  },
   setPosition(x: number, y: number) {
     this.x = x;
     this.y = y;
@@ -30,7 +22,7 @@ const sprite = () => ({
 
 describe('PlayerLocomotionController', () => {
   it('斜めの速さは縦横と同じで、向きは3Dの角度と保存用の4方向を分ける', () => {
-    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
+    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 });
     controller.dispatch({ type: 'step', direction: 'right', from: { x: 2, y: 3 }, to: { x: 3, y: 2 } });
     const half = 80 * Math.SQRT2;
     expect(controller.advance(half)).toEqual([]);
@@ -46,7 +38,7 @@ describe('PlayerLocomotionController', () => {
   });
 
   it('delivers one foot plant and one arrival for one completed tile step', () => {
-    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
+    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 });
 
     expect(
       controller.dispatch({
@@ -63,7 +55,7 @@ describe('PlayerLocomotionController', () => {
   });
 
   it('alternates the 3D walk phase across tile boundaries, even with an idle frame', () => {
-    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 }, 'hero');
+    const controller = new PlayerLocomotionController(sprite() as never, 16, 'right', { x: 2, y: 3 });
     for (let step = 0; step < 2; step++) {
       controller.dispatch({
         type: 'step',
@@ -81,7 +73,7 @@ describe('PlayerLocomotionController', () => {
 
   it('keeps the tracked foot position still during repeated wall bumps but follows real steps', () => {
     const player = sprite();
-    const controller = new PlayerLocomotionController(player as never, 16, 'down', { x: 2, y: 3 }, 'hero');
+    const controller = new PlayerLocomotionController(player as never, 16, 'down', { x: 2, y: 3 });
     const target = controller.cameraTarget;
     for (let repeat = 0; repeat < 3; repeat++) {
       controller.dispatch({ type: 'bump', direction: 'down' });
@@ -104,7 +96,6 @@ describe('PlayerLocomotionController', () => {
       16,
       'down',
       { x: 1, y: 73 },
-      'hero',
       (_x, y) => (y === 73 ? 4 : y === 74 ? 3 : 0),
     );
 

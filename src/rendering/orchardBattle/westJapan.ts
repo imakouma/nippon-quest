@@ -17,7 +17,7 @@ import { westGuardians } from './westGuardians';
 import { fitBattleModel } from './geometry';
 
 export function westJapanModel(id: string) {
-  // No separate drawing means keep the existing mesh when a boss changes strategy.
+  // Additional phases are built from the original body in battleModel.
   if (!hasWestJapanModel(id.replace(/\.p0$/, ''))) return;
   const mesh =
     westKinki(id) ??

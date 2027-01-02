@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import assignments from '../../tasks/animation-batch-assignments.json';
-import type { MonsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+import type { MonsterAnimationSpec } from '../../scripts/animation-production/monsterAnimation';
 
 describe('animation batch-02', () => {
   it('registers every assigned monster with the shared animation contract', () => {

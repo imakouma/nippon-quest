@@ -2,9 +2,9 @@ import type { GameState } from '../../core/state/schema';
 import type { StoryCompanionId } from '../../core/progression/storyCompanion';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
-import { aomoriPaper, aomoriPaperImage } from './aomoriPaper';
+import { aomoriPaper, aomoriShot } from './aomoriPaper';
 
-/** 紙芝居の三場面を、目覚めより前の出来事として並べる。 */
+/** 町・りんご園・港の三場面を、目覚めより前の出来事として並べる。 */
 export function knowledgeLossPrelude() {
   const scenes = [
     ['town', 'shopkeeper', 'morning'],
@@ -18,7 +18,7 @@ export function knowledgeLossPrelude() {
     ['harbor', null, 'notebook'],
   ] as const;
   return scenes.map(([scene, speaker, line]) => ({
-    image: aomoriPaperImage({ town: 16, orchard: 17, harbor: 18 }[scene]),
+    shot: aomoriShot({ town: 16, orchard: 17, harbor: 18 }[scene]),
     ...(speaker ? { speaker: t(`field.aomoriOpening.${speaker}`) } : { speaker: undefined }),
     text: t(`field.aomoriOpening.${line}`),
   }));

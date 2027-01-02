@@ -3,7 +3,6 @@ import { fetchReader } from '../core/content/loader';
 import type { GameState } from '../core/state/schema';
 import { setDictionary, type I18nDict } from '../ui/i18n';
 import { kanjiGradeTable, setKanjiLevel, type KanjiGradeTable } from '../ui/ruby';
-import { setAssetCatalog, type AssetCatalog } from '../rendering/assetCatalog';
 import { loadTitleSaves } from './title/saveCheck';
 
 /** アセット・コンテンツの読み込み。進捗は DOM 側に出す */
@@ -26,15 +25,11 @@ export class BootScene extends Phaser.Scene {
     try {
       // 認証とスロット確認は辞書の読み込み中に進め、起動自体は止めない。
       const saves = loadTitleSaves();
-      const [dict, grades, proper, assets] = await Promise.all([
+      const [dict, grades, proper] = await Promise.all([
         read('i18n/ja.json'),
         read('i18n/kanji-grades.json'),
         read('i18n/proper-nouns.json'),
-        fetch(`${base}/assets/catalog.json`, { cache: 'no-cache' })
-          .then(async (response) => (response.ok ? ((await response.json()) as AssetCatalog) : {}))
-          .catch(() => ({})),
       ]);
-      setAssetCatalog(assets, base);
       setDictionary(dict as I18nDict);
       this.watchKanjiLevel(
         kanjiGradeTable((grades as { byGrade: Record<string, string> }).byGrade),

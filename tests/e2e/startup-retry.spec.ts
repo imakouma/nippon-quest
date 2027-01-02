@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { finishHeroIntroduction } from './helpers/onboarding';
 import { verifySceneRecovery } from './sceneRecovery';
 
 test('タイトル画面で問題バンクを先読みしない', async ({ page }) => {
@@ -259,5 +260,9 @@ test('開いた一覧からセーブが消えても別のスロットで続行�
   await resume.click();
   await expect(page.getByRole('button', { name: /スロット 1/ })).toBeDisabled();
   await page.getByRole('button', { name: /スロット 2.*アキ/ }).click();
+  // 作成直後のスロットなので、再開後は地図の前に序章が表示される。
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => window.__nq.registry.get('game').player.name)).toBe('アキ');
+  await finishHeroIntroduction(page, 'アキ');
   await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
 });

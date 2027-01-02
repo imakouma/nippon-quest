@@ -1,6 +1,6 @@
 import { placeBoss } from '../../../experiments/aomori-3d/actorClearance';
 import { show3dError } from '../../ui/require3d';
-import type { DungeonRoute } from '../../shared/walkDungeons';
+import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap, type TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
@@ -13,6 +13,7 @@ import * as Three from 'three';
 import { mountFieldPassages } from '../../../experiments/aomori-3d/fieldPassages';
 import { mountFieldSigns } from '../../../experiments/aomori-3d/fieldSigns';
 import { AomoriLayers } from './aomoriLayers';
+export { primeAdjacentMaps } from './aomoriLayers';
 import { prepareFieldRenderer, type createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
 import { createField } from '../../../experiments/aomori-3d/fieldModel';
 import { outdoorTarget } from '../../../experiments/aomori-3d/regions';
@@ -55,10 +56,10 @@ export function mountAomori3d(
   previous?: AomoriStage,
   appearance?: HeroAppearance,
   town?: TownId,
-  dungeon?: DungeonRoute,
+  isClosed?: (x: number, y: number) => boolean,
 ) {
   const outdoor = outdoorTarget(mapKey);
-  const region = dungeon?.id ?? town ?? outdoor;
+  const region = dungeonFromMap(mapKey)?.id ?? town ?? outdoor;
   if (!region) return previous?.dispose();
   const stage = previous ?? createStage();
   if (!stage) return;
@@ -71,6 +72,7 @@ export function mountAomori3d(
   function* build(key: string) {
     const destination = key === mapKey ? outdoor : outdoorTarget(key);
     const city = key === mapKey ? town : townFromMap(key);
+    const dungeon = dungeonFromMap(key);
     const source = destination ? createField(destination) : undefined;
     const view = yield* prepareFieldRenderer(
       canvas,
@@ -113,7 +115,7 @@ export function mountAomori3d(
       // Never delay the first visible frame. Advance the other map only after drawing this one.
       if (presented) {
         const { x, y } = locomotion.fieldPosition;
-        layers.approach(mapKey, x, y, build, locomotion.phase === 'stepping' ? 3 : 6);
+        layers.approach(mapKey, x, y, build, locomotion.phase === 'stepping' ? 3 : 6, isClosed);
       }
       presented = true;
     },
@@ -363,10 +365,11 @@ function createLayer(
       else delete canvas.dataset.fieldPartner;
     }
     canvas.dataset.fieldTile = locomotion.tile().join(',');
+    const ground = elevation * 0.35 + relief(x, y);
     view.frame(now, {
       x,
       z: y,
-      y: elevation * 0.35 + relief(x, y),
+      y: ground,
       facing: locomotion.heading,
       phase: locomotion.walkPhase,
       moving: locomotion.phase === 'stepping',

@@ -1,3 +1,5 @@
+import { regalia } from './bossRegalia';
+
 export type BodyKind =
   | 'biped'
   | 'quad'
@@ -739,6 +741,8 @@ const profiles: Readonly<Record<string, SpeciesMotion>> = {
 
 /** Call after battleModel has selected a concrete sculpt, including any transformation. */
 export function speciesMotion(id: string): SpeciesMotion {
+  // A crest changes the costume, not the underlying anatomy.
+  if (Object.hasOwn(regalia, id)) id = id.split('.p')[0]!;
   if (!Object.hasOwn(profiles, id)) throw new Error('Missing motion profile for ' + id);
   return profiles[id]!;
 }

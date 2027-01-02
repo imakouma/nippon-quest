@@ -1,4 +1,3 @@
-import { withFestivalNight } from './overworld/fieldLight';
 import { AomoriCrossing } from './overworld/aomoriCrossing';
 import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
 import { attachAomoriView } from './overworld/attachAomoriView';
@@ -71,7 +70,6 @@ import { evolutionOf } from '../core/progression/evolution';
 import { normalizeHeroLoadout, showHeroSkillEditor } from './overworld/heroSkillEditor';
 import { showSettings } from './overworld/settingsMenu';
 import {
-  activeEquipment,
   equippedAppearance,
   adjacencyBonus,
   bagContext,
@@ -142,10 +140,9 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
-import { heroKey, walkFrame, type Dir } from '../rendering/characters';
+import { walkFrame, type Dir } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
-import { motifArtUrl } from '../rendering/motifArt';
 import { heroPortraitUrl } from '../rendering/actorPortraits';
 import { addPoseTexture } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
@@ -289,7 +286,6 @@ export class OverworldScene extends Phaser.Scene {
   private michiru!: Phaser.GameObjects.Sprite;
   private michiruGuide!: MichiruGuidanceController;
   private fieldCamera!: FieldCameraController;
-  private heroTex = '';
   private facing: Dir = 'down';
   private playerLocomotion!: PlayerLocomotionController;
   private fieldInput!: FieldInputController;
@@ -473,6 +469,7 @@ export class OverworldScene extends Phaser.Scene {
     this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
       waitForRelease: () => (this.waitRelease = true),
       crossing: this.crossing,
+      isClosed: (x, y) => this.closedTransitions.has(this.idx(x, y)),
       mapKey: this.mapKey,
       hidden: () => this.inBattle || !!this.pendingDebugBattle,
       appearance: () => {
@@ -537,7 +534,9 @@ export class OverworldScene extends Phaser.Scene {
       onAreaMap: () => this.openAreaMap(),
       onMenu: () => this.routeFieldInteraction('menu'),
     });
-    this.time.delayedCall(400, () => (this.canWarp = true));
+    // 出口の隣に戻った直後の一歩でも、入口を踏み直せるようにする。
+    if (this.crossing.pending && !this.transitions.has(this.idx(sx, sy))) this.canWarp = true;
+    else this.time.delayedCall(400, () => (this.canWarp = true));
     this.rememberLocation(sx, sy);
     this.baseMap = this.readBaseMap();
     this.renderHud();
@@ -619,8 +618,7 @@ export class OverworldScene extends Phaser.Scene {
     return [entry.x, entry.y];
   }
   private createHero(tx: number, ty: number): void {
-    this.heroTex = this.heroSheet();
-    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, {
+    const actor = createHeroActor(this, [tx, ty], this.heroSheet(), this.facing, {
       elevation: (x, y) => elevationAt(this.terrainElevation, x, y),
       passable: (x, y, px, py) =>
         !this.signs.has(this.idx(x, y)) &&
@@ -648,21 +646,9 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private heroSheet(): string {
-    const gs = this.gs();
-    const key = heroKey(
-      gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 },
-      gs ? activeEquipment(gs) : {},
-    );
-    addPoseTexture(this.textures, key, HERO_DETAIL_W, HERO_DETAIL_H, 12);
+    const key = 'char.hero.field.pose';
+    addPoseTexture(this.textures, key, HERO_DETAIL_W, HERO_DETAIL_H);
     return key;
-  }
-
-  private refreshHeroLook(): void {
-    if (!this.player?.active) return;
-    const key = this.heroSheet();
-    if (key === this.heroTex) return;
-    this.heroTex = key;
-    this.playerLocomotion.setTexture(key);
   }
 
   private heroFrameUrl(): string {
@@ -1473,7 +1459,8 @@ export class OverworldScene extends Phaser.Scene {
         name: motif.name,
         kind: motif.kind,
         kindLabel: t(motifKindLabelKey(motif.kind)),
-        image: image ?? (item ? itemIconUrl(item) : undefined) ?? motifArtUrl(areaId, motif),
+        image: image ?? (item ? itemIconUrl(item) : undefined),
+        motifId: motif.id,
         onDone: done,
       }),
     );
@@ -1664,7 +1651,6 @@ export class OverworldScene extends Phaser.Scene {
     const monsterName = (id: string) => this.content()?.monsters.get(id)?.name;
     return {
       gs: this.gs.bind(this),
-      night: (lines: DialogueLine[]) => withFestivalNight(this.cameras.main, () => this.talk(lines)),
       setGame: this.setGame.bind(this),
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
@@ -1672,7 +1658,7 @@ export class OverworldScene extends Phaser.Scene {
       chooseCompanion: () => this.chooseStoryCompanion(true),
       companionName: (id: string) => monsterName(id) ?? id,
       nickname: (id: string, art: string) =>
-        aomoriNickname(this.root('travel'), monsterName(id), art, this.renderHud.bind(this)),
+        aomoriNickname(this.root('travel'), monsterName(id), art, this.renderHud.bind(this), this.gs()),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
         for (const gate of this.regionGates.values()) this.syncGate(gate);
@@ -2095,7 +2081,6 @@ export class OverworldScene extends Phaser.Scene {
       getGame: () => this.gs(),
       persist: async (state) => {
         await persistence.commit(this.prepareFieldState(state));
-        this.refreshHeroLook();
       },
       max: (game) => heroFromGameState(game, c).stats,
       inn: { map: this.mapKey, x: x * TILE + 8, y: y * TILE + 8 },
@@ -2487,11 +2472,17 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private choose(lines: DialogueLine[], choices?: string[]): Promise<number> {
-    return presentDialogue(this.root('dialogue'), lines, choices, () => {
-      this.inputLockUntil = this.time.now + 250;
-      this.waitRelease = true;
-      this.game.canvas.dataset.inputReady = 'false';
-    });
+    return presentDialogue(
+      this.root('dialogue'),
+      lines,
+      choices,
+      () => {
+        this.inputLockUntil = this.time.now + 250;
+        this.waitRelease = true;
+        this.game.canvas.dataset.inputReady = 'false';
+      },
+      this.gs(),
+    );
   }
 
   renderHud(): void {
@@ -3339,7 +3330,6 @@ export class OverworldScene extends Phaser.Scene {
 
   setGame(gs: GameState): void {
     this.registry.set('game', this.prepareFieldState(gs));
-    this.refreshHeroLook();
   }
   private prepareFieldState(gs: GameState): GameState {
     const content = this.content();

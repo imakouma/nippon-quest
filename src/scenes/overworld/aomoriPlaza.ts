@@ -1,4 +1,6 @@
-import { aomoriBranchIllustration, illustratedAomoriLines, hasSeenAomoriTownPaper } from './aomoriPaper';
+import { equippedAppearance } from '../../core/progression/bag';
+import type { GameState } from '../../core/state/schema';
+import { aomoriBranchShot, stagedAomoriLines, hasSeenAomoriTownPaper } from './aomoriPaper';
 import { t } from '../../ui/i18n';
 import { finishAomoriFirstWild } from './aomoriOpeningBattle';
 import { aomoriFestivalResult, aomoriRegionalDefeat } from './aomoriChapter';
@@ -25,7 +27,7 @@ interface PlazaField extends AomoriStoryField {
   startRival(data: BattleSceneData): void;
   refresh(): void;
   companionName(id: string): string;
-  nickname(id: string, illustration: string): Promise<string>;
+  nickname(id: string, shot: string): Promise<string>;
 }
 
 export async function aomoriPlaza(field: PlazaField): Promise<void> {
@@ -46,7 +48,7 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
         { speaker: t('field.aomoriRoute.shiori'), text: t('field.aomoriRoute.shioriPurpose') },
         { speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuPurpose') },
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.pickPartner') },
-      ].map((line) => ({ ...line, illustration: aomoriPlazaReunionArt })),
+      ].map((line) => ({ ...line, shot: aomoriPlazaReunionArt })),
     );
     await field.chooseCompanion();
   }
@@ -59,19 +61,19 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
     await field.talk([
       {
         text: t('field.aomoriRoute.joined', { name: field.companionName(heroPartner) }),
-        illustration: aomoriPlazaPartnerArt(heroPartner),
+        shot: aomoriPlazaPartnerArt(heroPartner),
       },
       {
         text: t('field.aomoriRoute.otherChoices', {
           shiori: field.companionName(shioriPartner),
           riku: field.companionName(rikuPartner),
         }),
-        illustration: aomoriPlazaPartnerArt(heroPartner),
+        shot: aomoriPlazaPartnerArt(heroPartner),
       },
       {
         speaker: t('field.aomoriRoute.riku'),
         text: t('field.aomoriRoute.rikuChallenge'),
-        illustration: aomoriPlazaChallengeArt(heroPartner),
+        shot: aomoriPlazaChallengeArt(heroPartner),
       },
     ]);
   } else {
@@ -79,9 +81,9 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
     const recruit = game.party.owned.find(({ uid }) =>
       game.progress.eventsDone.includes('story.aomori.musubi.' + uid.replace('#', '.')),
     );
-    const illustration = aomoriBranchIllustration(8, game, recruit?.monsterId);
+    const shot = aomoriBranchShot(8, game, recruit?.monsterId);
     const choice = await field.choose(
-      illustratedAomoriLines(illustration, [
+      stagedAomoriLines(shot, [
         {
           speaker: t('field.aomoriRoute.riku'),
           text: t(recruited ? 'field.aomoriRoute.rikuRematchWithRecruit' : 'field.aomoriRoute.rikuRematch'),
@@ -101,7 +103,7 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
   if (!game || !aomoriPlazaPending(game)) return;
   if (won) {
     await field.talk(
-      illustratedAomoriLines(aomoriBranchIllustration(26, game), [
+      stagedAomoriLines(aomoriBranchShot(26, game), [
         { speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuVictory') },
         { speaker: t('field.aomoriRoute.shiori'), text: t('field.aomoriRoute.shioriAfterRiku') },
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.kanaeAfterRiku') },
@@ -132,7 +134,7 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
       'iwate-izumiko': 'rikuPraiseIzumiko',
     }[partner];
   await field.talk([
-    ...illustratedAomoriLines(aomoriBranchIllustration(24, game), [
+    ...stagedAomoriLines(aomoriBranchShot(24, game), [
       ...(praise ? [{ speaker: t('field.aomoriRoute.riku'), text: t(`field.aomoriRoute.${praise}`) }] : []),
       {
         speaker: t('field.aomoriRoute.riku'),
@@ -140,7 +142,7 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
       },
     ]),
     ...(firstLoss
-      ? illustratedAomoriLines(aomoriBranchIllustration(7, game), [
+      ? stagedAomoriLines(aomoriBranchShot(7, game), [
           {
             speaker: t('field.aomoriRoute.kanae'),
             text: t('field.aomoriRoute.giveOrb'),
@@ -167,9 +169,9 @@ export async function applyAomoriMusubiResult(
     return;
   const recruit = game.party.owned.filter(({ monsterId }) => monsterId === context.battle.enemyId).at(-1);
   if (!recruit) return;
-  const illustration = aomoriBranchIllustration(25, game, recruit.monsterId);
+  const shot = aomoriBranchShot(25, game, recruit.monsterId);
   await field.talk(
-    illustratedAomoriLines(illustration, [
+    stagedAomoriLines(shot, [
       { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetNewAlly') },
       {
         speaker: t('field.aomoriRoute.kanae'),
@@ -177,7 +179,7 @@ export async function applyAomoriMusubiResult(
       },
     ]),
   );
-  const name = await field.nickname(recruit.monsterId, illustration);
+  const name = await field.nickname(recruit.monsterId, shot);
   const current = field.gs();
   if (!current || !aomoriMusubiPending(current)) return;
   const named = name
@@ -199,7 +201,7 @@ export async function applyAomoriMusubiResult(
   );
   field.refresh();
   await field.talk(
-    illustratedAomoriLines(illustration, [
+    stagedAomoriLines(shot, [
       {
         speaker: t('field.aomoriRoute.kanae'),
         text: t('field.aomoriRoute.afterNickname', { name: name || field.companionName(recruit.monsterId) }),
@@ -211,15 +213,17 @@ export async function applyAomoriMusubiResult(
 export function aomoriNickname(
   root: HTMLElement,
   name: string | undefined,
-  illustration: string,
+  shot: string,
   refreshHud: () => void,
+  game?: GameState,
 ): Promise<string> {
   name ??= t('field.aomoriRoute.newAlly');
   return new Promise((resolve) => {
     render(
       h(StoryNamePrompt, {
         companion: name,
-        illustration,
+        appearance: game && equippedAppearance(game),
+        shot,
         onDecide: (nickname) => {
           render(null, root);
           refreshHud();

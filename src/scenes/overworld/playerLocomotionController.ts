@@ -15,11 +15,10 @@ import {
   interpolateElevation,
   projectedWorldY,
 } from '../../core/world/terrainElevation';
-import { presentPlayerMotion } from './playerMotionPresenter';
 
 /** Scene の Phaser オブジェクトと純粋な移動ランタイムだけを接続する。 */
 export class PlayerLocomotionController {
-  /** Foot position before sprite-only animation offsets. */
+  /** Projected foot position for the camera and interaction anchors. */
   readonly cameraTarget = { x: 0, y: 0 };
   readonly fieldPosition = { x: 0, y: 0, elevation: 0 };
   /** Visual direction survives arrival, independent of the four-way interaction pose. */
@@ -32,7 +31,6 @@ export class PlayerLocomotionController {
     private readonly tileSize: number,
     facing: Dir,
     tile: TilePoint,
-    private textureKey: string,
     private readonly elevationAtTile: (x: number, y: number) => number = () => 0,
   ) {
     this.state = createLocomotionState(facing);
@@ -81,11 +79,6 @@ export class PlayerLocomotionController {
     return this.apply(result);
   }
 
-  setTexture(textureKey: string): void {
-    this.textureKey = textureKey;
-    this.present();
-  }
-
   present(): void {
     let tileX = this.logicalTile.x;
     let tileY = this.logicalTile.y;
@@ -106,13 +99,7 @@ export class PlayerLocomotionController {
     const anchorY = projectedWorldY(tileY * this.tileSize + this.tileSize / 2, elevation);
     this.cameraTarget.x = anchorX;
     this.cameraTarget.y = anchorY;
-    presentPlayerMotion({
-      sprite: this.sprite,
-      textureKey: this.textureKey,
-      state: this.state,
-      anchorX,
-      anchorY,
-    });
+    this.sprite.setPosition(anchorX, anchorY);
     this.sprite.setData(FIELD_ELEVATION_DATA_KEY, elevation);
     this.sprite.setDepth(anchorY);
   }

@@ -12,8 +12,8 @@ export function queueFieldMaps(
   areaMaps?: { field: string; town: string },
 ): void {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  // A save can start in town. Load its field layout alongside the minimap, before the first exit.
-  preloadRealWorldLandmarks(scene, areaMaps?.town === mapKey ? areaMaps.field : mapKey);
+  // Load the return field's landmarks alongside its minimap even for a save inside a dungeon.
+  preloadRealWorldLandmarks(scene, baseKey);
   if (!scene.cache.tilemap.exists(mapKey)) scene.load.tilemapTiledJSON(mapKey, `${base}/maps/${mapKey}.json`);
   // 町・ダンジョンでも、ミニマップには県のフィールドを表示する。
   if (baseKey !== mapKey && !scene.cache.tilemap.exists(baseKey))

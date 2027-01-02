@@ -425,12 +425,12 @@ describe('HUD と engine の評価共有', () => {
     const c = await content();
     state.player.subjectGauges.seikatsu = 45;
     for (const grade of [1, 2]) {
-      const gauges = buildGaugeViews(state, D, c, [], grade);
+      const gauges = buildGaugeViews(state, D, c, grade);
       expect(gauges.map((gauge) => gauge.subject)).toEqual(['kokugo', 'sansu', 'seikatsu']);
       expect(gauges[2]?.value).toBe(45);
     }
     for (const grade of [3, 6]) {
-      expect(buildGaugeViews(state, D, c, [], grade).map((gauge) => gauge.subject)).toEqual([
+      expect(buildGaugeViews(state, D, c, grade).map((gauge) => gauge.subject)).toEqual([
         'kokugo',
         'sansu',
         'rika',
@@ -439,7 +439,7 @@ describe('HUD と engine の評価共有', () => {
       ]);
     }
     state.ally.hero.skills.push('sk-happa-tobashi');
-    const upperWithLife = buildGaugeViews(state, D, c, [], 3);
+    const upperWithLife = buildGaugeViews(state, D, c, 3);
     expect(upperWithLife).toHaveLength(6);
     expect(upperWithLife.find((gauge) => gauge.subject === 'seikatsu')?.value).toBe(45);
   });
@@ -477,10 +477,10 @@ describe('HUD と engine の評価共有', () => {
     const setupReads = subjectReads.mock.calls.length;
     subjectReads.mockClear();
 
-    const gauges = buildGaugeViews(state, battleDeps, c, [], 1);
+    const gauges = buildGaugeViews(state, battleDeps, c, 1);
     expect(subjectReads.mock.calls.length - setupReads).toBe(entries.length);
     expect(gauges.map(({ marks }) => marks)).toEqual([[25], [50, 25], []]);
-    const upper = buildGaugeViews(state, battleDeps, c, [], 3);
+    const upper = buildGaugeViews(state, battleDeps, c, 3);
     expect(upper.find(({ subject }) => subject === 'seikatsu')?.marks).toEqual([]);
   });
 

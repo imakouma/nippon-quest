@@ -14,6 +14,10 @@ describe('全国の3Dマップの引き継ぎ', () => {
     for (const [from, to] of [
       [id + '-field', id + '-town'],
       [id + '-town', id + '-field'],
+      [id + '-field', id + '-dungeon'],
+      [id + '-dungeon', id + '-field'],
+      [id + '-field', id + '-secret'],
+      [id + '-secret', id + '-field'],
     ] as const) {
       crossing.prepare(from, to);
       expect(crossing.pending).toBe(true);
@@ -25,7 +29,7 @@ describe('全国の3Dマップの引き継ぎ', () => {
     expect(view.dispose).not.toHaveBeenCalled();
   });
 
-  it.each(['aomori-dungeon', 'iwate-field', 'iwate-town', 'aomori-field'])(
+  it.each(['aomori-enclave', 'iwate-secret', 'iwate-dungeon', 'iwate-field', 'iwate-town', 'aomori-field'])(
     '対象外の %s では破棄する',
     (to) => {
       const crossing = new AomoriCrossing();

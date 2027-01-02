@@ -25,6 +25,13 @@ test('西日本の府県と地方ボスを切り替え、変身を見比べて�
   await areas.selectOption('guardians');
   await expect(dialog.locator('[data-opponent]')).toHaveCount(6);
   await expect(dialog.locator('[data-opponent="kyushu-okinawa-islandboss-chishikigui"]')).toBeVisible();
+  const guardian = 'kyushu-okinawa-islandboss-chishikigui';
+  await dialog.locator('[data-opponent="' + guardian + '"]').click();
+  await expect(model).toHaveAttribute('data-model-id', guardian);
+  for (const id of [guardian + '.p0', guardian + '.p1', guardian]) {
+    await dialog.locator('.picker-form').click();
+    await expect(model).toHaveAttribute('data-model-id', id);
+  }
   await areas.selectOption('nara');
   await dialog.locator('[data-opponent^="nara-boss-"]').click();
   const preview = dialog.locator('.picker-picture .picker-portrait');

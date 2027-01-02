@@ -1,80 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
-import { DIRS, walkFrame, type Dir } from '../../src/rendering/characters';
-import { playerMotionPose, type PlayerMotionState } from '../../src/rendering/playerMotion';
-import { presentPlayerMotion } from '../../src/scenes/overworld/playerMotionPresenter';
+import { DIRS } from '../../src/rendering/characters';
+import { PlayerLocomotionController } from '../../src/scenes/overworld/playerLocomotionController';
+import { WALK_DELTA } from '../../src/shared/walkDirection';
 
-const idle = (facing: Dir = 'down'): PlayerMotionState => ({ phase: 'idle', facing, leadFoot: 'a' });
-
-describe('主人公の移動ポーズ', () => {
-  it.each(DIRS)('停止中と一歩の両端は %s 向きの接地コマに戻る', (facing) => {
-    const planted = walkFrame(facing, 1);
-
-    expect(playerMotionPose(idle(facing))).toMatchObject({ frame: planted, offsetX: 0, offsetY: 0 });
-    expect(playerMotionPose({ phase: 'stepping', facing, progress: 0, leadFoot: 'a' })).toMatchObject({
-      frame: planted,
-      offsetX: 0,
-      offsetY: 0,
-    });
-    expect(playerMotionPose({ phase: 'stepping', facing, progress: 1, leadFoot: 'a' })).toMatchObject({
-      frame: planted,
-      offsetX: 0,
-      offsetY: 0,
-    });
-  });
-
-  it('歩行中は旧アニメーションと同じく左足・中央・右足・中央の順で描く', () => {
-    const step = (leadFoot: 'a' | 'b', progress: number): PlayerMotionState => ({
-      phase: 'stepping',
-      facing: 'right',
-      progress,
-      leadFoot,
-    });
-
-    expect(playerMotionPose(step('a', 0.25))).toMatchObject({
-      frame: walkFrame('right', 0),
-      offsetY: 0,
-    });
-    expect(playerMotionPose(step('a', 0.75)).frame).toBe(walkFrame('right', 1));
-    expect(playerMotionPose(step('b', 0.1)).frame).toBe(walkFrame('right', 1));
-    expect(playerMotionPose(step('b', 0.5))).toMatchObject({
-      frame: walkFrame('right', 2),
-      offsetY: 0,
-    });
-    expect(playerMotionPose(step('b', 0.95)).frame).toBe(walkFrame('right', 1));
-  });
-
-  it('方向転換は描画位置を変えずに専用ポーズを使う', () => {
-    const states: PlayerMotionState[] = [
-      { phase: 'turning', facing: 'left', elapsedMs: 20 },
-      { phase: 'turning', facing: 'up', elapsedMs: 40 },
-    ];
-
-    for (const state of states) {
-      const pose = playerMotionPose(state);
-      expect(Number.isInteger(pose.offsetX)).toBe(true);
-      expect(Number.isInteger(pose.offsetY)).toBe(true);
-      expect(Math.abs(pose.offsetX)).toBeLessThanOrEqual(1);
-      expect(Math.abs(pose.offsetY)).toBeLessThanOrEqual(1);
-      expect(pose).not.toEqual(playerMotionPose(idle(state.facing)));
-    }
-  });
-
-  it('方向転換と壁衝突を同じ向きでも別のポーズとして描く', () => {
-    expect(playerMotionPose({ phase: 'turning', facing: 'right', elapsedMs: 40 })).not.toEqual(
-      playerMotionPose({ phase: 'bumping', facing: 'right', progress: 0.5 }),
-    );
-  });
-
-  it('衝突中と scripted/frozen は接地ポーズを保つ', () => {
-    for (const progress of [0, 0.5, 1]) {
-      expect(playerMotionPose({ phase: 'bumping', facing: 'up', progress })).toEqual(
-        playerMotionPose(idle('up')),
-      );
-    }
-    expect(playerMotionPose({ phase: 'scripted', facing: 'left' })).toEqual(playerMotionPose(idle('left')));
-    expect(playerMotionPose({ phase: 'frozen', facing: 'right' })).toEqual(playerMotionPose(idle('right')));
-  });
+it.each(DIRS)('%s 向きの足運びと接地を透明な歩行コマなしで3Dへ渡す', (direction) => {
+  const anchor = { setPosition() {}, setData() {}, setDepth() {} };
+  const from = { x: 2, y: 3 };
+  const [dx, dy] = WALK_DELTA[direction];
+  const to = { x: from.x + dx, y: from.y + dy };
+  const controller = new PlayerLocomotionController(anchor as never, 16, direction, from);
+  expect(controller.heading).toBeCloseTo(Math.atan2(dx, dy));
+  expect(controller.walkPhase).toBe(0);
+  controller.dispatch({ type: 'step', direction, from, to });
+  controller.advance(80);
+  expect(controller.fieldPosition).toMatchObject({ x: from.x + dx / 2, y: from.y + dy / 2 });
+  expect(controller.walkPhase).toBeCloseTo(Math.PI / 2);
+  controller.advance(80);
+  expect(controller.fieldPosition).toMatchObject(to);
+  expect(controller.walkPhase).toBeCloseTo(Math.PI);
+  expect(controller.moving).toBe(false);
 });
 
 it('歩行中に左右の腕を交互に振り、同色の上着は腕と一緒に回転しない', () => {
@@ -91,47 +36,4 @@ it('歩行中に左右の腕を交互に振り、同色の上着は腕と一緒�
   expect(swing(Math.PI / 2)).toBeGreaterThan(0);
   expect(swing(-Math.PI / 2)).toBeLessThan(0);
   actor.dispose();
-});
-
-describe('playerMotionPresenter', () => {
-  it('見た目変更中も現在の歩行コマを新テクスチャへ適用する', () => {
-    const sprite = {
-      texture: { key: 'hero.old' },
-      frame: -1,
-      x: 0,
-      y: 0,
-      setTexture(key: string) {
-        this.texture.key = key;
-        this.frame = -1;
-        return this;
-      },
-      setFrame(frame: number) {
-        this.frame = frame;
-        return this;
-      },
-      setPosition(x: number, y: number) {
-        this.x = x;
-        this.y = y;
-        return this;
-      },
-    };
-    const state: PlayerMotionState = {
-      phase: 'stepping',
-      facing: 'left',
-      progress: 0.25,
-      leadFoot: 'b',
-    };
-
-    const pose = presentPlayerMotion({
-      sprite,
-      textureKey: 'hero.new',
-      state,
-      anchorX: 40,
-      anchorY: 56,
-    });
-
-    expect(sprite.texture.key).toBe('hero.new');
-    expect(sprite.frame).toBe(walkFrame('left', 2));
-    expect([sprite.x, sprite.y]).toEqual([40 + pose.offsetX, 56 + pose.offsetY]);
-  });
 });

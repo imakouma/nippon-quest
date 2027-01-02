@@ -1,4 +1,4 @@
-import type { HeroAppearance } from '../../rendering/characters';
+import type { HeroAppearance, HeroBattlePose } from '../../rendering/characters';
 import { arenaForPreview } from './orchardSelection';
 import { show3dError } from '../../ui/require3d';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
@@ -34,6 +34,7 @@ export function connectOrchard(
   state: () => BattleState,
   content: ContentIndex,
   appearance: HeroAppearance,
+  heroPose?: () => HeroBattlePose,
 ) {
   const url = new URL(window.location.href);
   const curtain = document.createElement('div');
@@ -60,7 +61,7 @@ export function connectOrchard(
     .then(({ mountField }) => {
       if (!disposed && root.isConnected) {
         const kind = battleGround(launch, state().isBossBattle, url);
-        field = mountField(root, hud, state, content, kind, unavailable, appearance);
+        field = mountField(root, hud, state, content, kind, unavailable, appearance, heroPose);
         if (!field) unavailable();
       }
     })

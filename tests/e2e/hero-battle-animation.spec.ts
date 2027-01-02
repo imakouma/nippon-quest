@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type Phaser from 'phaser';
 import type { BattleEvent, BattleState } from '../../src/core/battle/types';
+import { trainer } from '../../src/rendering/orchardBattle/direction';
+import type { HeroBattlePose } from '../../src/rendering/characters';
 
 type Battle = Phaser.Scene & {
-  heroSprite: Phaser.GameObjects.Sprite;
+  heroSprite: Phaser.GameObjects.Image;
   state: BattleState;
   animate(event: BattleEvent): Promise<void>;
   victoryPose(): Promise<void>;
@@ -13,89 +15,86 @@ for (const viewport of [
   { width: 960, height: 540 },
   { width: 844, height: 390 },
 ]) {
-  test(`主人公は全バトル状態でドット絵を切り替える ${viewport.width}`, async ({ page }, testInfo) => {
-    test.setTimeout(90_000);
+  test(`主人公の待機・攻撃・勝利・被弾・KOを3Dで再生する ${viewport.width}`, async ({ page }, testInfo) => {
+    test.setTimeout(120000);
     await page.setViewportSize(viewport);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-
-    await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=5&resetSaves=1');
-    await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
-    const initial = await page.evaluate(() => {
+    await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=5');
+    await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 90000 });
+    const canvas = page.locator('.nq-orchard-field canvas').first();
+    await expect(canvas).toBeVisible();
+    // Record the actual draw calls at the trainer's world position. A change
+    // to the Phaser anchor alone cannot satisfy the mesh checks below.
+    const read = await canvas.evaluateHandle((node, position) => {
       const battle = window.__nq.scene.getScene('Battle') as Battle;
-      const sprite = battle.heroSprite;
-      const frames = [sprite.frame.name];
-      const animations: string[] = [];
-      sprite.on('animationupdate', () => frames.push(sprite.frame.name));
-      sprite.on('animationstart', (animation: Phaser.Animations.Animation) => animations.push(animation.key));
-      sprite.setData('observedHeroFrames', frames);
-      sprite.setData('observedHeroAnimations', animations);
-      const bounds = sprite.getBounds();
-      return {
-        animation: sprite.anims.currentAnim?.key,
-        texture: sprite.texture.key,
-        bounds: { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom },
-        game: { width: battle.scale.width, height: battle.scale.height },
+      const anchor = battle.heroSprite;
+      const gl = (node as HTMLCanvasElement).getContext('webgl2')!;
+      const pose = () => (anchor.getData('heroBattlePose') as HeroBattlePose).state;
+      const states = [pose()];
+      anchor.on('changedata-heroBattlePose', () => states.push(pose()));
+      const meshes = new Map<WebGLVertexArrayObject, number>();
+      const frames: Record<string, number> = {};
+      const uniform = gl.uniform3fv.bind(gl);
+      const draw = gl.drawElements.bind(gl);
+      let drawingHero = false;
+      gl.uniform3fv = (loc, value, offset?, length?) => {
+        uniform(loc, value, offset, length);
+        if (Array.isArray(value) || value instanceof Float32Array) {
+          if (value[0] === position[0] && value[2] === position[2]) drawingHero = true;
+        }
       };
-    });
-
-    expect(initial.animation).toBe(`${initial.texture}.anim.idle`);
-    expect(initial.bounds.left).toBeGreaterThanOrEqual(0);
-    expect(initial.bounds.top).toBeGreaterThanOrEqual(0);
-    expect(initial.bounds.right).toBeLessThanOrEqual(initial.game.width);
-    expect(initial.bounds.bottom).toBeLessThanOrEqual(initial.game.height);
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const sprite = (window.__nq.scene.getScene('Battle') as Battle).heroSprite;
-          return new Set(sprite.getData('observedHeroFrames') as string[]).size;
-        }),
-      )
-      .toBeGreaterThan(1);
+      gl.drawElements = (mode, count, type, offset) => {
+        draw(mode, count, type, offset);
+        if (drawingHero && count > 0) {
+          const vao = gl.getParameter(gl.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject;
+          if (!meshes.has(vao)) meshes.set(vao, meshes.size + 1);
+          frames[pose()] = meshes.get(vao)!;
+        }
+        drawingHero = false;
+      };
+      return () => {
+        const bounds = anchor.getBounds();
+        return {
+          states,
+          frames,
+          state: pose(),
+          animated: 'anims' in anchor,
+          inside:
+            bounds.left >= 0 &&
+            bounds.top >= 0 &&
+            bounds.right <= battle.scale.width &&
+            bounds.bottom <= battle.scale.height,
+        };
+      };
+    }, trainer);
+    const sample = () => read.evaluate((f) => f());
+    await expect.poll(async () => (await sample()).frames.idle).toBe(1);
+    expect(await sample()).toMatchObject({ state: 'idle', animated: false, inside: true });
     await page.screenshot({ path: testInfo.outputPath('hero-idle.png') });
-
     await page.evaluate(async () => {
       const battle = window.__nq.scene.getScene('Battle') as Battle;
-      const actionId = 'turn:1:action:0' as const;
       await battle.animate({
         t: 'act',
-        actionId,
+        actionId: 'turn:1:action:0',
         side: 'ally',
         actorId: battle.state.ally.hero.id,
         targetIds: [battle.state.enemy.id],
         command: 'attack',
       });
     });
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const sprite = (window.__nq.scene.getScene('Battle') as Battle).heroSprite;
-          return sprite.anims.currentAnim?.key;
-        }),
-      )
-      .toBe(initial.animation);
-
-    await page.evaluate(async () => {
-      const battle = window.__nq.scene.getScene('Battle') as Battle;
-      await battle.victoryPose();
-    });
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const sprite = (window.__nq.scene.getScene('Battle') as Battle).heroSprite;
-          return sprite.anims.currentAnim?.key.endsWith('.anim.victory');
-        }),
-      )
-      .toBe(true);
+    await expect.poll(async () => (await sample()).state).toBe('idle');
+    await page.evaluate(() => (window.__nq.scene.getScene('Battle') as Battle).victoryPose());
+    await expect.poll(async () => (await sample()).frames.victory).toBe(2);
     await page.screenshot({ path: testInfo.outputPath('hero-victory.png') });
-
     await page.evaluate(async () => {
       const battle = window.__nq.scene.getScene('Battle') as Battle;
+      const targetId = battle.state.ally.hero.id;
       await battle.animate({
         t: 'damage',
         actionId: 'turn:1:action:1',
         side: 'ally',
-        targetId: battle.state.ally.hero.id,
+        targetId,
         amount: 1,
         critical: false,
         elementMult: 1,
@@ -103,34 +102,20 @@ for (const viewport of [
         scoreBand: null,
         comboMult: 1,
       });
-      await battle.animate({
-        t: 'ko',
-        actionId: 'turn:1:action:1',
-        side: 'ally',
-        targetId: battle.state.ally.hero.id,
-      });
+      await battle.animate({ t: 'ko', actionId: 'turn:1:action:1', side: 'ally', targetId });
     });
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const sprite = (window.__nq.scene.getScene('Battle') as Battle).heroSprite;
-          return sprite.anims.isPlaying;
-        }),
-      )
-      .toBe(false);
-    const final = await page.evaluate(() => {
-      const sprite = (window.__nq.scene.getScene('Battle') as Battle).heroSprite;
-      return {
-        animations: sprite.getData('observedHeroAnimations') as string[],
-        current: sprite.anims.currentAnim?.key,
-        playing: sprite.anims.isPlaying,
-      };
-    });
-    expect(final.animations.some((key) => key.endsWith('.anim.attack'))).toBe(true);
-    expect(final.animations.some((key) => key.endsWith('.anim.hurt'))).toBe(true);
-    expect(final.animations.some((key) => key.endsWith('.anim.knockout'))).toBe(true);
-    expect(final.current).toBe(`${initial.texture}.anim.knockout`);
-    expect(final.playing).toBe(false);
+    await expect.poll(async () => (await sample()).frames.knockout).toBe(3);
+    expect((await sample()).states).toEqual([
+      'idle',
+      'attack',
+      'idle',
+      'victory',
+      'hurt',
+      'idle',
+      'knockout',
+    ]);
+    await page.screenshot({ path: testInfo.outputPath('hero-knockout.png') });
+    await read.dispose();
     expect(errors).toEqual([]);
   });
 }

@@ -7,18 +7,11 @@ export type Dir = (typeof DIRS)[number];
 /** 移動・足音に使うポーズ番号（col 0 = 右足、1 = 立ち、2 = 左足） */
 export const walkFrame = (dir: Dir, col: 0 | 1 | 2): number => DIRS.indexOf(dir) * 3 + col;
 
-/** 戦闘の動作番号 */
-export const BATTLE_POSE = { idle: 0, stepA: 1, stepB: 2, attack: 3, hurt: 4, victory: 5 } as const;
-
-/** バトルの各動作の時間と、移動や効果音の同期に使うポーズ番号。 */
-export const HERO_BATTLE_SEQUENCES = {
-  idle: [BATTLE_POSE.idle, BATTLE_POSE.stepA, BATTLE_POSE.idle, BATTLE_POSE.stepB],
-  attack: [BATTLE_POSE.stepA, BATTLE_POSE.attack, BATTLE_POSE.stepB, BATTLE_POSE.attack],
-  hurt: [BATTLE_POSE.hurt, BATTLE_POSE.idle, BATTLE_POSE.hurt],
-  knockout: [BATTLE_POSE.hurt, BATTLE_POSE.idle, BATTLE_POSE.hurt],
-  victory: [BATTLE_POSE.victory, BATTLE_POSE.idle, BATTLE_POSE.victory],
-} as const;
-export type HeroBattleAnimation = keyof typeof HERO_BATTLE_SEQUENCES;
+export type HeroBattleAnimation = 'idle' | 'attack' | 'hurt' | 'knockout' | 'victory';
+export interface HeroBattlePose {
+  state: HeroBattleAnimation;
+  since: number;
+}
 
 /** 主人公の見た目（NQ-48 の範囲で、明暗と色相が見分けやすい順）。 */
 export const HERO_HAIR = [

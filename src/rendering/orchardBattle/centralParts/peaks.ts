@@ -139,6 +139,14 @@ function gassho(winter: boolean) {
         0.104,
         0.128,
       );
+    if (winter) {
+      // Snow overhang and uneven icicles leave the lit gable windows clear.
+      ell(p.paper, s * 1.06, 1.018, 0, 0.17, 0.13, 0.73);
+      for (let i = 0; i < 5; i++) {
+        const z = (i - 2) * 0.28;
+        rod(p.ice, [s * 1.14, 1.01, z], [s * 1.16, 0.74 - 0.064 * (i % 3), z], 0.086, 0.003);
+      }
+    }
     block(p.bark, s * 0.288, 1.298, 0.551, 0.168, 0.152, 0.042);
     block(winter ? p.gold : p.beige, s * 0.288, 1.298, 0.59, 0.14, 0.118, 0.018);
     block(p.brown, s * 0.288, 1.298, 0.611, 0.015, 0.126, 0.014);

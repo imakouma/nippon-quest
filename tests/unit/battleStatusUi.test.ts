@@ -30,9 +30,7 @@ const enemy = (isBoss: boolean): EnemyView => ({
   hp: 155,
   maxHp: 155,
   element: 'mizu',
-  weaknessRevealed: false,
   isBoss,
-  defMult: 1,
   effects: [],
 });
 

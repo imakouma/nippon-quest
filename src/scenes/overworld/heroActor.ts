@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { HERO_DETAIL } from '../../rendering/heroHighDetail';
-import { HERO_FEET_ORIGIN_Y, walkFrame, type Dir } from '../../rendering/characters';
+import { HERO_FEET_ORIGIN_Y, type Dir } from '../../rendering/characters';
 import { FieldPartner } from './fieldPartner';
 import { PlayerLocomotionController } from './playerLocomotionController';
 
@@ -18,7 +18,7 @@ export function createHeroActor(
   const x = tile[0] * 16 + 8;
   const y = tile[1] * 16 + 8;
   const player = scene.add
-    .sprite(x, y, texture, walkFrame(facing, 1))
+    .sprite(x, y, texture)
     .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
     .setScale(1.125 / HERO_DETAIL);
   player.setDepth(y);
@@ -27,7 +27,6 @@ export function createHeroActor(
     16,
     facing,
     { x: tile[0], y: tile[1] },
-    texture,
     terrain.elevation,
   );
   const partner = new FieldPartner(scene, locomotion, 16, terrain);

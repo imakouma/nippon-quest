@@ -22,10 +22,7 @@ export interface EnemyView {
   hp: number;
   maxHp: number;
   element: Element;
-  weakness?: Element;
-  weaknessRevealed: boolean;
   isBoss: boolean;
-  defMult: number;
   effects: StatusEffectView[];
 }
 
@@ -37,14 +34,7 @@ export interface AllyView {
   maxHp: number;
   element: Element;
   isHero: boolean;
-  /** 次のレベルまでの進み具合 0〜1（主人公だけ） */
-  xpRatio?: number;
-  defMult: number;
   effects: StatusEffectView[];
-  /** 前に 立って いる（敵に ねらわれる） */
-  front: boolean;
-  /** オトモの パッシブ（この 教科の ゲージが たまりやすい） */
-  passive?: string;
 }
 
 /** 教科ゲージ（チャージボタン内の横棒）。こたえると たまり、必殺技で つかう */
@@ -56,8 +46,6 @@ export interface SubjectGaugeView {
   marks: number[];
   /** オトモの 教科（たまりやすい） */
   boosted: boolean;
-  /** たまった ときの「+n」（id が かわるたびに 出す） */
-  gain?: { id: number; amount: number };
 }
 
 export interface CommandOption {
@@ -206,10 +194,7 @@ export interface HudState {
   /** 敵との遭遇演出中。下部のコマンド・味方情報は演出が終わるまで出さない。 */
   intro: boolean;
   enemy: EnemyView | null;
-  /** いまの ターン（1 から）。ターン制の 目じるし */
-  turn: number | null;
   allies: AllyView[];
-  actorId: string | null;
   message: MessageView | null;
   menu: MenuKind;
   cursor: number;
@@ -242,9 +227,7 @@ export type UiAction =
 export const initialHudState = (): HudState => ({
   intro: true,
   enemy: null,
-  turn: null,
   allies: [],
-  actorId: null,
   message: null,
   menu: 'none',
   cursor: 0,

@@ -1,5 +1,5 @@
 import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
-import { battleSkills, frontAlly, makeCompanion, SUBJECTS, type BattleDeps } from '../../core/battle/engine';
+import { battleSkills, makeCompanion, SUBJECTS, type BattleDeps } from '../../core/battle/engine';
 import {
   evaluateBattleCommand,
   evaluateBattleSkillsForSelection,
@@ -7,8 +7,6 @@ import {
 } from '../../core/battle/commandEvaluation';
 import type { BattleState, Combatant } from '../../core/battle/types';
 import type { ContentIndex } from '../../core/content/loader';
-import { heroLevel, xpToNextLevel } from '../../core/progression/battleResult';
-import type { GameState } from '../../core/state/schema';
 import type { Item, Monster, Skill, Subject } from '../../core/content/schemas';
 import type { QuestionQuery } from '../../questions/contracts';
 import type {
@@ -58,15 +56,12 @@ export function buildEnemyView(state: BattleState, hp = state.enemy.hp): EnemyVi
     hp,
     maxHp: enemy.stats.hp,
     element: enemy.element,
-    weakness: enemy.weakness,
-    weaknessRevealed: enemy.weaknessRevealed,
     isBoss: state.isBossBattle,
-    defMult: enemy.buffs.def?.mult ?? 1,
     effects: buildStatusEffects(enemy, enemy.skipTurns),
   };
 }
 
-const allyView = (combatant: Combatant, front: boolean, extra: Partial<AllyView>): AllyView => ({
+const allyView = (combatant: Combatant): AllyView => ({
   id: combatant.id,
   name: combatant.name,
   level: combatant.level,
@@ -74,42 +69,26 @@ const allyView = (combatant: Combatant, front: boolean, extra: Partial<AllyView>
   maxHp: combatant.stats.hp,
   element: combatant.element,
   isHero: combatant.isHero,
-  defMult: combatant.buffs.def?.mult ?? 1,
   effects: buildStatusEffects(combatant),
-  front,
-  ...extra,
 });
 
-export function buildAllyViews(state: BattleState, game: GameState, content: ContentIndex): AllyView[] {
-  const table = content.xp.hero;
-  const { ratio } = xpToNextLevel(table, heroLevel(game, table), game.player.xp, game.player.levelCap);
-  const front = frontAlly(state);
-  const hero = allyView(state.ally.hero, state.ally.hero.id === front.id, { xpRatio: ratio });
+export function buildAllyViews(state: BattleState): AllyView[] {
+  const hero = allyView(state.ally.hero);
   const partner = state.ally.monsters[state.ally.activeMonsterIndex];
-  if (!partner) return [hero];
-  const companion = state.companion?.id === partner.id ? state.companion : null;
-  return [hero, allyView(partner, partner.id === front.id, { passive: companion?.passiveSkill?.subject })];
+  return partner ? [hero, allyView(partner)] : [hero];
 }
 
-export function swapPartnerView(
-  allies: AllyView[],
-  state: BattleState,
-  deps: BattleDeps,
-  id: string,
-  hp: number,
-): AllyView[] {
+export function swapPartnerView(allies: AllyView[], state: BattleState, id: string, hp: number): AllyView[] {
   const hero = allies.find((ally) => ally.isHero);
   const partner = state.ally.monsters.find((monster) => monster.id === id);
   if (!hero || !partner) return allies;
-  const passive = makeCompanion({ ...partner, hp }, deps)?.passiveSkill?.subject;
-  return [{ ...hero, front: false }, allyView(partner, true, { hp, passive })];
+  return [hero, { ...allyView(partner), hp }];
 }
 
 export function buildGaugeViews(
   state: BattleState,
   deps: BattleDeps,
   content: ContentIndex,
-  previous: readonly SubjectGaugeView[],
   grade: number,
 ): SubjectGaugeView[] {
   const max = content.settings.subjectGauge.max;
@@ -135,7 +114,6 @@ export function buildGaugeViews(
     max,
     marks: [...(marksBySubject.get(subject) ?? [])],
     boosted: boost === subject,
-    gain: previous.find((gauge) => gauge.subject === subject)?.gain,
   }));
 }
 

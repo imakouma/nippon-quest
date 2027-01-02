@@ -15,6 +15,7 @@ interface Look {
   apple?: boolean;
   skirt?: boolean;
   pack?: boolean;
+  capColor?: number;
 }
 
 const cream = 0xffebcd;
@@ -23,6 +24,40 @@ const gold = 0xf6b74c;
 const ink = 0x312133;
 const visor = 0x282338;
 const looks = new Map<string, Look>([
+  // Aomori story cast, matching the plaza and opening-market model sheets.
+  [
+    'story-kanae',
+    { hair: 0x322536, coat: 0x823345, trim: 0xffdaaa, height: 0.98, style: 'bob', skirt: true },
+  ],
+  [
+    'story-shiori',
+    {
+      hair: 0x62352c,
+      coat: 0x697535,
+      trim: cream,
+      height: 0.9,
+      style: 'brim',
+      skirt: true,
+      capColor: 0xc1433d,
+    },
+  ],
+  [
+    'story-riku',
+    {
+      hair: 0x573327,
+      coat: 0xd68829,
+      trim: cream,
+      height: 0.94,
+      style: 'cap',
+      capColor: 0x26345c,
+      pack: true,
+    },
+  ],
+  ['story-child', { hair: 0x392735, coat: 0xf0a836, trim: cream, height: 0.78, style: 'bob' }],
+  [
+    'story-grower',
+    { hair: 0x4f3031, coat: 0xbf4a40, trim: cream, height: 0.97, style: 'bun', skirt: true, apron: 0xf7d69e },
+  ],
   ['ferry', { hair: 0x57383a, coat: 0x38334e, trim: 0xfff3e9, height: 0.93, style: 'sailor' }],
   ['npc_talk_1', { hair: 0xb8a6b1, coat: 0x78845d, trim: cream, height: 0.94, style: 'bob', skirt: true }],
   ['npc_talk_2', { hair: 0x663530, coat: 0xe06c26, trim: 0xe8bc7a, height: 0.99, style: 'brim', pack: true }],
@@ -177,7 +212,7 @@ function makeHead(torso: T.Mesh<T.BufferGeometry, T.Material>, look: Look, skin:
     add(gold, [0, 31, 43], [1.4, 4, 1]);
     add(gold, [0, 29, 43], [4, 1.3, 1]);
   } else if (style === 'brim' || style === 'cap') {
-    const hat = style === 'brim' ? trim : coat;
+    const hat = look.capColor ?? (style === 'brim' ? trim : coat);
     add(hat, [0, 28, -1], [38, 18, 37]);
     taper(style === 'brim' ? leather : ink, 22, 38, 37, 8, 1.03);
     if (style === 'brim') add(hat, [0, 19, 0], [46, 3.4, 46]);

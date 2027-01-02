@@ -1,6 +1,5 @@
 import { fieldLight } from './fieldLight';
 import { t } from '../../ui/i18n';
-import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { show3dError } from '../../ui/require3d';
@@ -23,11 +22,14 @@ export function attachAomoriView(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   tileSize: number,
-  options: AppleDoorPorts & { mapKey: string; crossing: AomoriCrossing },
+  options: AppleDoorPorts & {
+    mapKey: string;
+    crossing: AomoriCrossing;
+    isClosed(x: number, y: number): boolean;
+  },
 ) {
   const { mapKey, hidden, appearance } = options;
   const town = townFromMap(mapKey);
-  const dungeon = dungeonFromMap(mapKey);
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   const canvas = scene.game.canvas;
   // Phaser still owns input, map state and the actor poses. Never expose its staging canvas.
@@ -61,8 +63,12 @@ export function attachAomoriView(
     canvas.after(loading);
     if (doors) void doors.load().catch(failed);
     void import('./aomori3d')
-      .then(({ mountAomori3d }) => {
+      .then(({ mountAomori3d, primeAdjacentMaps }) => {
         if (closed) return;
+        primeAdjacentMaps(mapKey, (key, data) => {
+          if (!scene.cache.tilemap.exists(key))
+            scene.cache.tilemap.add(key, { format: Phaser.Tilemaps.Formats.TILED_JSON, data });
+        });
         const view = mountAomori3d(
           scene.game.canvas,
           locomotion,
@@ -71,7 +77,7 @@ export function attachAomoriView(
           options.crossing.take(mapKey),
           appearance(),
           town,
-          dungeon,
+          options.isClosed,
         );
         if (!view) return failed(mapKey);
         delete canvas.dataset.fieldLoading;
@@ -79,15 +85,17 @@ export function attachAomoriView(
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let lastLight: string | undefined;
         const hide = () => view.update(performance.now(), true, []);
+        // The dialogue backdrop is opaque only while it contains a story stage.
+        // The live collection also follows transitions between staged and plain lines.
+        const stages = document.getElementsByClassName('nq-dlg-stage');
         let presented = false;
         const update = () => {
+          if (doors?.inside() || stages.length) return;
           const light = fieldLight(scene.cameras.main, motion.matches);
           if (light !== lastLight) {
             view.canvas.style.filter = light;
             lastLight = light;
           }
-          // The opaque modal covers the last town frame. Closing it reveals the town immediately.
-          if (doors?.inside()) return;
           view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
           if (presented) doors?.prepare();
           presented = true;

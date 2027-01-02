@@ -1,3 +1,5 @@
+import type { HeroAppearance } from '../../rendering/characters';
+import { StoryStage } from './StoryStage';
 import { useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
@@ -8,11 +10,13 @@ import './cutscene.css';
 export function StoryNamePrompt({
   onDecide,
   companion,
-  illustration,
+  shot,
+  appearance,
 }: {
   onDecide: (name: string) => void;
   companion?: string;
-  illustration?: string;
+  shot?: string;
+  appearance?: HeroAppearance;
 }) {
   const [name, setName] = useState('');
   const promptRef = useRef<HTMLElement>(null);
@@ -22,23 +26,13 @@ export function StoryNamePrompt({
     <section
       ref={promptRef}
       data-hero-name={!companion || undefined}
-      class={illustration ? 'nq-story-name nq-story-name-illustrated' : 'nq-story-name'}
+      class={shot ? 'nq-story-name nq-story-name-staged' : 'nq-story-name'}
       role="dialog"
       aria-modal="true"
       aria-label={displayText(t(companion ? 'field.aomoriRoute.nicknameTitle' : 'field.prologueNameTitle'))}
       tabIndex={-1}
     >
-      {illustration && (
-        <img
-          class="nq-story-name-illustration"
-          src={illustration}
-          alt=""
-          draggable={false}
-          onError={(event) => {
-            event.currentTarget.hidden = true;
-          }}
-        />
-      )}
+      {shot && <StoryStage className="nq-name-stage" cue="both" appearance={appearance} shot={shot} />}
       <form
         class="nq-win nq-story-name-box"
         onKeyDown={(event) => {
