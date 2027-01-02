@@ -113,9 +113,12 @@ function frost(rank: 'tree' | 'king' | 'storm') {
     rod(p.blue, [0.848, 0.069, 0.226], [0.83, 1.774, 0.214], 0.047);
     rod(p.ice, [0.83, 1.673, 0.214], [0.82, 2.181, 0.218], 0.138, 0.003, 6);
   } else for (let j = -2; j <= 2; j++) ell(p.white, 0.144 * j, 1.119, 0.465, 0.109, 0.091, 0.095);
-  if (storm)
+  if (storm) {
+    m.part(19);
     for (let j = 0; j < 3; j++)
       loop(p.mint, 0, 0.239 + j * 0.113, 0, 0.811 + j * 0.108, 0.659 + j * 0.086, 0.021);
+    m.part(0);
+  }
   return m;
 }
 export const winter = {

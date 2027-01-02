@@ -29,10 +29,12 @@ function pig() {
   for (const s of sides) {
     m.ell(p.ink, s * 0.09, 1.121, 0.766, 0.032, 0.068, 0.023);
     m.ell(p.night, s * 0.452, 1.758, 0.011, 0.124, 0.236, 0.132, 0, 0, -s * 0.592);
+    m.part(13);
     m.ell(p.night, s * 0.68, 0.771, 0.093, 0.168, 0.298, 0.186, 0, 0, s * 0.233);
     m.ell(p.white, s * 0.724, 0.559, 0.173, 0.151, 0.147, 0.151);
     for (let i = 0; i < 2; i++)
       m.ell(i ? p.gray : p.silver, s * 0.668, 0.903 + i * 0.11, 0.064, 0.251, 0.144, 0.312, 0, 0, -s * 0.36);
+    m.part(0);
   }
   ring(m, p.ink, 0.278, 0.687, -0.764, 0.166, 0.154, 0.033);
   band(m, p.brown, 0.508, 0.633, 0.648, 0.066, 0, -0.12);
@@ -76,7 +78,9 @@ function daikon(big: boolean) {
 function crane(fly: boolean) {
   const m = model();
   m.ell(p.gray, 0, 0.825, -0.084, 0.439, 0.391, 0.701);
+  m.part(15);
   m.ell(p.slate, 0, 0.883, -0.652, 0.257, 0.132, 0.512, -0.155);
+  m.part(0);
   pipe(
     m,
     p.paper,
@@ -97,6 +101,7 @@ function crane(fly: boolean) {
     m.ell(p.ink, -0.525, 1.643, 0.54 + s * 0.159, 0.031, 0.033, 0.029);
     const z = fly ? -0.919 : 0.073,
       h = fly ? 0.485 : 0.083;
+    m.part(11);
     m.rod(p.night, [0.167 * s, 0.677, 0], [0.168 * s, h, z], 0.031);
     for (let i = -1; i <= 1; i++)
       m.rod(
@@ -106,6 +111,7 @@ function crane(fly: boolean) {
         0.024,
         0.009,
       );
+    m.part(5);
     for (let i = 0; i < 6; i++) {
       const x = fly ? 0.52 + i * 0.112 : 0.35 + i * 0.021;
       m.ell(
@@ -122,6 +128,7 @@ function crane(fly: boolean) {
       );
     }
     m.ell(p.silver, 0.357 * s, 0.921, 0.093, 0.133, 0.19, 0.344, -0.123, 0, s * 0.288);
+    m.part(0);
     if (fly)
       pipe(
         m,
@@ -175,11 +182,15 @@ function volcano(ash: boolean) {
   eyes(m, skin, 1.344, 0.211, 0.935, p.yellow);
   m.rod(line, [-0.195, 1.149, 0.501], [0.195, 1.149, 0.501], 0.028);
   for (const s of sides) {
+    m.part(11);
     body(m, rock, [s * 0.36, 0.211, 0.004], [0.268, 0.23, 0.319], 0.429);
+    m.part(13);
     body(m, rock, [s * 0.714, 0.951, 0], [0.314, 0.353, 0.318], 0.506);
+    m.part(14);
     body(m, rock, [s * 0.843, 0.549, 0.163], [0.261, 0.266, 0.326], 0.434);
     for (let i = 0; i < 3; i++)
       m.ell(ash ? p.slate : p.bark, s * 0.817 + i * 0.101 - 0.101, 0.509, 0.457, 0.065, 0.099, 0.048);
+    m.part(0);
     pipe(
       m,
       line,
@@ -191,6 +202,7 @@ function volcano(ash: boolean) {
       ],
       0.025,
     );
+    m.part(13);
     pipe(
       m,
       line,
@@ -201,6 +213,7 @@ function volcano(ash: boolean) {
       ],
       0.017,
     );
+    m.part(0);
     if (ash)
       for (let i = 0; i < 3; i++)
         m.ell(p.silver, s * (0.671 + i * 0.169), 1.534 + i * 0.206, 0.062, 0.063, 0.059, 0.066);

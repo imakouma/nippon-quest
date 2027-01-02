@@ -34,9 +34,13 @@ function cormorant(master: boolean) {
   ell(p.night, 0, 0.689, 0, 0.631, 0.49, 0.595);
   head(p.night, 0, 1.229, 0.112, 0.511, 0.478, 0.482, master, 0.021, 0.889);
   for (const s of sides) {
+    m.part(5);
     ell(p.slate, s * 0.534, 0.797, 0.051, 0.172, 0.406, 0.261, 0, 0, s * (master && s === 1 ? 1.086 : 0.287));
+    m.part(0);
     ell(p.white, s * 0.31, 1.114, 0.474, 0.141, 0.109, 0.102);
+    m.part(15);
     ell(p.slate, s * 0.167, 0.586, -0.588, 0.112, 0.125, 0.381, -0.391, 0.292 * s);
+    m.part(0);
   }
   rod(p.gold, [0, 1.127, 0.559], [0, 1.06, 0.884], 0.121, 0.026);
   band(p.sand, 0.952, 0.497, 0.061);
@@ -50,9 +54,11 @@ function cormorant(master: boolean) {
         0.063,
         0.092,
       );
+    m.part(5);
     rod(p.brown, [0.843, 0.476, 0.186], [0.961, 1.307, 0.141], 0.044);
     ell(p.bark, 0.968, 1.32, 0.149, 0.189, 0.094, 0.18);
     flame(0.967, 1.328, 0.136, 0.137);
+    m.part(0);
   } else {
     ell(p.silver, 0, 1.055, 0.754, 0.295, 0.079, 0.084);
     ell(p.ink, 0.195, 1.071, 0.832, 0.022, 0.022, 0.014);
@@ -72,11 +78,14 @@ function origami(flying: boolean) {
     rod(p.white, [0, 0.331, 0], [0.06, 1.022, 0.213], 0.117, 0.142, 6);
     head(p.paper, 0, 1.167, 0.197, 0.35, 0.31, 0.331, false, 0, 0.663, 0.693);
     rod(p.gold, [0, 1.072, 0.474], [0, 1.015, 0.759], 0.087, 0.005, 5);
+    m.part(5);
     for (const s of sides) {
       rod(p.white, [s * 0.066, 0.804, 0], [s * 1.082, 1.389, -0.184], 0.259, 0.004, 4);
       rod(p.cloud, [s * 0.094, 0.705, 0.01], [s * 0.958, 1.07, 0.008], 0.164, 0.011, 4);
     }
+    m.part(15);
     rod(p.paper, [0, 0.61, -0.092], [0, 1.727, -0.691], 0.167, 0.004, 4);
+    m.part(0);
   }
   blossom(m, 0, flying ? 0.306 : 0.437, flying ? 0.304 : 0.386, 0.118, p.red);
   for (const s of sides) gem(0.887 * s, 0.534 + 0.313 * s, 0.013, 0.084, p.mint);
@@ -135,7 +144,9 @@ function chicken(rooster: boolean) {
   if (rooster) {
     ell(p.tan, 0, 0.596, -0.015, 0.54, 0.549, 0.519);
     ell(p.beige, 0, 0.541, 0.262, 0.343, 0.396, 0.327);
+    m.part(15);
     for (const s of sides) ell(p.green, s * 0.186, 0.771, -0.534, 0.128, 0.554, 0.121, -0.717, 0, -0.308 * s);
+    m.part(0);
     ell(p.red, 0, 1.005, 0.52, 0.087, 0.159, 0.061);
   }
   head(
@@ -168,6 +179,7 @@ function chicken(rooster: boolean) {
     0.004,
     6,
   );
+  m.part(5);
   for (const s of sides) {
     for (let j = 0; j < 3; j++)
       ell(
@@ -193,6 +205,7 @@ function chicken(rooster: boolean) {
         0.021,
       );
   }
+  m.part(0);
   return m;
 }
 function indigo(wrapped: boolean) {
@@ -209,8 +222,10 @@ function indigo(wrapped: boolean) {
     for (let j = -1; j <= 1; j++)
       blossom(m, 0.523 * s, 0.821 + 0.204 * j, skin(0.523 * s, 0.821 + 0.204 * j), 0.067, p.paper);
     if (wrapped) {
+      m.part(13);
       rod(p.gold, [0.563 * s, 0.383, 0], [0.69 * s, 0.957, 0], 0.026);
       block(p.blue, 0.728 * s, 0.6, 0.151, 0.162, 0.261, 0.206, 0.63);
+      m.part(0);
     }
   }
   if (wrapped)

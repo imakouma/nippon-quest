@@ -6,9 +6,12 @@ function canine(fox: boolean, adult: boolean) {
   const color = fox ? p.orange : p.sand;
   ell(color, 0, 0.608, -0.096, 0.443, 0.525, 0.472);
   for (const s of sides) {
+    m.part(11);
     ell(color, s * 0.312, 0.34, -0.264, 0.208, 0.236, 0.269);
+    m.part(12);
     ell(color, s * 0.222, 0.349, 0.167, 0.133, 0.29, 0.151);
     ell(fox ? p.night : p.paper, s * 0.222, 0.099, 0.221, 0.156, 0.106, 0.19);
+    m.part(0);
     ell(p.paper, s * 0.097, 0.68, 0.323, 0.211, 0.36, 0.115, 0, 0, -s * 0.21);
     if (fox && adult)
       for (let i = 0; i < 4; i++) flame(s * (0.4 + i * 0.069), 0.54 + i * 0.133, -0.044, 0.133);
@@ -38,6 +41,7 @@ function canine(fox: boolean, adult: boolean) {
   ell(p.paper, 0, 1.042, 0.521, 0.218, 0.155, 0.156);
   ell(p.ink, 0, 1.111, 0.669, 0.089, 0.053, 0.049);
   if (fox) {
+    m.part(15);
     for (const s of adult ? sides : [1]) {
       shape(
         m,
@@ -53,11 +57,14 @@ function canine(fox: boolean, adult: boolean) {
       if (adult) flame(0.883 * s, 1.014, -0.522, 0.181);
       else rod(p.paper, [0.866, 1.04, -0.526], [0.831, 1.354, -0.49], 0.18, 0.007);
     }
+    m.part(0);
     flame(0, 1.576, 0.16, adult ? 0.199 : 0.123);
   } else {
     loop(p.gold, 0, 1.929, -0.049, 0.417, 0.374, 0.036);
+    m.part(15);
     loop(color, 0.465, 0.739, -0.51, 0.278, 0.293, 0.143, true);
     ell(p.paper, 0.486, 0.633, -0.538, 0.149, 0.129, 0.176);
+    m.part(0);
     if (adult) {
       loop(p.red, 0, 0.803, 0, 0.436, 0.44, 0.101);
       for (let j = 0; j < 2; j++)
@@ -72,8 +79,10 @@ function serow(swift: boolean) {
   const wool = swift ? p.silver : p.gray;
   for (const s of sides)
     for (const j of sides) {
+      m.part(j > 0 ? 12 : 11);
       rod(p.bark, [s * 0.277, 0.081, j * 0.29], [s * 0.27, 0.61, j * 0.29], 0.089, 0.146);
       ell(p.ink, s * 0.277, 0.086, j * 0.29 + 0.036, 0.11, 0.08, 0.129);
+      m.part(0);
     }
   ell(wool, 0, 0.729, -0.075, 0.488, 0.497, 0.621);
   for (let i = 0; i < 9; i++) {
@@ -127,8 +136,10 @@ function serow(swift: boolean) {
         0,
         0.46,
       );
+    m.part(19);
     for (let j = 0; j < 3; j++)
       loop(p.mint, 0.04 * j, 0.13 + j * 0.109, -0.066, 0.59 + j * 0.077, 0.486, 0.02);
+    m.part(0);
   }
   return m;
 }
@@ -141,6 +152,7 @@ function bear(frozen: boolean) {
   for (const s of sides) {
     ell(p.brown, s * 0.472, 1.977, 0.012, 0.198, 0.188, 0.146);
     ell(p.sand, s * 0.478, 1.991, 0.117, 0.12, 0.115, 0.067);
+    m.part(13);
     rod(p.brown, [s * 0.495, 1.14, 0], [s * 0.908, 1.84, 0.094], 0.24, 0.177);
     ell(p.bark, s * 0.921, 1.877, 0.096, 0.256, 0.261, 0.202);
     for (let j = -1; j <= 1; j++)
@@ -164,6 +176,7 @@ function bear(frozen: boolean) {
       );
       if (frozen) gem(s * (0.847 + 0.196 * (j % 2)), 0.561 + j * 0.218, 0.04, 0.096, p.sky);
     }
+    m.part(0);
     if (frozen) ell(p.ice, s * 0.225, 1.603, 0.623, 0.059, 0.053, 0.034);
   }
   ell(p.sand, 0, 1.467, 0.566, 0.27, 0.197, 0.163);
@@ -192,9 +205,11 @@ function tiger(radiant: boolean) {
   loop(light, 0, 1.264, -0.557, 0.749, 0.749, 0.062, true);
   ell(p.orange, 0, 0.731, -0.146, 0.681, 0.58, 0.67);
   for (const s of sides) {
+    m.part(12);
     ell(p.orange, s * 0.427, 0.449, 0.153, 0.238, 0.429, 0.234);
     ell(p.cream, s * 0.421, 0.177, 0.319, 0.251, 0.176, 0.279);
     for (let j = -1; j <= 1; j++) ell(p.white, s * 0.421 + 0.103 * j, 0.118, 0.539, 0.045, 0.069, 0.081);
+    m.part(0);
     for (let j = 0; j < 3; j++)
       ell(j === 1 ? p.ochre : light, s * 0.607, 0.749 + 0.133 * j, -0.03, 0.294, 0.125, 0.428);
   }
@@ -211,6 +226,7 @@ function tiger(radiant: boolean) {
   for (let j = -1; j <= 1; j++)
     rod(p.night, [0.179 * j, 1.811, 0.454], [0.116 * j, 1.578 + 0.061 * Math.abs(j), 0.699], 0.061, 0.012);
   ell(p.brick, 0, 1.257, 0.773, 0.093, 0.059, 0.044);
+  m.part(15);
   shape(
     m,
     p.orange,
@@ -223,6 +239,7 @@ function tiger(radiant: boolean) {
     true,
   );
   ell(p.ink, 0.997, 1.011, -0.463, 0.094, 0.157, 0.089);
+  m.part(0);
   return m;
 }
 export const beasts = {

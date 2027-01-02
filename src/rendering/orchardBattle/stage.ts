@@ -8,6 +8,7 @@ import { model, type Vec } from './geometry';
 import { renderer, type Object3D } from './renderer';
 import type { BackdropKind } from '../battle/pixelArt';
 import { grounds } from './grounds';
+import { attackCue, performanceCues, type Action } from './motion';
 import { hero } from './hero';
 import { customHero } from './customHero';
 import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } from './direction';
@@ -36,7 +37,7 @@ export function heroMotion(pose: HeroBattlePose | undefined, now: number, reduce
   const cheer = win ? (reduced ? 1 : ease(ms / 240)) : 0;
   const lift = win && !reduced ? 0.33 * sin(PI * clamp(ms / 560)) : 0;
   const hurt = pose?.state === 'hurt' && !reduced ? sin(PI * clamp(ms / 440)) : 0;
-  return { arm: 1.36 * cheer - 0.36 * hurt, turn: cheer * 0.82, down, lift };
+  return { cheer, arm: 1.36 * cheer - 0.36 * hurt, turn: cheer * 0.82, down, lift };
 }
 
 export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined, cast?: Cast) {
@@ -71,6 +72,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     m.ell(c, 0, 0, 0, 1, i === 1 ? 0.31 : 1, i === 1 ? 1.72 : 1, 0, 0, 0, 9);
     return gpu.upload(m);
   });
+  const cues = performanceCues();
+  let moveCue = attackCue(undefined, false, false, false);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = active,
     angle = 0,
@@ -78,7 +81,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     drag = 0,
     tilt = 0;
   let tween: ((time: number) => void) | undefined;
-  const cues = battleCues(gpu.upload, animate, reduced);
+  const effects = battleCues(gpu.upload, animate, reduced);
   const makeSkill = skillEffect(gpu.upload);
   let drawSkill: ReturnType<typeof makeSkill> | undefined;
   let last = 0,
@@ -141,6 +144,29 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     height = mix(height, tilt, turn);
     const view = battleView(ratio, angle, height, t, h);
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
+    const { action: attack, missed } = moveCue;
+    const cue = effects.pose();
+    const reaction: Action = missed ? 'miss' : hit ? 'hurt' : 'idle';
+    const heroPose = cues.sample(
+      'hero',
+      ms,
+      reduced.matches,
+      launch,
+      usesHero ? (fromEnemy ? reaction : attack) : fromEnemy ? 'idle' : 'command',
+    );
+    const leadPose = cues.sample(
+      index,
+      ms,
+      reduced.matches,
+      launch,
+      usesHero ? 'idle' : fromEnemy ? reaction : attack,
+    );
+    const foePose = cues.sample('enemy', ms, reduced.matches, launch, fromEnemy ? attack : reaction);
+    if (contact && launch >= 0) {
+      const runner = fromEnemy ? foePose : leadPose;
+      runner.moving = ease(advance * 4) * (1 - ease((advance - 0.55) * 4));
+      runner.phase = advance * 4 * Math.PI;
+    }
     const ally = usesHero ? trainer : near;
     const facing = usesHero ? heroHeading : heading;
     const heroHit = usesHero && fromEnemy ? impact : 0;
@@ -148,12 +174,17 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const motion = heroMotion(cast?.heroPose?.(), ms, reduced.matches);
     owner[1] += motion.lift;
     let avatar = boy;
-    if (cast?.appearance) {
+    // Keep the articulated pose through landing. The motion-reduced path
+    // uses the static key pose without applying a second joint transform.
+    heroPose.victory = Math.max(heroPose.victory, motion.cheer);
+    heroPose.down = Math.max(heroPose.down, motion.down);
+    if (!heroPose.down) heroPose.command = Math.max(heroPose.command, cue.gesture);
+    if (reduced.matches && cast?.appearance) {
       if (motion.turn > 0.15) avatar = winMesh ??= gpu!.upload(customHero(cast.appearance, 'victory'));
       if (motion.down > 0.25) avatar = downMesh ??= gpu!.upload(customHero(cast.appearance, 'knockout'));
     }
     const paw = blend(near, far, usesHero ? 0 : fromEnemy ? -impact * 0.047 : advance);
-    const cue = cues.pose();
+
     const fruit = cue.joined
       ? blend(far, near, 0.62 * cue.joined)
       : blend(far, ally, fromEnemy ? advance : -impact * 0.049);
@@ -173,9 +204,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       ...fixed,
       {
         mesh: avatar,
+        motion: heroPose,
         origin: owner,
         yaw: heroHeading - motion.turn,
-        scale: [1.15, 1.15 + 0.008 * sin(t * 2.84), 1.15],
+        scale: [1.15, 1.15, 1.15],
         material: 2,
         stance:
           0.033 * sin(t * 2.84) +
@@ -190,9 +222,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     if (partnerVisible)
       objects.push({
         mesh: pals[index]!,
+        motion: leadPose,
         origin: paw,
         yaw: heading - 0.087 + 0.025 * sin(t * 1.82),
-        scale: [a, a * (1 + 0.015 * sin(t * 3.3) + 0.093 * lean), a],
+        scale: [a, a, a],
         material: 2,
         stance: lean,
         glint: fromEnemy && !usesHero ? impact * 0.61 : 0,
@@ -206,9 +239,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
         const size = (party[id] === 'iwate-izumiko' ? 0.7 : 0.75) * (slot === changingSlot ? a : 1);
         objects.push({
           mesh: pals[id]!,
+          motion: cues.sample(id, ms, reduced.matches),
           origin: [x, hover, z],
           yaw: Math.atan2(far[0] - x, far[2] - z) + sin(phase * 0.61) * 0.052,
-          scale: [size, size * (1 + 0.017 * sin(phase)), size],
+          scale: [size, size, size],
           material: 2,
         });
       });
@@ -216,6 +250,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     if (guardGuest)
       objects.push({
         mesh: guardGuest,
+        motion: { ...cues.sample(-1, ms, reduced.matches), guard: 0.8 },
         origin: blend(near, far, 0.28),
         yaw: heading,
         scale: [0.9, 0.9 + 0.018 * sin(t * 3), 0.9],
@@ -224,9 +259,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     if (visible && b > 0)
       objects.push({
         mesh: opponent,
+        motion: foePose,
         origin: fruit,
         yaw: mix(heading, facing, ease(launch * 5) * ease((1 - launch) * 5)) - PI + 0.02 * sin(t * 2.3),
-        scale: [b, b * (1 + 0.024 * sin(t * 3.88) + 0.13 * brace), b],
+        scale: [b, b, b],
         material: 2,
         stance: brace,
         glint: Math.max(cue.light, fromEnemy ? 0 : impact * 0.7),
@@ -234,7 +270,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     function spark(pos: Vec, s: number, i: number, long = 1, yaw = 0) {
       objects.push({ mesh: sparks[i]!, origin: pos, scale: [s, s * long, s], material: 4, yaw });
     }
-    cues.draw(objects, (id) => {
+    effects.draw(objects, (id) => {
       if (id === index) return paw;
       return seats[waiting.indexOf(id)];
     });
@@ -337,10 +373,13 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     anchor(slot: 'player' | 'ally' | 'enemy') {
       return anchors.get(slot);
     },
-    cue: cues.play,
+    cue: effects.play,
     phase(id: string) {
       const mesh = battleModel(id);
-      if (mesh) opponent = gpu.upload(mesh);
+      if (mesh) {
+        opponent = gpu.upload(mesh);
+        cues.arrive('enemy');
+      }
     },
     dispose() {
       if (disposed) return;
@@ -363,11 +402,23 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
           else waiting[changingSlot] = previous;
           partnerVisible = true;
           index = to;
+          cues.arrive(index);
           onChange?.();
         }
         swapScale = reduced.matches ? 1 : 0.015 + 0.985 * ease(Math.abs(2 * p - 1));
       });
       changingSlot = -1;
+    },
+    victory: cues.victory,
+    level: cues.level,
+    fall: cues.fall,
+    async retire() {
+      if (!reduced.matches)
+        await animate(370, (p) => {
+          swapScale = 1 - ease((p - 0.52) / 0.48);
+        });
+      swapScale = 1;
+      partnerVisible = false;
     },
     hidePartner() {
       partnerVisible = false;
@@ -379,14 +430,16 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       defending: boolean,
       apply: (() => void) | undefined,
       heroAction = false,
+      didMiss = false,
     ) {
       fromEnemy = enemy;
+      moveCue = attackCue(skill, heroAction && !enemy, defending, didMiss);
       usesHero = heroAction;
       guard = defending;
       contact = !skill && !defending && (!heroAction || enemy);
       hit = amount > 0;
       let struck = false;
-      drawSkill = contact || guard ? undefined : makeSkill(skill);
+      drawSkill = moveCue.projectile ? makeSkill(skill) : undefined;
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       if (number) number.textContent = amount ? '−' + amount : '';
@@ -404,6 +457,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       drawSkill = undefined;
     },
     async finish(won: boolean) {
+      if (won) cues.fall('enemy');
       if (won && !reduced.matches)
         await animate(490, (p) => {
           exit = ease(p);
@@ -412,6 +466,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     },
     reset() {
       cues.reset();
+      effects.reset();
       index = active;
       tilt = drag = exit = 0;
       visible = true;

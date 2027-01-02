@@ -68,7 +68,11 @@ function koboshi(banner: boolean) {
       block(p.red, s * 0.566, 1.461, -0.287, 0.188, 0.347, 0.031);
       block(p.gold, s * 0.566, 1.774, -0.288, 0.202, 0.031, 0.036);
       ell(p.gold, s * 0.566, 1.47, -0.247, 0.093, 0.093, 0.029);
-    } else loop(p.mint, 0.072 * s, 0.363 + s * 0.12, 0, 0.674, 0.599, 0.026);
+    } else {
+      m.part(19);
+      loop(p.mint, 0.072 * s, 0.363 + s * 0.12, 0, 0.674, 0.599, 0.026);
+      m.part(0);
+    }
   }
   if (banner) loop(p.gold, 0, 0.494, 0, 0.586, 0.537, 0.051);
   return m;
@@ -79,8 +83,10 @@ function cow(bull: boolean) {
   ell(red, 0, 0.613, -0.157, 0.448, 0.458, 0.718);
   for (const s of sides) {
     for (const j of sides) {
+      m.part(j > 0 ? 12 : 11);
       rod(red, [s * 0.282, 0.105, j * 0.415 - 0.159], [s * 0.282, 0.586, j * 0.415 - 0.159], 0.098, 0.137);
       ell(p.ink, s * 0.282, 0.099, j * 0.415 - 0.153, 0.125, 0.102, 0.141);
+      m.part(0);
     }
     for (let j = -1; j <= 1; j++) {
       ell(p.paper, s * 0.415, 0.613, -0.166 + j * 0.229, 0.047, 0.083, 0.081);
@@ -106,8 +112,10 @@ function cow(bull: boolean) {
   for (const s of sides) ell(p.ink, s * 0.113, 0.856, 0.839, 0.044, 0.033, 0.026);
   loop(bull ? p.gold : p.beige, 0, 0.681, 0.194, 0.417, 0.424, 0.051);
   ell(p.gold, 0, 0.55, 0.596, 0.116, 0.126, 0.085);
+  m.part(15);
   rod(p.night, [0, 0.774, -0.724], [0.141, 0.414, -0.951], 0.037);
   ell(p.ink, 0.141, 0.407, -0.954, 0.062, 0.124, 0.066);
+  m.part(0);
   return m;
 }
 function shogi(promoted: boolean) {
@@ -117,8 +125,11 @@ function shogi(promoted: boolean) {
   for (const s of sides) {
     rod(p.tan, [s * 0.461, 1.372, 0], [0, 1.625, 0], 0.092, 0.071);
     rod(p.brick, [0, 1.097, 0.311], [s * 0.159, 1.237, 0.311], 0.039);
+    m.part(13);
     rod(p.brown, [s * 0.406, 0.787, 0], [s * 0.669, 0.627, 0.096], 0.084);
+    m.part(14);
     ell(p.beige, s * 0.669, 0.627, 0.096, 0.124, 0.133, 0.127);
+    m.part(0);
     if (promoted) {
       rod(p.gold, [s * 0.149, 1.514, 0.103], [s * 0.545, 1.972, -0.006], 0.115, 0.008);
       for (let j = 0; j < 3; j++) block(p.night, s * 0.479, 1.207 + j * 0.107, -0.013, 0.139, 0.057, 0.349);
@@ -128,12 +139,16 @@ function shogi(promoted: boolean) {
     block(p.night, 0, 1.467, 0, 0.519, 0.163, 0.331, 0.523);
     gem(0, 1.531, 0.358, 0.123, p.red);
   } else {
+    m.part(14);
     rod(p.bark, [-0.674, 0.48, 0.093], [-0.765, 1.137, 0.093], 0.042);
     for (const s of sides) ell(p.red, -0.763 + s * 0.092, 1.159, 0.093, 0.143, 0.18, 0.067, 0, 0, -s * 0.289);
     ell(p.yellow, -0.764, 1.151, 0.15, 0.074, 0.076, 0.047);
+    m.part(0);
   }
+  m.part(14);
   rod(p.bark, [0.607, 0.055, 0.16], [0.829, 1.608, 0.16], 0.036);
   rod(promoted ? p.gold : p.silver, [0.824, 1.569, 0.16], [0.881, 1.988, 0.16], 0.12, 0.004, 5);
+  m.part(0);
   return m;
 }
 function tub(type: 'spring' | 'wappa' | 'fortress') {

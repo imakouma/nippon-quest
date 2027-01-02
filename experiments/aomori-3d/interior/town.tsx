@@ -16,10 +16,9 @@ import { displayText } from '../../../src/ui/ruby';
 import { createFieldRenderer } from '../renderer';
 import { FieldInput, swipeTurn } from '../input';
 import { Walk, Orbit } from '../walk';
-import { Scenery } from '../scenery';
+import { createKeepers } from './keeperMotion';
 import labels from '../content/appleTown.json';
-import { Matrix4 } from 'three';
-import { residentModels } from './residents';
+import { residentSpots } from './residents';
 import { townPlan, type House } from './plan';
 import { RoomCache, visitRoom } from './room';
 
@@ -60,10 +59,9 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   const orbit = new Orbit();
   const input = new FieldInput(orbit);
   const view = createFieldRenderer(canvas, context, orbit, undefined, town);
-  const people = new Scenery();
-  const identity = new Matrix4();
-  for (const { model } of residentModels(town)) people.stamp(model, identity);
-  view.scene.add(people.finish());
+  const people = createKeepers(town, residentSpots(town));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  view.scene.add(people.root);
   let inside = false,
     map = false;
   const door = () => (!walk.moving ? availableDoor(walk.tile) : undefined);
@@ -242,6 +240,8 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
         moving = walk.moving;
       if (!map) walk.advance(delta, nextDirection);
       if (old !== walk.tile || moving !== walk.moving) update();
+      const { x, z } = walk.position();
+      people.animate(now / 1000, x, z, reduced.matches);
       return pose();
     });
     if (!inside && !map && !document.hidden) rooms.approach(walk.tile.x, walk.tile.z);

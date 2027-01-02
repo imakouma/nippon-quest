@@ -1225,6 +1225,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** 勝利ポーズを維持してから結果へ進む。 */
   private async victoryPose(): Promise<void> {
+    this.orchard?.victory();
     this.stopPose(this.heroSprite, this.layout.hero.y);
     playHeroBattleAnimation(this.heroSprite, 'victory');
     await this.wait(560);
@@ -1394,6 +1395,7 @@ export class BattleScene extends Phaser.Scene {
     };
     if (settled.level.after > settled.level.before) {
       playSfx('discover');
+      this.orchard?.levelUp();
       await say(t('battle.levelUp', { name: settled.state.player.name, lv: settled.level.after }));
       if (settled.level.bagGrew) await say(t('battle.bagGrew', { n: settled.level.bagCapacity }));
     }
@@ -1402,6 +1404,7 @@ export class BattleScene extends Phaser.Scene {
       const name = owned
         ? owned.nickname || this.content.monsters.get(owned.monsterId)?.name || owned.monsterId
         : levelUp.uid;
+      this.orchard?.levelUp(levelUp.uid);
       await say(t('battle.monsterLevelUp', { name, lv: levelUp.after }));
     }
     if (settled.recruitStored) await say(t('battle.recruitStored', { name: this.state.enemy.name }));

@@ -27,10 +27,13 @@ function cattle(jersey: boolean) {
     for (const d of sides) {
       const x = 0.361 * s,
         z = -0.283 + 0.452 * d;
+      m.part(d > 0 ? 12 : 11);
       m.rod(fur, [x, 0.674, z], [x, 0.106, z], 0.175, 0.111);
       tile(m, p.bark, x, 0.091, z + 0.027, 0.141, 0.089, 0.168, 0.45);
+      m.part(0);
       if (jersey) m.ell(p.cream, s * 0.523, 0.706, z - 0.016, 0.081, 0.172, 0.104);
     }
+  m.part(15);
   shape(
     m,
     fur,
@@ -42,6 +45,7 @@ function cattle(jersey: boolean) {
     true,
   );
   m.ell(p.bark, 0.34, 0.372, -1.124, 0.081, 0.113, 0.084);
+  m.part(0);
   const skin = body(m, fur, [0, 1.044, 0.292], [0.58, 0.531, 0.467], jersey ? 0.91 : 0.55);
   face(m, skin, 1.137, 0.221, 1, jersey ? 'smile' : 'stern');
   horns(m, p.beige, 1.298, jersey ? 0.586 : 0.786);
@@ -84,11 +88,14 @@ function cat() {
       );
   }
   m.rod(p.red, [0, 0.931, 0], [0, 1.012, 0], 0.49);
+  m.part(13);
   m.ell(p.brick, -0.506, 0.833, 0.141, 0.169, 0.34, 0.181, 0, 0, 0.24);
   m.ell(p.brick, -0.583, 1.081, 0.227, 0.159, 0.151, 0.185);
   m.ell(p.brick, 0.441, 0.586, 0.263, 0.153, 0.26, 0.173, 0, 0, -0.38);
+  m.part(14);
   tile(m, p.gold, 0.413, 0.528, 0.468, 0.181, 0.26, 0.064, 0.54);
   tile(m, p.ochre, 0.414, 0.546, 0.535, 0.088, 0.024, 0.01);
+  m.part(15);
   shape(
     m,
     p.brick,
@@ -101,13 +108,16 @@ function cat() {
     ],
     true,
   );
+  m.part(0);
   crown(m, 1.704, 0.209);
   return m;
 }
 function raccoon() {
   const m = model();
+  m.part(15);
   for (let j = 0; j < 5; j++)
     m.ell(j % 2 ? p.bark : p.brown, 0.347 + 0.11 * j, 0.319 + 0.135 * j, -0.445, 0.237, 0.241, 0.261);
+  m.part(0);
   boots(m, p.bark);
   m.ell(p.brown, 0, 0.711, 0, 0.624, 0.652, 0.526);
   m.ell(p.sand, 0, 0.617, 0.319, 0.489, 0.468, 0.265);
@@ -116,7 +126,9 @@ function raccoon() {
   face(m, skin, 1.293, 0.227, 0.88, 'stern');
   for (const s of sides) {
     m.ell(p.bark, s * 0.393, 1.534, 0, 0.153, 0.146, 0.12);
+    m.part(13);
     m.ell(p.brown, s * 0.539, 0.778, 0.124, 0.129, 0.303, 0.162, 0, 0, s * 0.375);
+    m.part(0);
     m.ell(p.bark, s * 0.246, 1.279, 0.371, 0.183, 0.129, 0.046, 0, s * 0.531, s * 0.31);
   }
   m.ell(p.beige, 0, 1.151, 0.436, 0.171, 0.113, 0.098);
@@ -133,7 +145,9 @@ function mole() {
   m.ell(p.cloud, 0, 0.847, 0.602, 0.246, 0.147, 0.139);
   m.ell(p.night, 0, 0.902, 0.709, 0.129, 0.068, 0.057);
   for (const s of sides) {
+    m.part(13);
     m.ell(p.slate, s * 0.533, 0.729, 0.059, 0.252, 0.379, 0.311, 0, 0, -s * 0.563);
+    m.part(14);
     m.ell(p.silver, s * 0.636, 0.605, 0.307, 0.206, 0.163, 0.17);
     for (const x of [-1, 0, 1])
       m.rod(
@@ -143,6 +157,7 @@ function mole() {
         0.056,
         0.006,
       );
+    m.part(0);
     for (let i = 0; i < 3; i++) {
       const x = s * (0.427 + 0.067 * i),
         z = -0.175 + i * 0.181;
@@ -156,6 +171,7 @@ function mole() {
 function salamander() {
   const m = model();
   m.ell(p.brown, 0, 0.566, -0.341, 0.717, 0.463, 0.868, 0, 0, 0, 24);
+  m.part(15);
   shape(
     m,
     p.brown,
@@ -167,14 +183,17 @@ function salamander() {
     ],
     true,
   );
+  m.part(0);
   const snout = body(m, p.brown, [0, 0.926, 0.252], [0.779, 0.373, 0.662], 0.827);
   face(m, snout, 0.939, 0.326, 1.095, 'smile');
   for (const s of sides) {
     for (let i = 0; i < 2; i++) {
       const z = 0.217 - i * 0.863;
+      m.part(i === 0 ? 12 : 11);
       m.ell(p.tan, s * 0.664, 0.359, z, 0.221, 0.145, 0.269, 0, 0, 0.332 * s);
       for (const a of [-1, 0, 1])
         m.ell(p.brown, s * (0.811 + 0.038 * a), 0.22, z + 0.124 * a, 0.189, 0.076, 0.079, 0, 0.249 * s * a);
+      m.part(0);
     }
     for (let j = 0; j < 4; j++)
       m.ell(p.bark, s * (0.3 + j * 0.066), 1.047 - j * 0.044, -0.135 - 0.179 * j, 0.078, 0.05, 0.06);

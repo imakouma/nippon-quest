@@ -147,11 +147,13 @@ export function court(id: string) {
   const long = ['writer', 'poet', 'regent', 'king', 'lecturer'].includes(kind);
   const western = ['lecturer', 'diplomat', 'doctor'].includes(kind);
   const waist = long ? 0.55 : 0.692;
+  m.part(11);
   for (const s of sides) {
     m.rod(hem, [s * 0.221, 0.111, 0], [s * 0.17, 0.682, 0], 0.118, 0.151);
     tile(m, p.ink, s * 0.231, 0.079, 0.068, 0.143, 0.077, 0.19, 0.55);
     tile(m, p.paper, s * 0.231, 0.028, 0.063, 0.144, 0.024, 0.192, 0.56);
   }
+  m.part(0);
   lathe(
     m,
     long ? c : hem,
@@ -193,15 +195,18 @@ export function court(id: string) {
   for (const s of sides) {
     m.rod(western ? hem : p.paper, [s * 0.221, 1.218, 0.176], [-s * 0.034, 0.906, 0.283], 0.051, 0.022, 9);
     const width = long ? 0.205 : 0.142;
+    m.part(13);
     m.rod(c, [s * 0.338, 1.114, 0], [s * 0.48, 0.668, 0.071], width * 0.72, width, 14);
     m.ell(c, s * 0.35, 1.083, 0.01, width * 0.847, 0.136, 0.141);
     m.rod(long ? trim : hem, [s * 0.471, 0.698, 0.068], [s * 0.492, 0.628, 0.077], width * 1.017, width);
+    m.part(14);
     m.ell(p.skinLight, s * 0.492, 0.599, 0.103, 0.086, 0.091, 0.093);
     if (long && kind !== 'lecturer') {
       m.ell(c, s * 0.487, 0.581, 0, 0.193, 0.264, 0.196);
       for (const y of [0.472, 0.537]) m.ell(trim, s * 0.495, y, 0.021, 0.195, 0.024, 0.197);
       blossom(m, s * 0.504, 0.672, 0.18, 0.054, p.cream);
     }
+    m.part(0);
   }
   if (!western)
     sash(
@@ -215,6 +220,7 @@ export function court(id: string) {
   costumeHead(m, kind, trim);
   switch (kind) {
     case 'writer':
+      m.part(14);
       m.rod(p.brown, [-0.495, 0.62, 0.25], [-0.495, 1.326, 0.25], 0.033);
       m.rod(p.paper, [-0.495, 1.32, 0.25], [-0.495, 1.469, 0.25], 0.047, 0.003);
       for (let j = 0; j <= 6; j++) {
@@ -228,23 +234,31 @@ export function court(id: string) {
           6,
         );
       }
+      m.part(0);
       break;
     case 'teacher':
     case 'lecturer':
     case 'author':
     case 'diplomat':
+      m.part(14);
       scroll(m, kind === 'teacher' ? -0.483 : 0.483, 0.718, 0.269, kind === 'author' ? p.red : p.ochre);
+      m.part(0);
       if (kind === 'lecturer') {
+        m.part(14);
         for (let j = 0; j < 3; j++)
           tile(m, j === 1 ? p.ochre : p.red, -0.468, 0.709 + j * 0.075, 0.231, 0.139, 0.037, 0.093);
+        m.part(0);
         for (const s of sides) loop(m, p.brown, s * 0.15, 1.523, 0.357, 0.106, 0.012);
         m.rod(p.brown, [-0.061, 1.521, 0.372], [0.061, 1.521, 0.372], 0.011);
       }
       if (kind === 'teacher') {
+        m.part(14);
         m.rod(p.brown, [0.531, 0.117, 0.245], [0.531, 1.418, 0.245], 0.026);
         gem(m, 0.531, 1.43, 0.235, 0.084, p.lavender);
+        m.part(0);
       }
-      if (kind === 'author')
+      if (kind === 'author') {
+        m.part(14);
         for (let j = 0; j < 6; j++)
           m.ell(
             p.leaf,
@@ -258,6 +272,8 @@ export function court(id: string) {
             0,
             -Math.sin(j) * 0.86,
           );
+        m.part(0);
+      }
       break;
     case 'doctor':
       for (const s of sides) m.ell(p.red, s * 0.071, 1.136, 0.298, 0.084, 0.049, 0.028, 0, 0, s * 0.43);
@@ -272,6 +288,7 @@ export function court(id: string) {
       break;
     case 'friend':
       // His small companion has its own ears, muzzle and paws.
+      m.part(14);
       for (const s of sides) {
         m.ell(p.tan, 0.492 + 0.105 * s, 0.867, 0.242, 0.069, 0.106, 0.064, 0, 0, -s * 0.38);
         m.ell(p.beige, 0.492 + 0.063 * s, 0.344, 0.282, 0.051, 0.059, 0.078);
@@ -281,10 +298,13 @@ export function court(id: string) {
       m.ell(p.cream, 0.492, 0.708, 0.388, 0.099, 0.062, 0.058);
       m.ell(p.ink, 0.492, 0.73, 0.438, 0.03, 0.024, 0.022);
       for (const s of sides) m.ell(p.ink, 0.492 + s * 0.065, 0.793, 0.389, 0.017, 0.025, 0.019);
+      m.part(0);
       break;
     case 'inventor':
+      m.part(14);
       loop(m, p.gold, 0.462, 0.84, 0.264, 0.131, 0.017);
       gem(m, 0.462, 0.84, 0.27, 0.056, p.aqua);
+      m.part(0);
       break;
     case 'scholar':
     case 'traveler':
