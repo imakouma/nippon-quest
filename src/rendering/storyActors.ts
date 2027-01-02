@@ -7,7 +7,7 @@ import type { StoryShot } from './storyShots';
 /** Use the field residents and the actual battle meshes, not a cast baked into a picture. */
 export function storyActors(shot: StoryShot) {
   const root = new T.Group();
-  const poses: ((seconds: number, reduced: boolean) => void)[] = [];
+  const poses: ((seconds: number, reduced: boolean, reading: boolean) => void)[] = [];
   const { hero, guest, resident, partner, recruit, third, id } = shot;
   const shadow = new T.CircleGeometry(1, 24);
   const shade = new T.MeshBasicMaterial({
@@ -31,7 +31,11 @@ export function storyActors(shot: StoryShot) {
     actor.root.position.set(x, 0.045, z);
     actor.root.rotation.y = x < 0 ? 0.48 : -0.49;
     root.add(actor.root);
-    poses.push((t) => actor.animate(t, 0, false));
+    const home = actor.root.rotation.y;
+    poses.push((t, reduced, reading) => {
+      const speaks = reading && role === 'story-shiori';
+      actor.animate(t, 0, false, speaks ? -0.16 : home, reduced, speaks);
+    });
   }
   function creature(key: string, x: number, z: number, h: number) {
     const mesh = createFieldBoss(key);
@@ -53,8 +57,22 @@ export function storyActors(shot: StoryShot) {
   if (hero) contact(-1.23, 0, 0.46);
   if (id === 16) human('story-child', 1.24, 0.01, 1.47);
   if (resident) {
-    const x = !hero && (guest || id === 16) ? -1.28 : plaza ? 1.36 : guest ? 1.83 : 1.27;
-    human(resident, x, guest || plaza ? -0.69 : 0.03, resident === 'story-child' ? 1.42 : hero ? 1.95 : 1.87);
+    const x =
+      shot.journey?.kind === 'ending'
+        ? 2.03
+        : !hero && (guest || id === 16)
+          ? -1.28
+          : plaza
+            ? 1.36
+            : guest
+              ? 1.83
+              : 1.27;
+    human(
+      resident,
+      x,
+      shot.journey?.kind === 'ending' ? -0.28 : guest || plaza ? -0.69 : 0.03,
+      resident === 'story-child' ? 1.42 : hero ? 1.95 : 1.87,
+    );
   }
   if (plaza) {
     human(id === 5 ? 'story-shiori' : 'story-kanae', 0.01, -0.65, 1.92);
@@ -64,9 +82,9 @@ export function storyActors(shot: StoryShot) {
   if (guest)
     creature(
       guest,
-      challenge ? 1.11 : plaza ? 0.29 : 1.2,
-      challenge || plaza ? 0.45 : 0.07,
-      challenge || plaza ? 1.08 : 1.84,
+      challenge ? 1.11 : plaza ? 0.29 : shot.journey?.kind === 'ending' ? 0.48 : 1.2,
+      challenge || plaza ? 0.45 : shot.journey?.kind === 'ending' ? -0.21 : 0.07,
+      challenge || plaza ? 1.08 : shot.journey?.kind === 'ending' ? 1.32 : 1.84,
     );
   if (third) creature(third, 1.38, 0.52, 0.94);
   if (recruit) creature(recruit, 0.24, 0.65, 1);
@@ -81,7 +99,8 @@ export function storyActors(shot: StoryShot) {
   }
   return {
     root,
-    animate: (t: number, reduced: boolean) => poses.forEach((pose) => pose(t, reduced)),
+    animate: (t: number, reduced: boolean, reading = false) =>
+      poses.forEach((pose) => pose(t, reduced, reading)),
     dispose: () => disposeStoryObjects(root),
   };
 }
